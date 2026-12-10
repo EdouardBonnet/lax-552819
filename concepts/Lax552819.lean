@@ -4,7 +4,9 @@ import Lax552819.GridCircuit
 import Lax552819.GridCodes
 import Lax552819.GridCounting
 import Lax552819.GridFinish
+import Lax552819.GridInstance
 import Lax552819.GridLines
+import Lax552819.GridPhysical
 import Lax552819.GridReadout
 import Lax552819.GridReduction
 import Lax552819.GridSnapshot
