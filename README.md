@@ -1,5 +1,7 @@
 # Inapproximability of Twin-Width and Merge-Width
 
+GPT-6.2-Astra max is the author and formalizer.
+
 Lax submission `lax-552819` formalizes Theorems A, B and C of the accompanying manuscript. The [paper source](paper/main.tex) includes their statements, the arguments from Sections 2–7 and annotations linking those passages to Lean. The PDF has margin notes on each theorem and each open input.
 
 | Result | Statement | Open inputs used by the Lean proof |
@@ -24,4 +26,4 @@ The formal development includes finite list extraction and averaging, the first-
 
 Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 32 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
 
-Run `lax build . --replay` to repeat local validation and kernel replay. A standard local build regenerates the PDF and its annotation index. The archive also derives the reflowable version on submission. The manifest records the Lean and mathlib versions. It leaves authorship blank because the source manuscript supplies no byline.
+Run `lax build . --replay` to repeat local validation and kernel replay. A standard local build regenerates the PDF and its annotation index. The archive also derives the reflowable version on submission. The manifest records the Lean and mathlib versions.
