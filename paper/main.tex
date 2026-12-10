@@ -102,7 +102,10 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \proofnote{Conversion to radius 1}{Lean constructs the binary sequence. The extra 2 counts the center of the red ball and the second old part before the merge.}
 \textbf{Restriction and conversion.} Intersect the blocks of a sequence with an induced vertex set, discard empty intersections, and omit vacuous steps. Red adjacency can only disappear, and paths of resolved pairs on the restricted set are also paths in the original. Both optima are consequently monotone under taking induced subgraphs.
 % lax begin Lax552819Proofs.Conversion.conversion
-For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(r\) ball in any of its red graphs. There is an effective conversion to a construction sequence of radius-\(r\) width at most \(b_r+1\) \cite[Lemma~7.2, equation~(4)]{dt}. To see the extra one, before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph, allowing a step to stay in one block. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs. In particular
+% lax begin Lax552819Proofs.Conversion.binary_radius
+For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(r\) ball in any of its red graphs. There is an effective conversion to a construction sequence of radius-\(r\) width at most \(b_r+1\) \cite[Lemma~7.2, equation~(4)]{dt}. To see the extra one, before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph. A step within a block disappears and each other step follows a red edge. Lean proves this for every finite radius. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs.
+% lax end
+In particular
 \[
              \operatorname{mw}_1(G)\le\operatorname{tww}(G)+2 .
 \]
@@ -304,7 +307,15 @@ Give each cell its own marker adjacent to that cell and to every state of its ow
                         n=O\bigl(Mq(s^2+\log(2M))\bigr).                 \tag{2}
 \]
 
-\textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\). At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts the contraction distinguisher bound in Section 2. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ. At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Call these and all other touched literal roots selected. Selected positive and negative roots require all their row and column tests, respectively, to have been touched.
+\textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\).
+% lax begin Lax552819Proofs.GridTime.before
+% lax begin Lax552819Proofs.GridTime.gate
+At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts the contraction distinguisher bound in Section 2. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ.
+% lax end
+% lax end
+% lax begin Lax552819Proofs.GridCircuit.negative
+At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Call these and all other touched literal roots selected. Selected positive and negative roots require all their row and column tests, respectively, to have been touched. If both signs never occurred, setting precisely the selected positive variables to true would satisfy all clauses.
+% lax end
 
 % lax begin Lax552819Proofs.GridSnapshot.cell_capacity
 No marker-tree leaf has been touched yet. Two different markers cannot share a block because every state of one's leaf distinguishes them. In a block of at least two cells, all their own markers distinguish an incident cell from another of those cells. All but at most one of the markers are in distinct red-neighbor blocks. Consequently every block has at most \(D+1\) cells.

@@ -83,6 +83,19 @@ axiom merge_radius_mono (G : Graph) {r t : ℕ} (h : r ≤ t) :
 
 axiom merge_positive (G : Graph) (r : ℕ) (s : Construction G) : 0 < optimum (.merge r) G
 
+/-- The red graph on the blocks of the indicated partition. -/
+def redGraph {G : Graph} (P : Finset (Finset (Fin G.n))) : SimpleGraph (Finset (Fin G.n)) :=
+  SimpleGraph.fromRel (fun A B => A ∈ P ∧ B ∈ P ∧ ¬Homogeneous G.edges A B)
+
+def RedBallBound {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) (r B : ℕ) : Prop :=
+  ∀ i ≤ s.stepCount, ∀ A ∈ s.partition i,
+    {K | ∃ w : (redGraph (G := G) (s.partition i)).Walk A K, w.length ≤ r}.ncard ≤ B
+
+/-- The radius bound charges at most one extra block during the resolves
+that immediately precede a merger. -/
+axiom binary_radius {G : Graph} {d r B : ℕ} (s : PartitionSequence G.edges d) (h : RedBallBound s r B) :
+    ∃ seq : Construction G, constructionWidth r seq.val ≤ B+1
+
 /-- The binary sequence conversion charges at most one extra pre-merge part
 beyond the radius-one red ball, which itself includes its center. -/
 axiom conversion (G : Graph) : optimum (.merge 1) G ≤ optimum .twin G + 2

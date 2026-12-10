@@ -5,6 +5,7 @@ import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder
+import Lax552819Proofs.GridCircuit
 import Lax552819Proofs.GridCodeWriter
 import Lax552819Proofs.GridCodes
 import Lax552819Proofs.GridCounting
@@ -13,6 +14,7 @@ import Lax552819Proofs.GridLines
 import Lax552819Proofs.GridParameters
 import Lax552819Proofs.GridReadout
 import Lax552819Proofs.GridSnapshot
+import Lax552819Proofs.GridTime
 import Lax552819Proofs.LineGadgets
 import Lax552819Proofs.ListRounding
 import Lax552819Proofs.LocalTests

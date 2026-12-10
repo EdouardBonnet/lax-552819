@@ -104,11 +104,11 @@ private theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
 private def Fits (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
   H.edge ≤ G ∧ H.nonEdge ≤ Gᶜ
 
-private def Narrow (d : ℕ) (H : PartialGraph V) : Prop :=
-  ∀ v, (H.color '' H.ball 1 v).ncard ≤ d
+private def Narrow (r d : ℕ) (H : PartialGraph V) : Prop :=
+  ∀ v, (H.color '' H.ball r v).ncard ≤ d
 
-private abbrev Path (d : ℕ) := Relation.ReflTransGen
-  (fun H K : PartialGraph V => IsStep H K ∧ Narrow d K)
+private abbrev Path (r d : ℕ) := Relation.ReflTransGen
+  (fun H K : PartialGraph V => IsStep H K ∧ Narrow r d K)
 
 omit [Fintype V] [DecidableEq V] in
 theorem ball_one {H : PartialGraph V} {x y : V} (h : y ∈ H.ball 1 x) :
@@ -139,26 +139,20 @@ private theorem colored_ball {G : SimpleGraph V} {H : PartialGraph V} {f : V →
   exact inj.ncard_image.symm.le.trans
     ((Set.ncard_le_ncard sub).trans (Set.ncard_insert_le A reds))
 
-private theorem pre_bound {G : SimpleGraph V} {H : PartialGraph V} {c : V → ℕ} {P Q d : ℕ}
-    (color : H.color = c)
-    (upper : ∀ ⦃x y⦄, H.resolved.Adj x y → near G (join c P Q) x y)
-    (bound : ∀ v, redDegree G (blocks (join c P Q)) (fiber (join c P Q) (join c P Q v)) ≤ d) :
-    Narrow (d+2) H := by
+omit [DecidableEq V] in
+private theorem pre_bound {H : PartialGraph V} {c : V → ℕ} {P Q r b : ℕ}
+    (color : H.color = c) (bound : ∀ v, (join c P Q '' H.ball r v).ncard ≤ b) :
+    Narrow r (b+1) H := by
   intro v
   let f := join c P Q
-  have sub : H.color '' H.ball 1 v ⊆ insert Q (f '' H.ball 1 v) := by
+  have sub : H.color '' H.ball r v ⊆ insert Q (f '' H.ball r v) := by
     rintro _ ⟨x,hx,rfl⟩
     rw [color]
     by_cases e : c x = Q
     · exact .inl e
     · exact .inr ⟨x,hx,by simp [f,join,e]⟩
-  have h₁ := Set.ncard_le_ncard sub ((Set.Finite.image _ (H.ball 1 v).toFinite).insert Q)
-  have h₂ := Set.ncard_insert_le Q (f '' H.ball 1 v)
-  have h₃ := colored_ball upper v
-  have h₄ := bound v
-  change (f '' H.ball 1 v).ncard ≤ _ at h₃
-  omega
-
+  exact (Set.ncard_le_ncard sub (((H.ball r v).toFinite.image f).insert Q)).trans
+    ((Set.ncard_insert_le ..).trans (Nat.add_le_add_right (bound v) 1))
 
 /-- During the resolves preceding a merge, old internal and mixed pairs have
 already been resolved. Every resolved pair is internal or mixed after the merge. -/
@@ -220,11 +214,11 @@ private theorem paint_pair {G : SimpleGraph V} {c f : V → ℕ}
     · exact (near_congr (coarse ha) (coarse hb)).mpr need
     · exact near_symm ((near_congr (coarse hb) (coarse ha)).mpr need)
 
-private theorem paint {G : SimpleGraph V} {c f : V → ℕ} {d : ℕ}
+private theorem paint {G : SimpleGraph V} {c f : V → ℕ} {r d : ℕ}
     (coarse : ∀ ⦃a b⦄, c a = c b → f a = f b)
-    (bound : ∀ H, Frame G c f H → Narrow d H)
+    (bound : ∀ H, Frame G c f H → Narrow r d H)
     (l : List (V × V)) {H : PartialGraph V} (h : Frame G c f H) :
-    ∃ K, Path d H K ∧ Frame G c f K ∧ H.resolved ≤ K.resolved ∧
+    ∃ K, Path r d H K ∧ Frame G c f K ∧ H.resolved ≤ K.resolved ∧
       ∀ p ∈ l, p.1 ≠ p.2 → near G f p.1 p.2 → K.resolved.Adj p.1 p.2 := by
   classical
   induction l generalizing H with
@@ -249,10 +243,10 @@ private def Stable (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
   Fits G H ∧ ∀ ⦃x y⦄, x ≠ y → (H.resolved.Adj x y ↔ near G H.color x y)
 
 private theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable G H)
-    (x y : V) (diff : H.color x ≠ H.color y) {d : ℕ}
-    (bound : ∀ v, let f := join H.color (H.color x) (H.color y)
-      redDegree G (blocks f) (fiber f (f v)) ≤ d) :
-    ∃ J, Path (d+2) H J ∧ Stable G J ∧ J.color = join H.color (H.color x) (H.color y) := by
+    (x y : V) (diff : H.color x ≠ H.color y) {r b : ℕ}
+    (bound : ∀ K : PartialGraph V, let f := join H.color (H.color x) (H.color y)
+      (∀ ⦃u v⦄, K.resolved.Adj u v → near G f u v) → ∀ v, (f '' K.ball r v).ncard ≤ b) :
+    ∃ J, Path r (b+1) H J ∧ Stable G J ∧ J.color = join H.color (H.color x) (H.color y) := by
   classical
   let c := H.color
   let f := join c (c x) (c y)
@@ -260,8 +254,8 @@ private theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable 
   have initial : Frame G c f H :=
     ⟨rfl,stable.1, fun ⦃_ _⦄ e hn => (stable.2 e).mpr hn,
       fun ⦃_ _⦄ adj => near_mono (fun ⦃_ _⦄ e => coarse e) ((stable.2 adj.ne).mp adj)⟩
-  have narrow (K : PartialGraph V) (hK : Frame G c f K) : Narrow (d+2) K :=
-    pre_bound hK.color (fun ⦃_ _⦄ adj => hK.upper adj) bound
+  have narrow (K : PartialGraph V) (hK : Frame G c f K) : Narrow r (b+1) K :=
+    pre_bound hK.color (bound K (fun ⦃_ _⦄ adj => hK.upper adj))
   obtain ⟨K,path,hK,_,done⟩ := paint (fun ⦃_ _⦄ e => coarse e) narrow (Finset.univ : Finset (V × V)).toList initial
   let J := merge K (c x) (c y)
   have col : J.color = f := by funext v; simp only [J,merge,hK.color,f,join]
@@ -271,17 +265,16 @@ private theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable 
     change K.resolved.Adj a b ↔ _
     rw [col]
     exact ⟨fun e => hK.upper e, done (a,b) (by simp) ne⟩
-  have narrowJ : Narrow (d+2) J := by
+  have narrowJ : Narrow r (b+1) J := by
     intro v
     rw [col]
-    exact (colored_ball (G := G) (H := J) (f := f) (fun ⦃_ _⦄ e => hK.upper e) v).trans
-      ((Nat.add_le_add_right (bound v) 1).trans (Nat.le_succ _))
+    exact (bound J (fun ⦃_ _⦄ e => hK.upper e) v).trans (Nat.le_succ _)
   exact ⟨J,path.tail ⟨⟨c x,c y,.inl ⟨diff,rfl⟩⟩,narrowJ⟩,stableJ,col⟩
 
 omit [Fintype V] [DecidableEq V] in
-private theorem list_of_path {d : ℕ} {H K : PartialGraph V} (h : Path d H K) (hH : Narrow d H) :
+private theorem list_of_path {r d : ℕ} {H K : PartialGraph V} (h : Path r d H K) (hH : Narrow r d H) :
     ∃ l : List (PartialGraph V), ∃ hn : l ≠ [], l.head hn = H ∧ l.getLast hn = K ∧
-      l.IsChain IsStep ∧ ∀ J ∈ l, Narrow d J := by
+      l.IsChain IsStep ∧ ∀ J ∈ l, Narrow r d J := by
   induction h with
   | refl => exact ⟨[_],by simp,rfl,rfl,.singleton _,by simpa⟩
   | @tail a b old step ih =>
@@ -310,13 +303,16 @@ private theorem initial_stable {n : ℕ} (G : SimpleGraph (Fin n)) :
     · exact Or.inl (by simpa using edge)
     · exact Or.inr (by simpa using edge)
 
-private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) :
-    ∃ seq : Construction G, constructionWidth 1 seq.val ≤ d+2 := by
+private theorem convert_using_balls {G : Graph} {d r b : ℕ} (s : PartitionSequence G.edges d)
+    (bound : ∀ i ≤ s.stepCount, ∀ f : Fin G.n → ℕ, blocks f = s.partition i →
+      ∀ K : PartialGraph (Fin G.n), (∀ ⦃x y⦄, K.resolved.Adj x y → near G.edges f x y) →
+        ∀ v, (f '' K.ball r v).ncard ≤ b) :
+    ∃ seq : Construction G, constructionWidth r seq.val ≤ b+1 := by
   classical
   let H₀ : PartialGraph (Fin G.n) := unresolved Fin.val
   have base := initial_stable G.edges
   have parts (i : ℕ) (hi : i ≤ s.stepCount) :
-      ∃ H, Path (d+2) H₀ H ∧ Stable G.edges H ∧ blocks H.color = s.partition i := by
+      ∃ H, Path r (b+1) H₀ H ∧ Stable G.edges H ∧ blocks H.color = s.partition i := by
     induction i with
     | zero =>
       refine ⟨H₀,.refl,base,?_⟩
@@ -335,11 +331,7 @@ private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d
       have colors : H.color x ≠ H.color y := diff ∘ sameFiber.mpr
       let f := join H.color (H.color x) (H.color y)
       have next : blocks f = s.partition (i+1) := (merged_blocks H.color x y colors).trans after.symm
-      have red (v : Fin G.n) : redDegree G.edges (blocks f) (fiber f (f v)) ≤ d := by
-        have hv := active f v
-        rw [next] at hv ⊢
-        exact s.redDegree_le _ hi hv
-      obtain ⟨J,rest,hJ,col⟩ := stage stable x y colors red
+      obtain ⟨J,rest,hJ,col⟩ := stage stable x y colors (bound _ hi f next)
       exact ⟨J,path.trans rest,hJ,col ▸ next⟩
   obtain ⟨K,path,stable,last⟩ := parts s.stepCount le_rfl
   have one (x y : Fin G.n) : K.color x = K.color y := by
@@ -356,13 +348,13 @@ private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d
     apply le_antisymm stable.1.2
     intro x y en
     exact (full en.1).resolve_left fun e => en.2 (stable.1.1 e)
-  have small₀ : Narrow (d+2) H₀ := by
+  have small₀ : Narrow r (b+1) H₀ := by
     intro v
-    have sub : H₀.color '' H₀.ball 1 v ⊆ {H₀.color v} := by
-      rintro _ ⟨w,hw,rfl⟩
-      rcases ball_one hw with eq | adj
-      · exact congrArg H₀.color eq.symm
-      · simp [H₀,PartialGraph.resolved,unresolved] at adj
+    have sub : H₀.color '' H₀.ball r v ⊆ {H₀.color v} := by
+      rintro _ ⟨w,⟨walk,_⟩,rfl⟩
+      cases walk with
+      | nil => rfl
+      | cons adj _ => simp [H₀,PartialGraph.resolved,unresolved] at adj
     exact (Set.ncard_le_ncard sub).trans (by simp)
   obtain ⟨l,hn,first,final,chain,small⟩ := list_of_path path small₀
   have seq : IsConstructionSequence G.edges l := by
@@ -373,6 +365,56 @@ private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d
   · exact ⟨_, 0, List.length_pos_iff.mpr hn, ⟨0,G.nonempty⟩,rfl⟩
   · rintro _ ⟨i,hi,v,rfl⟩
     exact small l[i] (List.getElem_mem (h := hi)) v
+
+private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) :
+    ∃ seq : Construction G, constructionWidth 1 seq.val ≤ d+2 := by
+  apply convert_using_balls (b := d+1) s
+  intro i hi f parts K upper v
+  have hv := active f v
+  have red : redDegree G.edges (blocks f) (fiber f (f v)) ≤ d := by
+    rw [parts] at hv ⊢; exact s.redDegree_le i hi hv
+  exact (colored_ball (H := K) (fun ⦃_ _⦄ e => upper e) v).trans (Nat.add_le_add_right red 1)
+
+private theorem project_walk {G : Graph} {H : PartialGraph (Fin G.n)} (f : Fin G.n → ℕ)
+    (upper : ∀ ⦃u v⦄, H.resolved.Adj u v → near G.edges f u v) {x y}
+    (w : H.resolved.Walk x y) :
+    ∃ p : (redGraph (G := G) (blocks f)).Walk (fiber f (f x)) (fiber f (f y)), p.length ≤ w.length := by
+  induction w with
+  | nil => exact ⟨.nil,le_rfl⟩
+  | @cons u v z edge walk ih =>
+    obtain ⟨p,hp⟩ := ih
+    by_cases eq : f u = f v
+    · rw [eq]; exact ⟨p,hp.trans (by simp)⟩
+    · have e : (redGraph (G := G) (blocks f)).Adj (fiber f (f u)) (fiber f (f v)) :=
+        ⟨fun h => eq (sameFiber.mp h),.inl ⟨active _ _,active _ _,(upper edge).resolve_left eq⟩⟩
+      exact ⟨.cons e p,by simpa using hp⟩
+
+/--
+---
+conclusion: Lax552819.Widths.binary_radius
+---
+Project each resolved walk onto the mixed-block graph. A step inside a
+block disappears, and every other step follows a red edge. During
+pre-merge resolution at most one block in the projected ball splits
+into two old colors. The construction works at every finite radius.
+-/
+theorem binary_radius {G : Graph} {d r B : ℕ} (s : PartitionSequence G.edges d) (h : RedBallBound s r B) :
+    ∃ seq : Construction G, constructionWidth r seq.val ≤ B+1 := by
+  classical
+  apply convert_using_balls s
+  intro i hi f parts H upper v
+  let S := f '' H.ball r v
+  have inj : Set.InjOn (fiber f) S := by
+    rintro _ ⟨x,_,rfl⟩ _ ⟨y,_,rfl⟩ eq; exact sameFiber.mp eq
+  have sub : fiber f '' S ⊆ {K | ∃ p : (redGraph (G := G) (blocks f)).Walk (fiber f (f v)) K,
+      p.length ≤ r} := by
+    rintro _ ⟨_,⟨w,⟨walk,len⟩,rfl⟩,rfl⟩
+    obtain ⟨p,hp⟩ := project_walk f (fun ⦃_ _⦄ e => upper e) walk
+    exact ⟨p,hp.trans len⟩
+  have activeBlock := active f v
+  have bound := Set.ncard_le_ncard sub
+  rw [parts] at activeBlock bound
+  exact inj.ncard_image.symm.le.trans (bound.trans (h i hi _ activeBlock))
 
 theorem optimal_partition (G : Graph) : Nonempty (PartitionSequence G.edges (optimum .twin G)) := by
   apply Nat.sInf_mem (s := {d | HasTwinWidthAtMost G.edges d})
