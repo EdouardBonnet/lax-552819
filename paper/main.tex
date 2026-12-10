@@ -191,7 +191,9 @@ A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal c
 An ordinary connection takes all its input ports from one source signal. Two ordinary connections with the same target implement an AND. A formula node of arity \(m\) has \(m\) dedicated one-port signals, one for each child, reached by separate ordinary connections. These one-port signals are the \(m\) inputs to one further connection whose target is the output of the node.
 
 % lax begin Lax552819Proofs.Precedence.earlier_touch
+% lax begin Lax552819Proofs.PortEvents.input_before
 \textbf{Precedence lemma.} At width \(\operatorname{mw}_1\le D\), touching one target port requires a strictly earlier touch of some input port of \emph{each} incoming connection. Indeed, suppose the merger first puts target states \(u<v\) together in a port of group \(T\). All \(q\) states of \(W_{T,v}\) distinguish them. If the bank was untouched before the merger, its states occupy at least \(q-1>2D\) blocks afterwards, contrary to Section 2. So the bank was touched strictly earlier. At its first touch the two words differ at some \(i\). All \(q\) states of \(A_i\) distinguish them. The same argument gives a strictly earlier touch of \(A_i\). This proof applies to unrestricted mergers, including mergers of blocks that already meet several gadgets.
+% lax end
 % lax end
 
 \textbf{Assembling the graph.} For each encoded variable \((x,f)\) create \(m\) coordinate vertices \(z_i\). For each of its \(L+1\) possible labels \(b\) create an \(m\)-port signal \(S_b\) with the target side of the connection just described. For these banks alone, word \(w\) is adjacent to the individual \(z_i\) for which \(w_i=1\). Introduce a private one-port signal \(H_b\) complete to every bank of this label. Call these the raw banks of \(b\). Introduce two directed local paths of ordinary connections
@@ -208,7 +210,10 @@ Call an ordinary connection external if it lies outside the two local paths of e
 \textbf{Soundness.} Fix a construction sequence of radius-one width at most \(D\). Take its state immediately before the first touch of any port of \(F\). Put an atom in \(W\) if any of its raw banks has already been touched. Every private guard is untouched, by the precedence lemma along the path from \(F\). Tracing prerequisites backwards from the first touch of \(F\) requires both inputs at every binary AND and at least one input at every formula node. A touch of \(S_b\) requires an earlier touch of a raw bank, by its \(q\) threshold witnesses. Therefore every formula has a leaf in \(W\).
 
 % lax begin Lax552819Proofs.GateReduction.base
-No block meets the raw banks of distinct labels \(b,b'\) of the same encoded variable. Its two representatives would be distinguished by the \(q\) states of the untouched \(H_b\), in \(q\) distinct blocks. For each selected label choose a block containing two distinct words of one touched raw bank. Such blocks are distinct for different labels. Some \(z_i\) distinguishes the two words, so \(z_i\) reaches this block at radius one, even if \(z_i\) already belongs to it. The \(m\) coordinates reach at most \(mD\le L\) distinct chosen blocks. Apply the list lemma to deduce game value at least \(1/(\ell B^2)\). Contrapositively, a negative game gives \(\operatorname{mw}_1(G)>D\).
+% lax begin Lax552819Proofs.PortEvents.selected_bound
+No block meets the raw banks of distinct labels \(b,b'\) of the same encoded variable. Its two representatives would be distinguished by the \(q\) states of the untouched \(H_b\), in \(q\) distinct blocks. For each selected label choose a block containing two distinct words of one touched raw bank. Such blocks are distinct for different labels. Some \(z_i\) distinguishes the two words, so \(z_i\) reaches this block at radius one, even if \(z_i\) already belongs to it. The \(m\) coordinates reach at most \(mD\le L\) distinct chosen blocks.
+% lax end
+Apply the list lemma to deduce game value at least \(1/(\ell B^2)\). Contrapositively, a negative game gives \(\operatorname{mw}_1(G)>D\).
 % lax end
 
 \section{Constructing the sequences}
@@ -247,7 +252,9 @@ Consequently there is an integer \(a_r\), depending only on \(r\), with \(\opera
 
 \section{Padding and the XP conclusion}
 
-On the vectors of \(\mathbb F_2^u\) join distinct \(v,w\) when \(v\cdot w=1\). Any distinct \(v,w\) are distinguished by at least \(2^{u-1}-2\) vertices, since the nonzero functional \(z\mapsto(v+w)\cdot z\) takes value one on half the vectors. At the first merger all distinguishers outside the merged pair are in separate blocks. Choose the least \(u\) with \(2^{u-1}-2>2D+2\). This gives the fixed negative graph used for an impossible test, of order \(O(D)\) and radius-one width greater than \(D\). Any contraction sequence gives the required coarse certificate.
+% lax begin Lax552819Proofs.NegativePort.impossible_test
+On the vectors of \(\mathbb F_2^u\) join distinct \(v,w\) when \(v\cdot w=1\). Any distinct \(v,w\) are distinguished by at least \(2^{u-1}-2\) vertices, since the nonzero functional \(z\mapsto(v+w)\cdot z\) takes value one on half the vectors. At the first merger all distinguishers outside the merged pair are in separate blocks. Choose the least \(u\) with \(2^{u-1}-2>2D+2\). This gives the fixed negative graph used for an impossible test, of order \(O(D)\) and radius-one width greater than \(D\). Any contraction sequence gives the required coarse certificate. With $u=m+1$, Lean obtains a graph of order $2^{m+1}$ and a constant polynomial-time writer for a certificate of each kind.
+% lax end
 
 % lax begin Lax552819.Padding
 \proofnote{Exact-width padding}{Lean proves that every positive width occurs, that disjoint union takes the maximum, and that a polynomial-time writer outputs the combined graph and its certificate.}
@@ -304,7 +311,10 @@ There remain at least \(3g/4\) segments. Mark their cells. Every contributing bl
 
 % lax begin Lax552819.GridCounting
 % lax begin Lax552819Proofs.GridCounting.cell_bound
-If both roots of a variable were selected, at least \(s^2/2\) cells would be marked in both directions. In a block \(P\) let \(z_P\) count such cells, and \(r_P,c_P\) their numbers of rows and columns. We have \(\sum_P r_P,\sum_P c_P\le 8s(D+1)^2\). Also \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1)^{5/2}\). Under
+% lax begin Lax552819Proofs.GridLines.marking
+If both roots of a variable were selected, at least \(s^2/2\) cells would be marked in both directions. In a block \(P\) let \(z_P\) count such cells, and \(r_P,c_P\) their numbers of rows and columns. We have \(\sum_P r_P,\sum_P c_P\le 8s(D+1)^2\).
+% lax end
+Also \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1)^{5/2}\). Under
 \[
                               s>16(D+1)^{5/2}                        \tag{4}
 \]

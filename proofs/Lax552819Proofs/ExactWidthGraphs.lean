@@ -64,7 +64,7 @@ private theorem rook_witnesses {t : ℕ} (ht : 0 < t) (x y : Fin (t*t)) (ne : x 
         (_ ∧ ((e.symm _).1 = (e.symm _).1 ∨ (e.symm _).2 = (e.symm _).2)))
       simp [f,xv,yv,Ne.symm ac,Ne.symm id,Ne.symm ib]
 
-private theorem first_collision {G : Graph} (s : Construction G) (two : 1 < G.n) :
+theorem first_collision {G : Graph} (s : Construction G) (two : 1 < G.n) :
     ∃ i, ∃ hi : i+1 < s.val.length, Function.Injective s.val[i].color ∧
       ∃ x y, x ≠ y ∧ s.val[i+1].color x = s.val[i+1].color y := by
   classical

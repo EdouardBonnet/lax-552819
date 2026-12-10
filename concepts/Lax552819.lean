@@ -2,12 +2,14 @@ import Lax552819.Algorithms
 import Lax552819.GateReduction
 import Lax552819.GridCodes
 import Lax552819.GridCounting
+import Lax552819.GridLines
 import Lax552819.GridReduction
 import Lax552819.ListRounding
 import Lax552819.LocalTests
 import Lax552819.OrderConstruction
 import Lax552819.Padding
 import Lax552819.PortConstruction
+import Lax552819.PortEvents
 import Lax552819.PortFormulas
 import Lax552819.Precedence
 import Lax552819.ProjectionGames

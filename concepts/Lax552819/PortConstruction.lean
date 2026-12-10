@@ -36,6 +36,12 @@ structure PortGraphs (games : Word → Game) (m r c a b : ℕ) where
   decode : ∀ x, optimum (.merge 1) (twin.graph x) ≤ 2^(m-2) →
     LocalTests.HasLocalWitnesses (games x) m (labelBound m)
 
+/-- A fixed negative output for an empty compatibility test, with a certificate of each kind. -/
+axiom impossible_test (m : ℕ) (hm : 3 ≤ m) :
+    ∃ G : Graph, G.n = 2*2^m ∧ 2^(m-2) < optimum (.merge 1) G ∧
+      ∀ p : Parameter, ∃ f : Family p, (∀ x, f.graph x = G) ∧
+        ∀ x, width p (f.sequence x) ≤ G.n
+
 /-- Games for which a local test has no compatible tuple use the fixed negative graph. -/
 axiom construct : ∃ c m₀ : ℕ, 0 < c ∧ ∀ r : ℕ, 0 < r → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧
   ∀ m ≥ m₀, ∀ (games : Word → Game) (alphabet : ℕ), Poly id Game.bits games →

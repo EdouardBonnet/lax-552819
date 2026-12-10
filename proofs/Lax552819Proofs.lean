@@ -8,11 +8,14 @@ import Lax552819Proofs.GraphOrder
 import Lax552819Proofs.GridCodeWriter
 import Lax552819Proofs.GridCodes
 import Lax552819Proofs.GridCounting
+import Lax552819Proofs.GridLines
 import Lax552819Proofs.GridParameters
 import Lax552819Proofs.ListRounding
 import Lax552819Proofs.LocalTests
 import Lax552819Proofs.MergeWriter
+import Lax552819Proofs.NegativePort
 import Lax552819Proofs.Padding
+import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
