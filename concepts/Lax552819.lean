@@ -6,6 +6,7 @@ import Lax552819.GridCounting
 import Lax552819.GridFinish
 import Lax552819.GridInstance
 import Lax552819.GridLines
+import Lax552819.GridNormal
 import Lax552819.GridPhysical
 import Lax552819.GridReadout
 import Lax552819.GridReduction
@@ -21,6 +22,7 @@ import Lax552819.PortEvents
 import Lax552819.PortFormulas
 import Lax552819.Precedence
 import Lax552819.ProjectionGames
+import Lax552819.SATGrid
 import Lax552819.TheoremA
 import Lax552819.TheoremB
 import Lax552819.TheoremC

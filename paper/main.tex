@@ -287,6 +287,16 @@ For Theorem B, fix \(r\) and take \(m=\lfloor k/a_r\rfloor\) without padding. Th
 
 This independent reduction starts from a 3-CNF formula of size \(M\), with three distinct variables per clause. One can require this version of 3-SAT by deleting tautologies and repeated literals, and padding clauses of length 1 or 2 with fresh variables in all sign combinations. A clause on 3 fresh variables ensures that the formula has a variable without changing satisfiability. Use integers \(p,w,h\), set \(q=p^3,\ g=w^2,\ s=hg,\ K=16\lceil\log_2 q\rceil\), and assume \(q\ge K\).
 
+% lax begin Lax552819Proofs.GridNormal.correct
+The formal normalization works directly on the registered binary SAT encoding. A scan reads the clause delimiters, unary variable indices and signs. One Boolean at each boundary records whether the current clause has seen a true literal. Closing a clause requires this Boolean to be true. Premature termination and trailing data fail the final state check.
+% lax end
+% lax begin Lax552819Proofs.GridNormal.distinct
+For each of the $L+1$ positions of a word of length $L$, allocate 8 clauses, one for each possible triple consisting of the old Boolean, the new Boolean and one input variable. A forbidden triple gives its excluding clause. An allowed triple gives a positive clause on 3 shared fresh variables. In both cases the clause uses 3 distinct variables.
+% lax end
+% lax begin Lax552819Proofs.NormalWriter.write_formula
+This uses $2L+6$ variables and $8(L+1)$ clauses. A polynomial-time writer computes each requested position of the scan and writes all the variable indices and signs.
+% lax end
+
 % lax begin Lax552819Proofs.GridCodes.distance
 Construct \(q\) binary words \(c(v)\) of length \(K\) and pairwise distance at least \(K/4\). Greedily delete a Hamming ball of radius \(K/4\) after each choice. The ball size is at most \(3^{K/4}\sum_{j=0}^K\binom Kj3^{-j}=3^{K/4}(4/3)^K<2^{7K/8}\). The last inequality follows by raising to the eighth power and using \(4^8<2^7 3^6\). Fewer than \(q\) balls cannot exhaust the cube. At the dyadic scale $K=96t$, Lean gives a word matching the center in $a$ positions weight $3^a$. The weights sum to $4^K$, and each word within distance $24t$ has weight at least $3^{72t}$. The greedy balls cover the cube, so the scan retains at least $64^t$ words.
 % lax end
@@ -298,7 +308,7 @@ Enumeration costs \(q^{O(1)}\). The formal writer visits the $q^{16}$ candidates
 \textbf{The graph.} A standard gate has \(q\) independent states labeled by \([q]\). A clause gate has \(q\) states labeled by \([p]^3\). Give every gate a map \(\tau\) from its states to \([K]\) with fiber sizes differing by at most one. For an arc from a gate to a standard target, join source state \(u\) to target state \(v\) precisely when \(c(v)_{\tau(u)}=1\). For an arc to input \(j\) of a clause gate use \(c(v_j)_{\tau(u)}\) instead.
 
 % lax begin Lax552819.GridReduction
-\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.GridReduction.construct. It supplies the graph writer, the order and YES bounds, and the marked cells extracted from a proposed low-width NO sequence. For an explicit dyadic graph Lean verifies the code, the order bound, positive twin-width, and the negative implication on a normalized formula. The polynomial-time reduction from binary SAT and the satisfying contraction bound remain open.}
+\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.GridReduction.construct. It supplies the graph writer, the order and YES bounds, and the marked cells extracted from a proposed low-width NO sequence. For an explicit dyadic graph Lean verifies the code, the order bound, positive twin-width, and the negative implication on binary SAT inputs. Lean also verifies the formula writer. The graph adjacency-table writer and the satisfying contraction bound remain open.}
 For each variable introduce \(s^2\) independent cells \(x_{ij}\). Split each axis into \(g\) intervals of length \(h\), then split the interval indices into \(w\) consecutive groups of \(w\). Write \(a,b\) for interval indices, \(A,B\) for groups of indices, and call the \(h\)-by-\(h\) intersection a tile. A vertex \(H_{i,b}\) sees the \(h\) cells in row \(i\) and interval \(b\). A vertex \(V_{a,j}\) sees the \(h\) cells in interval \(a\) and column \(j\). Assign \(\lambda(b)\in[K]^8\) to the indices \(b\) by cycling through the complete list of tuples. Connect \(H_{i,b}\) to state \(v\) of the \(e\)-th row test when \(c(v)_{\lambda(b)_e}=1\). There are eight standard test gates for row \(i\). Use the transposed rule for columns. The eight tests feed one gate per line. Binary trees of standard gates combine all rows to the positive literal root and all columns to the negative root. In each tree first combine lines in their interval, then intervals in their group, then the groups.
 % lax end
 
@@ -315,6 +325,9 @@ The full gate code uses the first $64^t$ retained words. Its first $4^t$ words c
 % lax end
 % lax begin Lax552819Proofs.GridInstance.order_bound
 With $n_v$ variables, $m_c$ clauses and $s=H^3$, this graph uses $24n_v s+7n_v s^2+m_c+1$ gates. It has $q$ states per gate, $2n_vs^2$ cells and markers together, and $2n_v sH^2$ segments. Its order is at most $40(n_v+m_c+1)qs^2$.
+% lax end
+% lax begin Lax552819Proofs.SATGrid.size_positive
+On a binary input of length $L$, set $M=\max(2,L+1)$. The formula dimensions give $40(n_v+m_c+1)\le 600M$. At every positive scale this graph also contains the induced path on 4 vertices described below.
 % lax end
 
 \textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\).
@@ -358,6 +371,9 @@ Also \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1
 this is impossible. The selected literals are consistent and cover every clause, so the formula is satisfiable.
 % lax begin Lax552819Proofs.GridInstance.sound
 For the numbered $H$-ary graph, the same argument gives the marking on any unsatisfiable three-literal formula with distinct variables per clause. The proved code incidences supply the paths from its tests to its literals, from its clauses to $F$, and from $F$ to its leaves.
+% lax end
+% lax begin Lax552819Proofs.SATGrid.negative
+Applying the formula normalization yields the same negative implication for every binary SAT input, including malformed words.
 % lax end
 % lax end
 % lax end
