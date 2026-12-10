@@ -72,7 +72,7 @@ At \(r>1\) the YES optimum is only asserted to be at most \(k\). The base-two, e
 
 % lax begin Lax552819.TheoremC
 \begin{theorem}[gap in the graph order]
-\proofnote{Theorem C}{Lean verifies the exponent comparison and proves that 1/36 is the unattained supremum of this parameter choice. The hardness conclusion uses the code-and-grid construction in Section 7.}
+\proofnote{Theorem C}{Lean verifies the exponent comparison and proves that 1/36 is the unattained supremum of this parameter choice. The remaining Lean input for hardness is the upper bound on the width of the satisfying grid contraction in Section 7.}
 % lax begin Lax552819Proofs.GraphOrder.exponent_300
 The earlier graph-order reduction proves that a polynomial-time \(n^{1/300}\)-approximation to twin-width implies \(\mathrm P=\mathrm{NP}\).
 % lax end
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. The Lean proof of C assumes the structural properties of the code-and-grid construction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. Its remaining assumption is the width bound for the satisfying contraction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -308,7 +308,7 @@ Enumeration costs \(q^{O(1)}\). The formal writer visits the $q^{16}$ candidates
 \textbf{The graph.} A standard gate has \(q\) independent states labeled by \([q]\). A clause gate has \(q\) states labeled by \([p]^3\). Give every gate a map \(\tau\) from its states to \([K]\) with fiber sizes differing by at most one. For an arc from a gate to a standard target, join source state \(u\) to target state \(v\) precisely when \(c(v)_{\tau(u)}=1\). For an arc to input \(j\) of a clause gate use \(c(v_j)_{\tau(u)}\) instead.
 
 % lax begin Lax552819.GridReduction
-\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.GridReduction.construct. It supplies the graph writer, the order and YES bounds, and the marked cells extracted from a proposed low-width NO sequence. For an explicit dyadic graph Lean verifies the code, the order bound, positive twin-width, and the negative implication on binary SAT inputs. Lean also verifies the formula writer. The graph adjacency-table writer and the satisfying contraction bound remain open.}
+\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.SATGrid.satisfying. For a satisfying binary SAT input it requires a contraction of width at most a constant times the bound in (5) for the explicitly numbered dyadic graph. Lean verifies the graph writer, order, positive twin-width and negative implication.}
 For each variable introduce \(s^2\) independent cells \(x_{ij}\). Split each axis into \(g\) intervals of length \(h\), then split the interval indices into \(w\) consecutive groups of \(w\). Write \(a,b\) for interval indices, \(A,B\) for groups of indices, and call the \(h\)-by-\(h\) intersection a tile. A vertex \(H_{i,b}\) sees the \(h\) cells in row \(i\) and interval \(b\). A vertex \(V_{a,j}\) sees the \(h\) cells in interval \(a\) and column \(j\). Assign \(\lambda(b)\in[K]^8\) to the indices \(b\) by cycling through the complete list of tuples. Connect \(H_{i,b}\) to state \(v\) of the \(e\)-th row test when \(c(v)_{\lambda(b)_e}=1\). There are eight standard test gates for row \(i\). Use the transposed rule for columns. The eight tests feed one gate per line. Binary trees of standard gates combine all rows to the positive literal root and all columns to the negative root. In each tree first combine lines in their interval, then intervals in their group, then the groups.
 % lax end
 
@@ -325,6 +325,9 @@ The directed incidences fall into 10 families. There are 5 ordinary gate-arc fam
 % lax end
 % lax begin Lax552819Proofs.GridEdges.covers
 Each family uses at most 11 independent coordinates. Take a common radix larger than the individual ranges. Reading the coordinates from the digits visits every valid endpoint pair and every state choice.
+% lax end
+% lax begin Lax552819Proofs.GridEdgeTime.write_graph
+The writer visits each ordered pair of vertices. It searches the bounded list of digit tuples in the 2 orientations, reads the corresponding code or clause bit and writes the adjacency entry. It emits the complete matrix together with the order and the integer threshold. Each loop has polynomial length for the fixed scale parameters.
 % lax end
 % lax begin Lax552819Proofs.GridInstance.codes
 The full gate code uses the first $64^t$ retained words. Its first $4^t$ words code the partial labels. Base-$4^t$ digits identify the clause states with triples, and base-$K$ digits enumerate the 8-tuples in the line tests.
@@ -384,6 +387,9 @@ Applying the formula normalization yields the same negative implication for ever
 % lax end
 % lax end
 
+% lax begin Lax552819Proofs.GridReduction.construct
+For the explicit dyadic graph, the upper bound on satisfying inputs is the sole remaining Lean input to the graph-order reduction. The same constant can cover both the order bound and the upper width estimate by taking their maximum.
+% lax end
 \textbf{Completeness estimate.} A satisfying assignment gives a contraction sequence of width at most
 \[
                               C(h+wK^8+p^2K)                          \tag{5}

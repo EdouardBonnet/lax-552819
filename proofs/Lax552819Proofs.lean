@@ -9,6 +9,7 @@ import Lax552819Proofs.GridCircuit
 import Lax552819Proofs.GridCodeWriter
 import Lax552819Proofs.GridCodes
 import Lax552819Proofs.GridCounting
+import Lax552819Proofs.GridEdgeTime
 import Lax552819Proofs.GridEdges
 import Lax552819Proofs.GridFinish
 import Lax552819Proofs.GridInstance
@@ -19,6 +20,7 @@ import Lax552819Proofs.GridParameters
 import Lax552819Proofs.GridPhysical
 import Lax552819Proofs.GridPositive
 import Lax552819Proofs.GridReadout
+import Lax552819Proofs.GridReduction
 import Lax552819Proofs.GridSnapshot
 import Lax552819Proofs.GridTime
 import Lax552819Proofs.LineGadgets

@@ -36,4 +36,13 @@ axiom negative (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) (no : x ∉ Lax429075.S
     threshold t+3 ≤ 64^t/codeLength t → covered t → optimum .twin (output A t₀ h₀ x) ≤ threshold t →
       Nonempty (Marking (32768^t) (threshold t))
 
+axiom write_graph (A t₀ : ℕ) (h₀ : 0<t₀) : Algorithms.Poly id Algorithms.Request.bits (fun x =>
+    ⟨output A t₀ h₀ x,some (threshold (scale A t₀ x))⟩)
+
+/-- The remaining contraction bound for the explicitly numbered graph. -/
+axiom satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ : 0<t₀, ∀ x : Word,
+    x ∈ Lax429075.Satisfiability.SAT →
+    let t := scale A t₀ x
+    optimum .twin (output A t₀ h₀ x) ≤ c*(32^t+32^t*(codeLength t)^8+(4^t)^2*codeLength t)
+
 end Lax552819.SATGrid
