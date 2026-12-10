@@ -31,7 +31,7 @@ private theorem singleton_bound (G : SimpleGraph V) (d : ℕ) : Bounded G d (sin
     Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨hb,_,h⟩ => h (all _ hb)
   simp only [redDegree,e,Set.ncard_empty,Nat.zero_le]
 
-private theorem of_chain {G : SimpleGraph V} {d : ℕ} {P : Finset (Finset V)}
+theorem of_chain {G : SimpleGraph V} {d : ℕ} {P : Finset (Finset V)}
     (path : Chain G d (singletonPartition V) P) (endP : P.card ≤ 1) :
     Nonempty (PartitionSequence G d) := by
   have pref {Q : Finset (Finset V)} (h : Chain G d (singletonPartition V) Q) :

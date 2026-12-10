@@ -111,7 +111,9 @@ For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(
 A contraction sequence of width \(h\) gives radius-\(r\) width at most \(2+\sum_{i=1}^r h^i\).
 % lax end
 
-\textbf{Distinguishers.} Say \(z\) distinguishes \(x,y\) when the vertices are distinct and exactly one of \(zx,zy\) is an edge. If \(x,y\) share a block in a contraction sequence of width \(h\), their distinguishers occupy at most \(h+1\) blocks. Every such block apart from their own is a red neighbor.
+\textbf{Distinguishers.} Say \(z\) distinguishes \(x,y\) when the vertices are distinct and exactly one of \(zx,zy\) is an edge. If \(x,y\) share a block in a contraction sequence of width \(h\), their distinguishers occupy at most \(h+1\) blocks. % lax begin Lax552819Proofs.GridSnapshot.of_partition
+Every such block apart from their own is a red neighbor. Adding the block itself gives a set of at most $h+1$ block identifiers that contains all its distinguishers.
+% lax end
 % lax begin Lax552819Proofs.Precedence.resolved_witness
 In a construction sequence of radius-one width \(h\), their distinguishers occupy at most \(2h\) blocks. For \(z\) outside the block, at least one of \(zx,zy\) has been resolved, by the homogeneity of unresolved pairs. The block of \(z\) is therefore reached from \(x\) or \(y\), and \(z\) reaches their block. The same-block case uses distance zero. This last assertion about the vertex \(z\) is essential when one vertex has to count many blocks.
 % lax end
@@ -292,7 +294,7 @@ Enumeration costs \(q^{O(1)}\). The formal writer visits the $q^{16}$ candidates
 \textbf{The graph.} A standard gate has \(q\) independent states labeled by \([q]\). A clause gate has \(q\) states labeled by \([p]^3\). Give every gate a map \(\tau\) from its states to \([K]\) with fiber sizes differing by at most one. For an arc from a gate to a standard target, join source state \(u\) to target state \(v\) precisely when \(c(v)_{\tau(u)}=1\). For an arc to input \(j\) of a clause gate use \(c(v_j)_{\tau(u)}\) instead.
 
 % lax begin Lax552819.GridReduction
-\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.GridReduction.construct. It supplies the graph writer, the order and YES bounds, and the marked cells extracted from a proposed low-width NO sequence. Lean verifies the code writer, cell count and parameter inequalities.}
+\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.GridReduction.construct. It supplies the graph writer, the order and YES bounds, and the marked cells extracted from a proposed low-width NO sequence. Lean verifies the code writer and extracts the marks from coalesced row and column tests and untouched private leaves. The construction must still establish that these events occur.}
 For each variable introduce \(s^2\) independent cells \(x_{ij}\). Split each axis into \(g\) intervals of length \(h\), then split the interval indices into \(w\) consecutive groups of \(w\). Write \(a,b\) for interval indices, \(A,B\) for groups of indices, and call the \(h\)-by-\(h\) intersection a tile. A vertex \(H_{i,b}\) sees the \(h\) cells in row \(i\) and interval \(b\). A vertex \(V_{a,j}\) sees the \(h\) cells in interval \(a\) and column \(j\). Assign \(\lambda(b)\in[K]^8\) to the indices \(b\) by cycling through the complete list of tuples. Connect \(H_{i,b}\) to state \(v\) of the \(e\)-th row test when \(c(v)_{\lambda(b)_e}=1\). There are eight standard test gates for row \(i\). Use the transposed rule for columns. The eight tests feed one gate per line. Binary trees of standard gates combine all rows to the positive literal root and all columns to the negative root. In each tree first combine lines in their interval, then intervals in their group, then the groups.
 % lax end
 
@@ -301,18 +303,31 @@ Give each cell its own marker adjacent to that cell and to every state of its ow
                         n=O\bigl(Mq(s^2+\log(2M))\bigr).                 \tag{2}
 \]
 
-\textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\). At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts the contraction distinguisher bound in Section 2. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ. At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Call these and all other touched literal roots selected. Selected positive and negative roots require all their row and column tests, respectively, to have been touched. No marker-tree leaf has been touched yet. Two different markers cannot share a block because every state of one's leaf distinguishes them. In a block of at least two cells, all their own markers distinguish an incident cell from another of those cells. All but at most one of the markers are in distinct red-neighbor blocks. Consequently every block has at most \(D+1\) cells.
+\textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\). At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts the contraction distinguisher bound in Section 2. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ. At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Call these and all other touched literal roots selected. Selected positive and negative roots require all their row and column tests, respectively, to have been touched.
 
-In any row of a selected positive variable choose two coalesced states in each test \(e\). Let \(J_e\) be the differing coordinates of their codewords, so \(|J_e|\ge K/4\). The segment vertices with \(\lambda(b)_e\in J_e\) occupy at most \(D+1\) blocks. Taking their union over \(e\) gives at most \(8(D+1)\) blocks. A fraction at least \(1-(3/4)^8\) of complete tuples has a coordinate in its respective \(J_e\). Lose fewer than \(K^8\) interval indices to the incomplete last tuple list. Discard at most one segment vertex per contributing block if it is the sole selected segment there for this row. Assume
+% lax begin Lax552819Proofs.GridSnapshot.cell_capacity
+No marker-tree leaf has been touched yet. Two different markers cannot share a block because every state of one's leaf distinguishes them. In a block of at least two cells, all their own markers distinguish an incident cell from another of those cells. All but at most one of the markers are in distinct red-neighbor blocks. Consequently every block has at most \(D+1\) cells.
+% lax end
+
+% lax begin Lax552819Proofs.LineGadgets.mark_line
+In any row of a selected positive variable choose two coalesced states in each test \(e\). Let \(J_e\) be the differing coordinates of their codewords, so \(|J_e|\ge K/4\). The segment vertices with \(\lambda(b)_e\in J_e\) occupy at most \(D+1\) blocks. Taking their union over \(e\) gives at most \(8(D+1)\) blocks.
+% lax begin Lax552819Proofs.TupleCycles.coverage
+A fraction at least \(1-(3/4)^8\) of complete tuples has a coordinate in its respective \(J_e\). Lose fewer than \(K^8\) interval indices to the incomplete last tuple list.
+% lax end
+Discard at most one segment vertex per contributing block if it is the sole selected segment there for this row. Assume
 \[
              (1-(3/4)^8)(g-K^8)-8(D+1)\ge 3g/4 .                    \tag{3}
 \]
 There remain at least \(3g/4\) segments. Mark their cells. Every contributing block now contains two or more same-row segment vertices with disjoint cell neighborhoods. Thus a marked cell incident to this block has both a neighbor and a nonneighbor in it. Its marked cells occupy at most \(D+1\) blocks. Altogether at least \(3s/4\) marked cells of the row occupy at most \(8(D+1)^2\) blocks. Transpose for columns.
+% lax end
 
 % lax begin Lax552819.GridCounting
 % lax begin Lax552819Proofs.GridCounting.cell_bound
 % lax begin Lax552819Proofs.GridLines.marking
-If both roots of a variable were selected, at least \(s^2/2\) cells would be marked in both directions. In a block \(P\) let \(z_P\) count such cells, and \(r_P,c_P\) their numbers of rows and columns. We have \(\sum_P r_P,\sum_P c_P\le 8s(D+1)^2\).
+% lax begin Lax552819Proofs.GridReadout.read
+If both roots of a variable were selected, at least \(s^2/2\) cells would be marked in both directions. The row intervals, the column intervals and the private markers all index the same square of cells.
+% lax end
+In a block \(P\) let \(z_P\) count such cells, and \(r_P,c_P\) their numbers of rows and columns. We have \(\sum_P r_P,\sum_P c_P\le 8s(D+1)^2\).
 % lax end
 Also \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1)^{5/2}\). Under
 \[
@@ -337,6 +352,13 @@ for an absolute constant \(C\). The following stages specify the sequence and it
 \item The support graph is now the specified subdivision of the degree-four graph on \(b_0\) vertices. Each surviving link is nonempty since all source types occur and the target codewords vary. Apply the long-subdivision theorem \cite[Theorem~7]{bbd}. Its length condition is at least \(2\lceil\log_2 b_0\rceil-1\) subdivision vertices per edge, its maximum red degree condition is four, and a vertex with four red neighbors must have no black neighbor. Our total degree bound implies both color conditions. This gives a width-four finish, proving (5).
 
 \end{enumerate}
+% lax begin Lax552819Proofs.GridFinish.finish
+For the dyadic parameters below there is also an elementary finish. Once at most $d$ blocks remain, any sequence of pairwise mergers has red degree at most $d$: no step increases the number of blocks. Thus an explicit width-$d$ prefix ending with at most $d$ blocks extends to a complete width-$d$ sequence.
+% lax end
+% lax begin Lax552819Proofs.GridFinish.core_size
+At the end of step 5 the remaining subdivided core has $O(M(1+\lceil\log_2(2M)\rceil))$ blocks. When $M\le 2^t$, one has $M(1+\lceil\log_2(2M)\rceil)\le 3M^2\le 3\cdot32^t$. Hence this finish fits the $O(32^t)$ term of the upper bound used for Theorem C.
+% lax end
+
 \textbf{Choice of parameters.} The original note uses \(p=t^8,h=t^{18},w=t^{17},D=\lfloor t^{41/2}\rfloor\), and \(t\ge M\). Equations (2)--(5) give \(n=O(t^{129})\), YES width at most \(t^{20}\) for large \(t\), and NO width greater than \(D\). Since \(129/300<1/2\), this gives its stated \(n^{1/300}\) result.
 
 % lax begin Lax552819.OrderConstruction
