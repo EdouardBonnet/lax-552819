@@ -6,7 +6,7 @@ namespace Lax552819Proofs.PortEvents
 open Lax552819.Widths Lax552819.Precedence Lax552819.PortEvents
 open Lax185574.PartialGraphs Lax185574.ConstructionWidth
 
-private lemma before {G : Graph} (s : Construction G) (k : Fin s.val.length) {I : Type} [Fintype I]
+theorem distinguishers_before {G : Graph} (s : Construction G) (k : Fin s.val.length) {I : Type} [Fintype I]
     {x y : Fin G.n} (ne : x ≠ y) (eq : s.val[k.val].color x = s.val[k.val].color y)
     (port : I → Fin G.n) (inj : Function.Injective port) (dist : ∀ i, Distinguishes G (port i) x y)
     (large : 2 * constructionWidth 1 s.val + 1 < Fintype.card I) :
@@ -57,12 +57,12 @@ theorem input_before {G : Graph} {m q : ℕ} (c : Connection G m q) (s : Constru
     change ¬(G.edges.Adj (c.site _) (c.site _) ↔ G.edges.Adj (c.site _) (c.site _))
     rw [c.threshold,c.threshold]
     simp [not_le.mpr lt]
-  obtain ⟨j,jk,a,b,ab,eq'⟩ := before s k (fun e => uv (by simpa [Connection.target,c.site.injective.eq_iff] using e)) eq
+  obtain ⟨j,jk,a,b,ab,eq'⟩ := distinguishers_before s k (fun e => uv (by simpa [Connection.target,c.site.injective.eq_iff] using e)) eq
     (c.bank v) binj d (by simpa [Bits] using nb)
   obtain ⟨i,bi⟩ : ∃ i, a i ≠ b i := by exact not_forall.mp (fun e => ab (funext e))
   have iinj : Function.Injective (c.input i) := by
     intro a b eq; simpa [Connection.input,c.site.injective.eq_iff] using eq
-  obtain ⟨l,lj,last⟩ := before s j (fun e => ab (binj e)) eq' (c.input i) iinj (fun p => by
+  obtain ⟨l,lj,last⟩ := distinguishers_before s j (fun e => ab (binj e)) eq' (c.input i) iinj (fun p => by
     refine ⟨by simp [Connection.input,Connection.bank,c.site.injective.eq_iff],
       by simp [Connection.input,Connection.bank,c.site.injective.eq_iff],?_⟩
     change ¬(G.edges.Adj (c.site _) (c.site _) ↔ G.edges.Adj (c.site _) (c.site _))

@@ -24,17 +24,6 @@ private theorem testNum (x : Fin n) (b : Bool) (i : Fin (side H)) (j : Fin 8) :
 private theorem aggNum (x : Fin n) (b : Bool) (d : Fin 4) (i : Fin (side H)) :
     gateNum (.aggregate x b d i : Gate H n m) =
     tests H n + coord (coord (coord i (side H) d) (4*side H) (bitVal b)) (2*(4*side H)) x := by cases b <;> rfl
-private theorem clauseNum (c : Fin m) :
-    gateNum (.clause c : Gate H n m) = tests H n+(aggs H n+c.val) := rfl
-private theorem outputNum : gateNum (.output : Gate H n m) = tests H n+(aggs H n+(m+0)) := rfl
-private theorem treeNum (x : Fin n) (d : Fin 7) (i j : Fin (side H)) :
-    gateNum (.tree x d i j : Gate H n m) =
-      tests H n+(aggs H n+(m+(1+coord (coord (coord j (side H) i) (side H*side H) d) (7*(side H*side H)) x))) := rfl
-private theorem stateNum (a : Gate H n m) (i : Fin q) : vertNum (.state a i) = coord i q (gateNum a) := rfl
-private theorem cellNum (x : Fin n) (i j : Fin (side H)) :
-    vertNum (.cell x i j : Vertex H q n m) = glen H n m*q + coord (coord j (side H) i) (side H*side H) x := rfl
-private theorem markerNum (x : Fin n) (i j : Fin (side H)) :
-    vertNum (.marker x i j : Vertex H q n m) = glen H n m*q+(cells H n+coord (coord j (side H) i) (side H*side H) x) := rfl
 private theorem segmentNum (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (groups H)) :
     vertNum (.segment x b i r : Vertex H q n m) = glen H n m*q+(cells H n+(cells H n+
       coord (coord (coord r (groups H) i) (side H*groups H) (bitVal b)) (2*(side H*groups H)) x)) := by cases b <;> rfl
@@ -110,29 +99,42 @@ theorem agg_time (d : Dims H q n m) {l : Bits → Fin 4} (hx : U x) (hb : BTime 
 
 theorem clause_time (d : Dims H q n m) {c : (z : Bits) → Fin (m z)} (hc : U c) :
     GateTime (H := H) (n := n) (fun z => Gate.clause (c z)) := by
-  have t := testsT d; have a := aggsT d; unfold GateTime; simp only [clauseNum]; grid_time_arith
+  have t := testsT d; have a := aggsT d
+  change UnaryFn (fun z => tests (H z) (n z) + (aggs (H z) (n z) + (c z).val))
+  grid_time_arith
 
 theorem output_time (d : Dims H q n m) : GateTime (H := H) (n := n) (m := m) (fun _ => .output) := by
-  have t := testsT d; have a := aggsT d; have v := d.clauses; unfold GateTime; simp only [outputNum]; grid_time_arith
+  have t := testsT d; have a := aggsT d; have v := d.clauses
+  change UnaryFn (fun z => tests (H z) (n z) + (aggs (H z) (n z) + (m z + 0)))
+  grid_time_arith
 
 theorem tree_time (d : Dims H q n m) {l : Bits → Fin 7} (hx : U x) (hl : U l) (hi : U i) (hj : U j) :
     GateTime (m := m) (fun z => .tree (x z) (l z) (i z) (j z)) := by
   have t := testsT d; have a := aggsT d; have v := d.clauses; have s := sideT d
-  unfold GateTime; simp only [treeNum,coord]; grid_time_arith
+  change UnaryFn (fun z => tests (H z) (n z) + (aggs (H z) (n z) + (m z + (1 + coord (coord (coord (j z) (side (H z)) (i z)) (side (H z)*side (H z)) (l z)) (7*(side (H z)*side (H z))) (x z)))))
+  simp only [coord]
+  grid_time_arith
 
 theorem state_time (d : Dims H q n m) {a : (z : Bits) → Gate (H z) (n z) (m z)} (ha : GateTime a) (hv : U v) :
     VertexTime (fun z => .state (a z) (v z)) := by
-  have q1 := d.states; unfold GateTime at ha; unfold VertexTime; simp only [stateNum,coord]; grid_time_arith
+  have q1 := d.states; unfold GateTime at ha
+  change UnaryFn (fun z => coord (v z) (q z) (gateNum (a z)))
+  simp only [coord]
+  grid_time_arith
 
 theorem cell_time (d : Dims H q n m) (hx : U x) (hi : U i) (hj : U j) :
     VertexTime (q := q) (m := m) (fun z => .cell (x z) (i z) (j z)) := by
   have g := countG d; have q1 := d.states; have s := sideT d
-  unfold VertexTime; simp only [cellNum,coord]; grid_time_arith
+  change UnaryFn (fun z => glen (H z) (n z) (m z)*q z + coord (coord (j z) (side (H z)) (i z)) (side (H z)*side (H z)) (x z))
+  simp only [coord]
+  grid_time_arith
 
 theorem marker_time (d : Dims H q n m) (hx : U x) (hi : U i) (hj : U j) :
     VertexTime (q := q) (m := m) (fun z => .marker (x z) (i z) (j z)) := by
   have g := countG d; have q1 := d.states; have s := sideT d; have c := cellsT d
-  unfold VertexTime; simp only [markerNum,coord]; grid_time_arith
+  change UnaryFn (fun z => glen (H z) (n z) (m z)*q z + (cells (H z) (n z) + coord (coord (j z) (side (H z)) (i z)) (side (H z)*side (H z)) (x z)))
+  simp only [coord]
+  grid_time_arith
 
 theorem segment_time (d : Dims H q n m) (hx : U x) (hb : BTime b) (hi : U i) (hr : U r) :
     VertexTime (q := q) (m := m) (fun z => .segment (x z) (b z) (i z) (r z)) := by

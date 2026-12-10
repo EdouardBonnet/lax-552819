@@ -32,6 +32,8 @@ import Lax552819Proofs.MergeWriter
 import Lax552819Proofs.NegativePort
 import Lax552819Proofs.NormalWriter
 import Lax552819Proofs.Padding
+import Lax552819Proofs.PortCatalog
+import Lax552819Proofs.PortCircuit
 import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.Precedence

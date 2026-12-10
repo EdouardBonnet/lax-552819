@@ -1,4 +1,4 @@
-import Lax552819.PortFormulas
+import Lax552819.PortCatalog
 import Mathlib.Tactic
 
 namespace Lax552819Proofs.PortFormulas
@@ -18,34 +18,8 @@ theorem separate {m : ℕ} {A T : Type} [Fintype T] (hm : 2 ≤ m) (S : Finset T
     (live : T → A → Prop) (forbidden : A → Prop) (hne : S.Nonempty)
     (witness : ∀ U ⊆ S, U.Nonempty → U.card ≤ m-1 → ∃ a, ¬forbidden a ∧ ∀ t ∈ U, live t a) :
     ∃ F : Formula m A, (∀ t ∈ S, Strong (live t) F) ∧ ¬Weak forbidden F := by
-  classical
-  induction S using Finset.strongInductionOn with
-  | _ S ih =>
-    by_cases small : S.card ≤ m-1
-    · obtain ⟨a,no,all⟩ := witness S (by rfl) hne small
-      exact ⟨.leaf a,all,no⟩
-    have many : m ≤ S.card := by omega
-    obtain ⟨M,sub,card⟩ := Finset.exists_subset_card_eq many
-    let pick := (Fintype.equivFinOfCardEq (show Fintype.card M = m by simpa using card)).symm
-    have present (i : Fin m) : (pick i).val ∈ S := sub (pick i).property
-    have child (i : Fin m) : ∃ F : Formula m A,
-        (∀ t ∈ S.erase (pick i).val, Strong (live t) F) ∧ ¬Weak forbidden F := by
-      have size : (S.erase (pick i).val).card = S.card-1 := Finset.card_erase_of_mem (present i)
-      exact ih _ (Finset.erase_ssubset (present i))
-        (Finset.card_pos.mp (by omega)) (fun U h => witness U (h.trans (Finset.erase_subset ..)))
-    choose f yes no using child
-    refine ⟨.gate f,?_,?_⟩
-    · intro t ht
-      by_cases h : ∃ i, (pick i).val = t
-      · obtain ⟨j,rfl⟩ := h
-        refine ⟨Finset.univ.erase j,by simp,?_⟩
-        intro i hi
-        have ne : (pick j).val ≠ (pick i).val :=
-          fun eq => (Finset.mem_erase.mp hi).1 ((pick.injective (Subtype.ext eq)).symm)
-        exact yes i _ (Finset.mem_erase.mpr ⟨ne,ht⟩)
-      · exact ⟨Finset.univ,by simp,fun i _ => yes i _ (Finset.mem_erase.mpr ⟨fun e => h ⟨i,e.symm⟩,ht⟩)⟩
-    · rintro ⟨i,h⟩
-      exact no i h
+  obtain ⟨B,yes,miss⟩ := Lax552819.PortCatalog.bounded hm S live forbidden hne witness S.card le_rfl
+  exact ⟨Lax552819.PortCatalog.formula S.card B,yes,miss⟩
 
 /--
 ---

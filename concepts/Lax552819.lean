@@ -20,6 +20,8 @@ import Lax552819.ListRounding
 import Lax552819.LocalTests
 import Lax552819.OrderConstruction
 import Lax552819.Padding
+import Lax552819.PortCatalog
+import Lax552819.PortCircuit
 import Lax552819.PortConstruction
 import Lax552819.PortEvents
 import Lax552819.PortFormulas
