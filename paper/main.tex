@@ -1,6 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{iftex}
 \usepackage[margin=27mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[unicode,hidelinks]{hyperref}
@@ -8,7 +9,7 @@
 \setlength{\emergencystretch}{2em}
 % A reader opening the PDF outside the archive can also inspect these notes.
 \newcommand{\proofnote}[2]{%
-  \ifdefined\pdfannot
+  \ifPDFTeX
     \marginpar{\leavevmode\pdfannot width 12bp height 12bp depth 0bp
       {/Subtype /Text /Name /Comment /T (\pdfescapestring{#1})
        /Contents (\pdfescapestring{#2}) /C [0.17 0.35 0.48] /Open false}}%

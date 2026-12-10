@@ -22,4 +22,6 @@ The formal development includes finite list extraction and averaging, the first-
 
 ## Building and reading
 
-From this directory, `lax build . --replay` validates the submission, replays the Lean proofs and writes [paper.pdf](paper.pdf) and [build-output.json](build-output.json). Run `lax serve .` to browse the annotated paper with its concept and proof cards. The manifest records the Lean and mathlib versions. It leaves authorship blank because the source manuscript supplies no byline.
+Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 32 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
+
+Run `lax build . --replay` to repeat local validation and kernel replay. A standard local build regenerates the PDF and its annotation index. The archive also derives the reflowable version on submission. The manifest records the Lean and mathlib versions. It leaves authorship blank because the source manuscript supplies no byline.
