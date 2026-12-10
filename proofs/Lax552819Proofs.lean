@@ -9,7 +9,14 @@ import Lax552819Proofs.GridCounting
 import Lax552819Proofs.GridParameters
 import Lax552819Proofs.ListRounding
 import Lax552819Proofs.LocalTests
+import Lax552819Proofs.MergeWriter
 import Lax552819Proofs.Padding
+import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
+import Lax552819Proofs.Restriction
+import Lax552819Proofs.TableWriter
+import Lax552819Proofs.TwinWriter
+import Lax552819Proofs.UnionMerge
+import Lax552819Proofs.UnionTwin
 import Lax552819Proofs.Widths

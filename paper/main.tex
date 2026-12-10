@@ -152,19 +152,24 @@ At each right variable \(y\), make a test for every set of \(m\) distinct incide
 \]
 Let \(U\) be the set of all atoms at \(X\). If any test has \(\mathcal A=\varnothing\), return the fixed negative instance of Section 6. A perfect labeling would supply a tuple for every test.
 
+% lax begin Lax552819Proofs.PortFormulas.separate
 For each \(Z\subseteq U\) satisfying
 \[
    \forall\,\varnothing\ne T\subseteq\mathcal A,\quad |T|\le\ell
           \ \Longrightarrow\ \bigcap_{a\in T}E(a)\not\subseteq Z ,
    \tag{1}
 \]
-form one rooted formula with leaves in \(U\setminus Z\) and internal nodes of arity \(m\). Here is an explicit recursion on a nonempty subfamily \(A'\subseteq\mathcal A\). If \(|A'|\le\ell\), use any leaf in \((\bigcap_{a\in A'}E(a))\setminus Z\). Otherwise partition \(A'\) into \(m\) nonempty groups using a fixed enumeration. Child \(j\) uses the subfamily obtained by removing group \(j\). Every recursive call has smaller cardinality. For each \(a\in A'\), its atoms activate the resulting root under the rule ``at least \(m-1\) active children suffice''. Induct on the cardinality, observing that \(a\) remains in exactly \(m-1\) children. Under the rule ``at least one active child is necessary'', every activated root requires a leaf in \(U\setminus Z\). This last implication follows down a finite tree.
+form one rooted formula with leaves in \(U\setminus Z\) and internal nodes of arity \(m\). Here is an explicit recursion on a nonempty subfamily \(A'\subseteq\mathcal A\). If \(|A'|\le\ell\), use any leaf in \((\bigcap_{a\in A'}E(a))\setminus Z\). Otherwise partition \(A'\) into \(m\) nonempty groups using a fixed enumeration. Child \(j\) uses the subfamily obtained by removing group \(j\). Every recursive call has smaller cardinality. For each \(a\in A'\), its atoms activate the resulting root under the rule ``at least \(m-1\) active children suffice''. Induct on the cardinality, observing that \(a\) remains in exactly \(m-1\) children. Under the rule ``at least one active child is necessary'', every activated root requires a leaf in \(U\setminus Z\). This last implication follows down a finite tree. Equivalently, when at least $m$ tuples remain, child $i$ may omit just the $i$th of $m$ distinct representatives. Each tuple then survives in at least $m-1$ children. Lean uses this recursion.
+% lax end
 
 % lax begin Lax552819.LocalTests
 \textbf{List lemma.} Suppose \(W\) contains at most \(L\) atoms for each \((x,f)\) and meets the leaves of every formula. Then the game has value at least \(1/(\ell B^2)\).
 % lax end
 
-For each test there is a nonempty family \(T\) of at most \(\ell\) compatible tuples with \(\bigcap_{a\in T}E(a)\subseteq W\). Otherwise \(Z=W\cap U\) satisfies (1) and its formula has no selected leaf. Call a nonempty \(S\subseteq\Sigma_x\) of size at most \(\ell\) eligible if, whenever \(f\) is constant on \(S\) with value \(b\), the atom \((x,f,b)\) belongs to \(W\). There cannot be \(L+1\) pairwise disjoint eligible sets. One function \(f\) could take a different constant on each of them, forcing \(L+1\) atoms for the same \((x,f)\).
+% lax begin Lax552819Proofs.PortFormulas.decode
+For each test there is a nonempty family \(T\) of at most \(\ell\) compatible tuples with \(\bigcap_{a\in T}E(a)\subseteq W\). Otherwise \(Z=W\cap U\) satisfies (1) and its formula has no selected leaf. The formal proof constructs tuples on the endpoints of this test and extends them by a fixed default label outside the test.
+% lax end
+Call a nonempty \(S\subseteq\Sigma_x\) of size at most \(\ell\) eligible if, whenever \(f\) is constant on \(S\) with value \(b\), the atom \((x,f,b)\) belongs to \(W\). There cannot be \(L+1\) pairwise disjoint eligible sets. One function \(f\) could take a different constant on each of them, forcing \(L+1\) atoms for the same \((x,f)\).
 
 % lax begin Lax552819Proofs.LocalTests.list_lemma
 Take a maximal pairwise disjoint family of eligible sets for \(x\). Its union \(C_x\) has size at most \(\ell L=B\) and meets every eligible set. If the family is empty, use an arbitrary singleton. For the \(T\) chosen at a test, the values of its tuples at \(x\) form an eligible set. Thus each of the \(m\) projected lists \(\pi_e(C_x)\) meets the set of common right values of the tuples in \(T\). There are at most \(\ell<m\) such values, so two projected lists intersect. At each \(y\), a maximal pairwise disjoint collection of its incident projected lists has at most \(\ell\) members. Otherwise take \(m\) of those indices as a test. Their union \(C_y\) has size at most \(\ell B\) and meets every incident projected list. This argument also covers degree less than \(m\).

@@ -7,6 +7,7 @@ import Lax552819.LocalTests
 import Lax552819.OrderConstruction
 import Lax552819.Padding
 import Lax552819.PortConstruction
+import Lax552819.PortFormulas
 import Lax552819.Precedence
 import Lax552819.ProjectionGames
 import Lax552819.TheoremA
