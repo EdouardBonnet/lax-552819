@@ -38,7 +38,7 @@ All graphs in the theorem statements are finite, simple, undirected, and nonempt
 
 % lax begin Lax552819.TheoremA
 \begin{theorem}[gap in the true optimum]
-\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. It depends on the projection-game theorem, the port graph, width conversion and exact-width padding. See Sections 2 through 6.}
+\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input is the port-graph construction. See Sections 2 through 6.}
 There are positive absolute constants \(a,b\) and an integer \(k_0\) such that the following holds for every integer \(k\ge k_0\). For either choice \(p=\operatorname{tww}\) or \(p=\operatorname{mw}_1\), it is NP-hard to distinguish
 \[
                  p(G)=k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. A also assumes exact-width padding. Lean constructs the binary sequence used in the width conversion in Section 2. The Lean proof of C assumes the structural properties of the code-and-grid construction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. The Lean proof of C assumes the structural properties of the code-and-grid construction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -245,14 +245,16 @@ Consequently there is an integer \(a_r\), depending only on \(r\), with \(\opera
 On the vectors of \(\mathbb F_2^u\) join distinct \(v,w\) when \(v\cdot w=1\). Any distinct \(v,w\) are distinguished by at least \(2^{u-1}-2\) vertices, since the nonzero functional \(z\mapsto(v+w)\cdot z\) takes value one on half the vectors. At the first merger all distinguishers outside the merged pair are in separate blocks. Choose the least \(u\) with \(2^{u-1}-2>2D+2\). This gives the fixed negative graph used for an impossible test, of order \(O(D)\) and radius-one width greater than \(D\). Any contraction sequence gives the required coarse certificate.
 
 % lax begin Lax552819.Padding
-\proofnote{Exact-width padding}{Lean proves that every positive width occurs for both parameters. The open padding statement also requires disjoint union and its polynomial-time certificate writer.}
+\proofnote{Exact-width padding}{Lean proves that every positive width occurs, that disjoint union takes the maximum, and that a polynomial-time writer outputs the combined graph and its certificate.}
 \textbf{Exact-width padding.} Toggling one edge changes twin-width by at most one. In the same partition only the block pair containing the changed pair can change its red status. The same Lipschitz bound holds for radius-one merge-width. First resolve the changed singleton pair with its new bit, then run the old sequence, omitting vacuous resolves. All other resolved pairs have their old values. Until the old sequence resolves that pair, the only vertices that can reach an extra block at distance one are its endpoints, each gaining at most one. Apply the comparison in both directions. Starting with an edgeless graph of order \(O(k)\) and inserting the edges of a dot-product graph on this vertex set eventually exceeds \(k\) for both parameters by the first-merger argument. The starting values are zero and one, respectively. For either parameter one of the intermediate graphs has optimum exactly \(k\). Enumerate all finite sequences of the bounded lengths in Section 2 to find that graph \(H_k\) and its certificate. Its cost is a computable function of \(k\).
 
 % lax begin Lax552819Proofs.ExactWidthGraphs.exact_width
 For exact-width padding, Lean uses a rook graph on a $t$-by-$t$ board. If two squares are in different rows, all but at most $2$ squares in the first row distinguish them. For two squares in the same row, use the column of the first. Thus every pair has at least $t-2$ distinguishers before the first merge. This gives arbitrarily large radius-$1$ merge-width and, by the conversion inequality, arbitrarily large twin-width. When one edge is inserted, at most one new red neighbor per block can occur in a contraction sequence. In a construction sequence first resolve the inserted edge, then replay every old step. At either endpoint at most one new color is visible at distance $1$. Inserting the rook graph's edges from the empty graph therefore passes through every requested width above the initial bound. The single-vertex graph gives radius-$1$ width $1$.
 % lax end
 
-Both parameters take the maximum under disjoint union. Restriction gives one inequality. For the reverse, complete the component sequences separately. For merge-width, after each component is one fully resolved block, merge the blocks and resolve all cross-component nonedges at the end.
+% lax begin Lax552819Proofs.Padding.pad
+Both parameters take the maximum under disjoint union. Restriction gives one inequality. For the reverse, complete the component sequences separately. For merge-width, after each component is one fully resolved block, merge the blocks and resolve all cross-component nonedges at the end. The two polynomial-time writers extend each input table with the cross-component entries and the rows of the fixed component.
+% lax end
 % lax end
 
 % lax begin Lax552819Proofs.ExactGap.exact_gap

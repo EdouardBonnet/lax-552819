@@ -9,29 +9,29 @@ open Lax185574.ConstructionSequences Lax185574.ConstructionWidth
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private def fiber (c : V → ℕ) (i : ℕ) := Finset.univ.filter fun x => c x = i
+def fiber (c : V → ℕ) (i : ℕ) := Finset.univ.filter fun x => c x = i
 
-private def blocks (c : V → ℕ) := Finset.univ.image fun x => fiber c (c x)
+def blocks (c : V → ℕ) := Finset.univ.image fun x => fiber c (c x)
 
 omit [DecidableEq V] in
-@[simp] private theorem mem_fiber {c : V → ℕ} {x i} : x ∈ fiber c i ↔ c x = i := by
+@[simp] theorem mem_fiber {c : V → ℕ} {x i} : x ∈ fiber c i ↔ c x = i := by
   simp [fiber]
 
-private theorem active (c : V → ℕ) (x : V) : fiber c (c x) ∈ blocks c :=
+theorem active (c : V → ℕ) (x : V) : fiber c (c x) ∈ blocks c :=
   Finset.mem_image_of_mem _ (Finset.mem_univ x)
 
 omit [DecidableEq V] in
-private theorem sameFiber {c : V → ℕ} {x y : V} :
+theorem sameFiber {c : V → ℕ} {x y : V} :
     fiber c (c x) = fiber c (c y) ↔ c x = c y := by
   refine ⟨fun h => mem_fiber.mp (h ▸ (mem_fiber.mpr rfl : x ∈ fiber c (c x))), congrArg _⟩
 
-private def join (c : V → ℕ) (P Q : ℕ) (v : V) := if c v = Q then P else c v
+def join (c : V → ℕ) (P Q : ℕ) (v : V) := if c v = Q then P else c v
 
 omit [Fintype V] [DecidableEq V] in
-private theorem join_eq {c : V → ℕ} {P Q : ℕ} {x y : V} (h : c x = c y) :
+theorem join_eq {c : V → ℕ} {P Q : ℕ} {x y : V} (h : c x = c y) :
     join c P Q x = join c P Q y := by simp [join, h]
 
-private theorem merged_blocks (c : V → ℕ) (x y : V) (hne : c x ≠ c y) :
+theorem merged_blocks (c : V → ℕ) (x y : V) (hne : c x ≠ c y) :
     blocks (join c (c x) (c y)) =
       insert (fiber c (c x) ∪ fiber c (c y)) (((blocks c).erase (fiber c (c x))).erase (fiber c (c y))) := by
   classical
@@ -182,6 +182,7 @@ private theorem resolve_class {G : SimpleGraph V} {H : PartialGraph V} (fit : Fi
     simp only [PartialGraph.resolved, resolveNeg, SimpleGraph.sup_adj, SimpleGraph.sdiff_adj]
     tauto
 
+omit [DecidableEq V] in
 private theorem paint_pair {G : SimpleGraph V} {c f : V → ℕ}
     (coarse : ∀ ⦃a b⦄, c a = c b → f a = f b) {H : PartialGraph V} (h : Frame G c f H)
     (x y : V) (xy : x ≠ y) (need : near G f x y) (missing : ¬H.resolved.Adj x y) :

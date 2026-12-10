@@ -9,6 +9,7 @@ import Lax552819Proofs.GridCounting
 import Lax552819Proofs.GridParameters
 import Lax552819Proofs.ListRounding
 import Lax552819Proofs.LocalTests
+import Lax552819Proofs.Padding
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
 import Lax552819Proofs.Widths
