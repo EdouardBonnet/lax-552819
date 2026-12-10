@@ -15,6 +15,10 @@ namespace Lax552819.Padding
 
 open Widths Algorithms
 
+/-- Each positive integer is attained by a finite nonempty graph. -/
+axiom exact_width (q : Base) (k : ℕ) (hk : 0 < k) :
+  ∃ G : Graph, optimum q.parameter G = k
+
 axiom pad (q : Base) (k : ℕ) (hk : 0 < k) (f : Family q.parameter) :
   ∃ g : Family q.parameter, ∀ x,
     optimum q.parameter (g.graph x) = max k (optimum q.parameter (f.graph x)) ∧

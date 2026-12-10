@@ -20,6 +20,7 @@ omit [DecidableEq V] in
 private theorem active (c : V → ℕ) (x : V) : fiber c (c x) ∈ blocks c :=
   Finset.mem_image_of_mem _ (Finset.mem_univ x)
 
+omit [DecidableEq V] in
 private theorem sameFiber {c : V → ℕ} {x y : V} :
     fiber c (c x) = fiber c (c y) ↔ c x = c y := by
   refine ⟨fun h => mem_fiber.mp (h ▸ (mem_fiber.mpr rfl : x ∈ fiber c (c x))), congrArg _⟩
@@ -75,6 +76,7 @@ private theorem homogeneous_symm {G : SimpleGraph V} {A B : Finset V} :
   · exact .inl fun b hb a ha => (h a ha b hb).symm
   · exact .inr fun b hb a ha e => h a ha b hb e.symm
 
+omit [DecidableEq V] in
 private theorem near_symm {G : SimpleGraph V} {c : V → ℕ} {x y : V} :
     near G c x y → near G c y x := by
   rintro (h | h)
@@ -86,6 +88,7 @@ private theorem near_congr {G : SimpleGraph V} {c : V → ℕ} {x y a b : V}
     (hx : c x = c a) (hy : c y = c b) : near G c x y ↔ near G c a b := by
   simp only [near, hx, hy]
 
+omit [DecidableEq V] in
 private theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
     (coarse : ∀ ⦃x y⦄, c x = c y → f x = f y) {x y : V} : near G c x y → near G f x y := by
   rintro (h | h)
@@ -108,7 +111,7 @@ private abbrev Path (d : ℕ) := Relation.ReflTransGen
   (fun H K : PartialGraph V => IsStep H K ∧ Narrow d K)
 
 omit [Fintype V] [DecidableEq V] in
-private theorem ball_one {H : PartialGraph V} {x y : V} (h : y ∈ H.ball 1 x) :
+theorem ball_one {H : PartialGraph V} {x y : V} (h : y ∈ H.ball 1 x) :
     x = y ∨ H.resolved.Adj x y := by
   obtain ⟨w,hw⟩ := h
   cases w with
@@ -370,6 +373,18 @@ private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d
   · rintro _ ⟨i,hi,v,rfl⟩
     exact small l[i] (List.getElem_mem (h := hi)) v
 
+theorem optimal_partition (G : Graph) : Nonempty (PartitionSequence G.edges (optimum .twin G)) := by
+  apply Nat.sInf_mem (s := {d | HasTwinWidthAtMost G.edges d})
+  obtain ⟨s⟩ := Lax228581Proofs.TwinWidth.SimpleGraph.hasTwinWidthAtMost_card G.edges
+  exact ⟨_,⟨Lax228581Proofs.Main.submittedOfSource s⟩⟩
+
+theorem optimal_construction (G : Graph) (r : ℕ) :
+    ∃ seq : Construction G, constructionWidth r seq.val = optimum (.merge r) G := by
+  obtain ⟨s⟩ := optimal_partition G
+  obtain ⟨seq,_⟩ := converted s
+  have : Nonempty (Construction G) := ⟨seq⟩
+  exact Nat.sInf_mem (Set.range_nonempty (fun t : Construction G => constructionWidth r t.val))
+
 /--
 ---
 conclusion: Lax552819.Widths.conversion
@@ -381,10 +396,7 @@ two old colors. Concatenating the resolves and merges gives width at most
 the original red-degree bound plus $2$.
 -/
 theorem conversion (G : Graph) : optimum (.merge 1) G ≤ optimum .twin G + 2 := by
-  have ex : {d | HasTwinWidthAtMost G.edges d}.Nonempty := by
-    obtain ⟨s⟩ := Lax228581Proofs.TwinWidth.SimpleGraph.hasTwinWidthAtMost_card G.edges
-    exact ⟨_,⟨Lax228581Proofs.Main.submittedOfSource s⟩⟩
-  obtain ⟨s⟩ := Nat.sInf_mem ex
+  obtain ⟨s⟩ := optimal_partition G
   obtain ⟨seq,bound⟩ := converted s
   exact (Nat.sInf_le (show constructionWidth 1 seq.val ∈ Set.range (fun s : Construction G => constructionWidth 1 s.val) from ⟨seq,rfl⟩)).trans bound
 

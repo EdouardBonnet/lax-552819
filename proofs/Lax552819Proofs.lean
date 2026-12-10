@@ -1,6 +1,7 @@
 import Lax552819Proofs.Complexity
 import Lax552819Proofs.Conversion
 import Lax552819Proofs.ExactGap
+import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder

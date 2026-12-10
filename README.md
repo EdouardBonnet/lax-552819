@@ -17,11 +17,11 @@ The [fixed-soundness reduction](proofs/Lax552819Proofs/ProjectionGames.lean) con
 | Statement | Mathematical input |
 | --- | --- |
 | [PortConstruction.construct](concepts/Lax552819/PortConstruction.lean) | The graph writer, its three coarse certificates, the satisfying schedules, and the local witnesses extracted from a low-width sequence. |
-| [Padding.pad](concepts/Lax552819/Padding.lean) | Exact-width padding by disjoint union, including the polynomial-time certificate writer. |
+| [Padding.pad](concepts/Lax552819/Padding.lean) | Disjoint union and its polynomial-time certificate writer. The [existence of a component of every positive width](proofs/Lax552819Proofs/ExactWidthGraphs.lean) is proved. |
 | [GridReduction.construct](concepts/Lax552819/GridReduction.lean) | The code-and-grid graph writer, its size and satisfying-width bounds, and the marked cells extracted on an unsatisfiable input. |
 
 ## Building and reading
 
-Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 34 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
+Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 35 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
 
 Run `lax build . --replay` to repeat local validation and kernel replay. A standard local build regenerates the PDF and its annotation index. The archive also derives the reflowable version on submission. The manifest records the Lean and mathlib versions.
