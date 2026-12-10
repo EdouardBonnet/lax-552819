@@ -55,7 +55,7 @@ Sections 3--6 prove the theorem.
 
 % lax begin Lax552819.TheoremB
 \begin{theorem}[other finite radii]
-\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The projection-game theorem and the port graph are open Lean dependencies.}
+\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The port-graph construction is the remaining open Lean dependency.}
 For every fixed positive integer \(r\) there are \(c_r>0\) and \(k_r\) such that for every fixed integer \(k\ge k_r\) it is NP-hard to distinguish
 \[
                  \operatorname{mw}_r(G)\le k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} The Lean proofs of A and B use the fixed-soundness projection-game theorem and the port-graph construction as assumptions. A also uses the conversion from twin-width to radius-1 merge-width and exact-width padding. The Lean proof of C assumes the structural properties of the code-and-grid construction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. A also assumes exact-width padding. Lean constructs the binary sequence used in the width conversion in Section 2. The Lean proof of C assumes the structural properties of the code-and-grid construction. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -99,11 +99,15 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 % lax end
 
 % lax begin Lax552819.Widths
-\proofnote{Conversion to radius 1}{Open Lean statement Lax552819.Widths.conversion. The extra 2 counts the center of the red ball and the second old part before the binary merge. The paper cites Dreier and Torunczyk, Lemma 7.2.}
-\textbf{Restriction and conversion.} Intersect the blocks of a sequence with an induced vertex set, discard empty intersections, and omit vacuous steps. Red adjacency can only disappear, and paths of resolved pairs on the restricted set are also paths in the original. Both optima are consequently monotone under taking induced subgraphs. For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(r\) ball in any of its red graphs. There is an effective conversion to a construction sequence of radius-\(r\) width at most \(b_r+1\) \cite[Lemma~7.2, equation~(4)]{dt}. To see the extra one, before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph, allowing a step to stay in one block. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs. In particular
+\proofnote{Conversion to radius 1}{Lean constructs the binary sequence. The extra 2 counts the center of the red ball and the second old part before the merge.}
+\textbf{Restriction and conversion.} Intersect the blocks of a sequence with an induced vertex set, discard empty intersections, and omit vacuous steps. Red adjacency can only disappear, and paths of resolved pairs on the restricted set are also paths in the original. Both optima are consequently monotone under taking induced subgraphs.
+% lax begin Lax552819Proofs.Conversion.conversion
+For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(r\) ball in any of its red graphs. There is an effective conversion to a construction sequence of radius-\(r\) width at most \(b_r+1\) \cite[Lemma~7.2, equation~(4)]{dt}. To see the extra one, before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph, allowing a step to stay in one block. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs. In particular
 \[
              \operatorname{mw}_1(G)\le\operatorname{tww}(G)+2 .
 \]
+
+% lax end
 A contraction sequence of width \(h\) gives radius-\(r\) width at most \(2+\sum_{i=1}^r h^i\).
 % lax end
 
@@ -128,8 +132,12 @@ graph and sequence sizes for each fixed radius.
 \section{A projection-game reduction with two rules for evaluating a formula}
 
 % lax begin Lax552819.ProjectionGames
-\proofnote{Fixed-soundness projection games}{Open Lean statement Lax552819.ProjectionGames.fixed_soundness. The required reduction includes a polynomial-time writer, bounded alphabets, perfect completeness and strict soundness. The paper cites Dinur and Steurer, Theorem 6.2.}
+\proofnote{Fixed-soundness projection games}{Lean constructs a total game from the registered small-value game, proves strict soundness by counting copies of each edge, and writes the full projection table in polynomial time.}
 The complexity input is the fixed-soundness projection-game theorem \cite[Theorem~6.2]{ds}. For every fixed positive rational \(\delta\), take a polynomial-time reduction from 3-SAT to bipartite projection games with nonempty alphabets of size bounded in terms of \(\delta\), value one on YES inputs, and value less than \(\delta\) on NO inputs. Apply the theorem with a smaller soundness parameter to obtain the strict inequality. A game has a finite nonempty set of edge \textbf{indices}. An index \(e\) specifies endpoints \(x,y\) on the left and right and a function \(\pi_e:\Sigma_x\to\Gamma_y\). The value is the maximum fraction of edge indices satisfied by a labeling. Distinct indices may have the same endpoints. Delete isolated variables.
+
+% lax begin Lax552819Proofs.ProjectionGames.fixed_soundness
+For soundness below $1/d$, the Lean proof uses a partial projection game of soundness at most $1/(4d)$. Replace each edge by $4d$ copies. A valid answer has its original projection in every copy. An invalid answer on copy $j$ projects to a fresh symbol indexed by $j$. For a fixed labeling, replace each fresh right label by an arbitrary original one. Of the $N$ original edges, at most $N/(4d)$ now pass the original test. Each such edge accounts for at most $4d$ successful copies, and each remaining edge accounts for at most $1$. Thus at most $2N$ of the $4dN$ copies pass. A perfect original labeling still wins on all copies. Iterating the registered polynomial-time queries over the indices writes all endpoints and projection entries.
+% lax end
 % lax end
 
 Fix a sufficiently large integer \(m\). Put

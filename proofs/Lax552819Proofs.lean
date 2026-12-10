@@ -1,4 +1,5 @@
 import Lax552819Proofs.Complexity
+import Lax552819Proofs.Conversion
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.GateReduction
@@ -8,4 +9,5 @@ import Lax552819Proofs.GridParameters
 import Lax552819Proofs.ListRounding
 import Lax552819Proofs.LocalTests
 import Lax552819Proofs.Precedence
+import Lax552819Proofs.ProjectionGames
 import Lax552819Proofs.Widths

@@ -26,6 +26,12 @@ rev = "1e200ffac8b69e63b802f0aaf1dfee79561ca39a"
 subDir = "twin-width-treewidth-separation-v433/concepts"
 
 [[require]]
+name = "Lax228581Proofs"
+git = "https://github.com/lax-archive/lax-submissions"
+rev = "1e200ffac8b69e63b802f0aaf1dfee79561ca39a"
+subDir = "twin-width-treewidth-separation-v433/proofs"
+
+[[require]]
 name = "Lax429075"
 git = "https://github.com/EdouardBonnet/cook-levin"
 rev = "905f2da2698d5b38002676f74632aa716e731389"
@@ -41,6 +47,18 @@ subDir = "concepts"
 name = "Lax434930Proofs"
 git = "https://github.com/EdouardBonnet/classical-complexity"
 rev = "0c0840319318215fd7b36a9a822b81ce55cf6941"
+subDir = "proofs"
+
+[[require]]
+name = "Lax253009"
+git = "https://github.com/EdouardBonnet/lax-253009"
+rev = "36990a6252e73a45c2dfc55024d9b457fc1ca934"
+subDir = "concepts"
+
+[[require]]
+name = "Lax253009Proofs"
+git = "https://github.com/EdouardBonnet/lax-253009"
+rev = "36990a6252e73a45c2dfc55024d9b457fc1ca934"
 subDir = "proofs"
 
 [[lean_lib]]
