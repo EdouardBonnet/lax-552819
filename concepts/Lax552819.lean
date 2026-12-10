@@ -1,4 +1,5 @@
 import Lax552819.Algorithms
+import Lax552819.ContractionStages
 import Lax552819.GateReduction
 import Lax552819.GridCircuit
 import Lax552819.GridCodes
@@ -12,6 +13,7 @@ import Lax552819.GridPhysical
 import Lax552819.GridReadout
 import Lax552819.GridReduction
 import Lax552819.GridSnapshot
+import Lax552819.GridStrips
 import Lax552819.GridTime
 import Lax552819.LineGadgets
 import Lax552819.ListRounding

@@ -1,4 +1,5 @@
 import Lax552819Proofs.Complexity
+import Lax552819Proofs.ContractionStages
 import Lax552819Proofs.Conversion
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
@@ -22,6 +23,7 @@ import Lax552819Proofs.GridPositive
 import Lax552819Proofs.GridReadout
 import Lax552819Proofs.GridReduction
 import Lax552819Proofs.GridSnapshot
+import Lax552819Proofs.GridStrips
 import Lax552819Proofs.GridTime
 import Lax552819Proofs.LineGadgets
 import Lax552819Proofs.ListRounding
