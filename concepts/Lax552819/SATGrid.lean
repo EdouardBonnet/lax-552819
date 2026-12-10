@@ -17,12 +17,12 @@ namespace Lax552819.SATGrid
 
 open GridPhysical GridInstance GridReduction GridNormal Widths Lax434930.PolynomialTime
 
-noncomputable def codesAt (t : ℕ) (ht : 0<t) : Codes (24*t) (4^t) (64^t) :=
-  (GridInstance.codes t ht).choose
+def codesAt (t : ℕ) : Tables (24*t) (4^t) (64^t) :=
+  ⟨table,fun a => table (smallIx a),tripleIx t,finFunctionFinEquiv.symm⟩
 
-noncomputable def output (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) : Graph :=
+def output (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) : Graph :=
   let t := scale A t₀ x
-  let C := codesAt t (h₀.trans_le (Nat.le_max_left ..))
+  let C := codesAt t
   graph (H := height t) (by unfold height; positivity) (by have : 0 < scale A t₀ x := h₀.trans_le (Nat.le_max_left ..); dsimp [t]; omega)
     (by positivity : 0<64^t) C (normalized x) (vertices (height t) (64^t) (nvars x) (nclauses x)).equiv
 

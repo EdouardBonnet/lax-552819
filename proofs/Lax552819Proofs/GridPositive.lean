@@ -58,7 +58,7 @@ induced path transfers its positive lower bound to the whole graph.
 -/
 theorem positive {H n m k p q N : ℕ} (hH : 1 < H) (hn : 0 < n) (hk : 0 < k) (hq : 0 < q)
     (C : Codes k p q) (F : Formula n m) (e : Vertex H q n m ≃ Fin N) :
-    0 < optimum .twin (graph (by omega : 0 < H) hk hq C F e) := by
+    0 < optimum .twin (graph (by omega : 0 < H) hk hq C.tables F e) := by
   let pos : 0<H := by omega
   let x : Fin n := ⟨0,hn⟩
   let a : Fin (groups H) := ⟨0,by unfold groups; positivity⟩
@@ -77,12 +77,12 @@ theorem positive {H n m k p q N : ℕ} (hH : 1 < H) (hn : 0 < n) (hk : 0 < k) (h
     intro u v
     fin_cases u <;> fin_cases v <;> simp [f,Vertex.cell.injEq,jl,jl.symm]
   let emb : Fin 4 ↪ Fin N := ⟨e ∘ f,e.injective.comp inj⟩
-  have edges (u v : Fin 4) : (graph pos hk hq C F e).edges.Adj (emb u) (emb v) ↔
-      f u ≠ f v ∧ (relation pos hk C F (f u) (f v) ∨ relation pos hk C F (f v) (f u)) := by
+  have edges (u v : Fin 4) : (graph pos hk hq C.tables F e).edges.Adj (emb u) (emb v) ↔
+      f u ≠ f v ∧ (relation pos hk C.tables F (f u) (f v) ∨ relation pos hk C.tables F (f v) (f u)) := by
     simp [graph,emb,SimpleGraph.fromRel]
-  apply positive_path.trans_le (Lax552819Proofs.Restriction.twin_mono (graph pos hk hq C F e) P4 emb ?_)
+  apply positive_path.trans_le (Lax552819Proofs.Restriction.twin_mono (graph pos hk hq C.tables F e) P4 emb ?_)
   ext u v
-  change (_ ∨ _) ↔ (graph pos hk hq C F e).edges.Adj (emb u) (emb v)
+  change (_ ∨ _) ↔ (graph pos hk hq C.tables F e).edges.Adj (emb u) (emb v)
   rw [edges]
   fin_cases u <;> fin_cases v <;> simp [f,Vertex.cell.injEq,relation,ij,il,jl,jl.symm]
 

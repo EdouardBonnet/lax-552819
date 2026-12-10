@@ -9,6 +9,12 @@ open Lax552819.Widths Lax429075.Satisfiability Lax434930.PolynomialTime
 private theorem time_positive {A t₀ : ℕ} (h₀ : 0<t₀) (x : Word) : 0<scale A t₀ x :=
   h₀.trans_le (Nat.le_max_left ..)
 
+private theorem chart (t : ℕ) (ht : 0<t) : ∃ C : Codes (24*t) (4^t) (64^t), C.tables = codesAt t := by
+  obtain ⟨C,hf,hp,h₃,ho⟩ := Lax552819.GridInstance.codes t ht
+  have part : (C.partialCode : _ → _) = (fun a => table (smallIx a)) := funext hp
+  simp only [Codes.tables,codesAt]
+  exact ⟨C,by rw [hf,part,h₃,ho]; rfl⟩
+
 /--
 ---
 conclusion: Lax552819.SATGrid.size_positive
@@ -25,8 +31,11 @@ theorem size_positive (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) :
   have hg : side (height t) = 32768^t := by
     unfold side groups height; rw [← Nat.mul_pow,← Nat.mul_pow]
   constructor
-  · apply Lax552819.GridPhysical.positive H (show 0 < nvars x by unfold nvars; omega)
-    positivity
+  · obtain ⟨C,hC⟩ := chart t ht
+    unfold output
+    change 0 < optimum .twin (graph _ _ _ (codesAt t) _ _)
+    rw [←hC]
+    apply Lax552819.GridPhysical.positive H (show 0 < nvars x by unfold nvars; omega)
   · have bound := Lax552819.GridInstance.order_bound (height t) (64^t) (nvars x) (nclauses x) (by omega) (by positivity)
     rw [hg] at bound
     apply bound.trans
@@ -44,8 +53,12 @@ theorem negative (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) (no : x ∉ SAT) :
     threshold t+3 ≤ 64^t/codeLength t → covered t → optimum .twin (output A t₀ h₀ x) ≤ threshold t →
       Nonempty (Marking (32768^t) (threshold t)) := by
   intro t size cov
+  obtain ⟨C,hC⟩ := chart t (time_positive h₀ x)
+  unfold output
+  change optimum .twin (graph _ _ _ (codesAt t) _ _) ≤ threshold t → _
+  rw [←hC]
   apply Lax552819.GridInstance.sound (time_positive h₀ x) (normalized x) (Lax552819.GridNormal.distinct x)
-    (codesAt t (time_positive h₀ x)) size cov
+    C size cov
   exact fun h => no ((Lax552819.GridNormal.correct x).mpr h)
 
 end Lax552819Proofs.SATGrid

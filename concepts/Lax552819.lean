@@ -3,6 +3,7 @@ import Lax552819.GateReduction
 import Lax552819.GridCircuit
 import Lax552819.GridCodes
 import Lax552819.GridCounting
+import Lax552819.GridEdges
 import Lax552819.GridFinish
 import Lax552819.GridInstance
 import Lax552819.GridLines

@@ -8,7 +8,7 @@ namespace Lax552819Proofs.GridCodeWriter
 open Lax552819 Lax552819.GridCodes Lax552819.GridReduction Lax552819Proofs.TableWriter
 open Lax253009Proofs.PCPFoundation Lax253009Proofs.PCPFoundation.Complexity
 
-private theorem flag {a j : Bits → ℕ} (ha : UnaryFn a) (hj : UnaryFn j) :
+theorem flag {a j : Bits → ℕ} (ha : UnaryFn a) (hj : UnaryFn j) :
     FPPred (fun z => (a z).testBit (j z) = true) := by
   have cap := (UnaryFn.const 2).powMin hj (ha.add (UnaryFn.const 1))
   apply (FPPred.eq ((ha.div cap).mod (UnaryFn.const 2)) (UnaryFn.const 1)).of_iff
@@ -62,12 +62,12 @@ private theorem accept_fp {n r : Bits → ℕ} {mask : Bits → Bits} (hn : Unar
       · exact Or.inl yes
   simpa using flagP.flag_mem_FP
 
-private theorem fixed_pow {f : Bits → ℕ} (hf : UnaryFn f) (k : ℕ) : UnaryFn (fun z => f z ^ k) := by
+theorem fixed_pow {f : Bits → ℕ} (hf : UnaryFn f) (k : ℕ) : UnaryFn (fun z => f z ^ k) := by
   induction k with
   | zero => simpa using (UnaryFn.const 1)
   | succ k ih => simpa [pow_succ] using ih.mul hf
 
-private theorem sizes (A t₀ : ℕ) : UnaryFn (scale A t₀) ∧ UnaryFn (fun z => 2^(96*scale A t₀ z)) := by
+theorem sizes (A t₀ : ℕ) : UnaryFn (scale A t₀) ∧ UnaryFn (fun z => 2^(96*scale A t₀ z)) := by
   have hs : UnaryFn size := (UnaryFn.const 2).max ((UnaryFn.length id_mem_FP).add (UnaryFn.const 1))
   have lg := (UnaryFn.const 2).clog hs
   have t : UnaryFn (scale A t₀) := (UnaryFn.const t₀).max ((UnaryFn.const A).mul lg)

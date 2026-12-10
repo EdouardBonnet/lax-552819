@@ -1,5 +1,5 @@
 import Lax552819.GridNormal
-import Lax552819Proofs.TableWriter
+import Lax552819Proofs.GridCodeWriter
 import Lax253009Proofs.PCPFoundation.Classes.P.Iterate
 import Mathlib.Tactic
 
@@ -22,7 +22,7 @@ private lemma changes (s : Phase) (b : Bool) : update (code s) b = code (next s 
 
 private abbrev PolyBit (b : Bits → Bool) := FPPred (fun z => b z = true)
 
-private theorem getBit {x : Bits → Bits} {i : Bits → ℕ} (hx : x ∈ FP) (hi : UnaryFn i) :
+theorem getBit {x : Bits → Bits} {i : Bits → ℕ} (hx : x ∈ FP) (hi : UnaryFn i) :
     PolyBit (fun z => bit (x z) (i z)) := by
   apply FPPred.of_flag
   have same (a : Bits) (j : ℕ) : bitOf a j = bit a j := by
@@ -69,17 +69,6 @@ private theorem phase_time {x : Bits → Bits} {i : Bits → ℕ} (hx : x ∈ FP
   intro z
   simp [form,enc]
 
-private theorem bit_number {a j : Bits → ℕ} (ha : UnaryFn a) (hj : UnaryFn j) :
-    PolyBit fun z => (a z).testBit (j z) := by
-  have cap := (UnaryFn.const 2).powMin hj (ha.add (UnaryFn.const 1))
-  apply (FPPred.eq ((ha.div cap).mod (UnaryFn.const 2)) (UnaryFn.const 1)).of_iff
-  intro z
-  simp only [Nat.testBit_eq_decide_div_mod_eq,decide_eq_true_eq]
-  by_cases small : 2^j z ≤ a z+1
-  · rw [min_eq_left small]
-  · rw [min_eq_right (by omega),Nat.div_eq_of_lt (by omega : a z < a z+1),
-      Nat.div_eq_of_lt (by omega : a z < 2^j z)]
-
 private theorem poly_eq {b c : Bits → Bool} (hb : PolyBit b) (hc : PolyBit c) :
     FPPred fun z => b z = c z := ((hb.and hc).or (hb.not.and hc.not)).of_iff fun z => by
   cases b z <;> cases c z <;> decide
@@ -103,7 +92,7 @@ private theorem allowed_time {x : Bits → Bits} {c : Bits → ℕ} (hx : x ∈ 
   have hi : UnaryFn i := hc.div (UnaryFn.const 8)
   have hs : UnaryFn (fun z => code (s z)) := phase_time hx hi
   have hb : PolyBit B := getBit hx hi
-  have ht (j) : PolyBit (T j) := bit_number (hc.mod (UnaryFn.const 8)) (UnaryFn.const j)
+  have ht (j) : PolyBit (T j) := Lax552819Proofs.GridCodeWriter.flag (hc.mod (UnaryFn.const 8)) (UnaryFn.const j)
   have guard_rule (p : Phase) (b u : Bool) : (code p ≠ 1 ∨ b=true ∨ u=true) ↔ permit p b u=true := by
     cases p <;> cases b <;> cases u <;> simp [permit,code] <;> omega
   have value_rule (p : Phase) (b u a : Bool) :
@@ -137,7 +126,7 @@ theorem variable_time {x : Bits → Bits} {c j : Bits → ℕ} (hx : x ∈ FP) (
 
 theorem sign_time {x : Bits → Bits} {c j : Bits → ℕ} (hx : x ∈ FP) (hc : UnaryFn c) (hj : UnaryFn j) :
     PolyBit fun z => signQuery (x z) (c z) (j z) :=
-  ((allowed_time hx hc).or (bit_number (hc.mod (UnaryFn.const 8)) hj).not).of_iff fun z => by simp [signQuery]
+  ((allowed_time hx hc).or (Lax552819Proofs.GridCodeWriter.flag (hc.mod (UnaryFn.const 8)) hj).not).of_iff fun z => by simp [signQuery]
 
 theorem eq_query (x : Bits) (c : Fin (nclauses x)) (j : Fin 3) :
     variableQuery x c j = ((normalized x).variableAt c j).val ∧ signQuery x c j = (normalized x).sign c j := by

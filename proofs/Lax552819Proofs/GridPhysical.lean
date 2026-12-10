@@ -9,7 +9,7 @@ open Lax552819.LineGadgets Lax552819.GridPhysical Lax552819.TupleCycles Lax55281
 variable {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Codes k p q)
   (F : Formula n m) (e : Vertex H q n m ≃ Fin N)
 
-private abbrev G := graph pos hk hq C F e
+private abbrev G := graph pos hk hq C.tables F e
 
 private theorem up_rank {a b : Gate H n m} (h : Arc pos a b) : rank a < rank b := by
   cases h <;> simp [rank,agg,markerNode]
@@ -17,7 +17,7 @@ private theorem up_rank {a b : Gate H n m} (h : Arc pos a b) : rank a < rank b :
 private theorem never_clause {a : Gate H n m} {c : Fin m} : ¬Arc pos a (.clause c) := by
   intro h; cases h
 
-private theorem rel_rank {a b : Gate H n m} {u v : Fin q} (h : gateRel pos hk C F a u b v) :
+private theorem rel_rank {a b : Gate H n m} {u v : Fin q} (h : gateRel pos hk C.tables F a u b v) :
     rank a < rank b := by
   rcases h with ⟨h,_⟩ | ⟨c,j,rfl,rfl,_⟩
   · exact up_rank pos h
@@ -25,7 +25,7 @@ private theorem rel_rank {a b : Gate H n m} {u v : Fin q} (h : gateRel pos hk C 
 
 private theorem edges (a b : Vertex H q n m) :
     (G pos hk hq C F e).edges.Adj (e a) (e b) ↔ a ≠ b ∧
-      (relation pos hk C F a b ∨ relation pos hk C F b a) := by
+      (relation pos hk C.tables F a b ∨ relation pos hk C.tables F b a) := by
   simp only [G,graph,SimpleGraph.comap_adj,Equiv.symm_apply_apply,SimpleGraph.fromRel]
 
 private def port (a : Gate H n m) : Fin q ↪ Fin N where
@@ -33,10 +33,10 @@ private def port (a : Gate H n m) : Fin q ↪ Fin N where
   inj' _ _ h := by simpa [e.injective.eq_iff] using h
 
 private lemma state_edge {a b : Gate H n m} (ab : rank a < rank b) (u v : Fin q) :
-    (G pos hk hq C F e).edges.Adj (port e b v) (port e a u) ↔ gateRel pos hk C F a u b v := by
+    (G pos hk hq C F e).edges.Adj (port e b v) (port e a u) ↔ gateRel pos hk C.tables F a u b v := by
   rw [show port e b v = e (.state b v) from rfl,show port e a u = e (.state a u) from rfl,edges]
   have ba : b ≠ a := fun eq => (ne_of_lt ab) (congrArg rank eq.symm)
-  have reverse : ¬gateRel pos hk C F b v a u := fun h => (not_lt_of_ge ab.le) (rel_rank pos hk C F h)
+  have reverse : ¬gateRel pos hk C.tables F b v a u := fun h => (not_lt_of_ge ab.le) (rel_rank pos hk C F h)
   simp [relation,ba,reverse]
 
 private theorem standard {a b : Gate H n m} (wire : Arc pos a b) :
@@ -48,7 +48,7 @@ private theorem standard {a b : Gate H n m} (wire : Arc pos a b) :
     rw [eq,hammingDist_self] at h; omega
   · intro v u
     rw [state_edge pos hk hq C F e (up_rank pos wire)]
-    simp [gateRel,wire,target]
+    simp [gateRel,wire,target,Codes.tables]
 
 private theorem paths (x : Fin n) (sign : Bool) (i : Fin (side H)) (j : Fin 8) :
     Relation.TransGen (Standard (G := G pos hk hq C F e) (Nat.mul_pos (by decide : 0 < 4) hk))
@@ -76,7 +76,7 @@ private def line (x : Fin n) (b : Bool) (i : Fin (side H)) :
   testAdj := by
     intro j u r
     change (G pos hk hq C F e).edges.Adj (e (.state (.test x b i j) u)) (e (.segment x b i r)) ↔ _
-    rw [edges]; simp [relation]
+    rw [edges]; simp [relation,Codes.tables]
   cellAdj := by
     intro r r' z
     have int : intervalOf (finProdFinEquiv (r',z)) = r' :=
@@ -126,7 +126,7 @@ rule out reversed incidences, and distinct variables in a clause make
 each literal arc select exactly its own coordinate.
 -/
 theorem wired (distinct : ∀ c, Function.Injective (F.variableAt c)) :
-    Nonempty (Wiring (graph pos hk hq C F e) (groups H) H k q p n m hk F) := by
+    Nonempty (Wiring (graph pos hk hq C.tables F e) (groups H) H k q p n m hk F) := by
   refine ⟨{ grids := variableGrid pos hk hq C F e
             literal := fun x b => port e (root pos x b)
             clause := fun c => port e (.clause c)

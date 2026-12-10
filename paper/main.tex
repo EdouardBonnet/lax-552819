@@ -320,6 +320,12 @@ Give each cell its own marker adjacent to that cell and to every state of its ow
 % lax begin Lax552819Proofs.GridPhysical.wired
 For the dyadic parameters $h=w=H$, a second wiring uses $H$-ary aggregation for rows and columns. Each literal connects directly to its clause occurrences, each clause connects to $F$, and $F$ connects to the variable marker roots. A marker path alternates refinement of the row and column through 6 base-$H$ digits. Unused positions at any level give isolated states. The formal graph specifies its vertices and every adjacency. For 3 distinct variables in a clause, its three literal arcs read the intended coordinates.
 % lax end
+% lax begin Lax552819Proofs.GridEdges.generate
+The directed incidences fall into 10 families. There are 5 ordinary gate-arc families, the literal-to-clause family, and the 4 families joining tests, segments, cells, markers and leaves. Symmetrizing their union gives the graph.
+% lax end
+% lax begin Lax552819Proofs.GridEdges.covers
+Each family uses at most 11 independent coordinates. Take a common radix larger than the individual ranges. Reading the coordinates from the digits visits every valid endpoint pair and every state choice.
+% lax end
 % lax begin Lax552819Proofs.GridInstance.codes
 The full gate code uses the first $64^t$ retained words. Its first $4^t$ words code the partial labels. Base-$4^t$ digits identify the clause states with triples, and base-$K$ digits enumerate the 8-tuples in the line tests.
 % lax end

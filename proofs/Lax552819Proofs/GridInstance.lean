@@ -80,7 +80,7 @@ theorem sound {n m t : ℕ} (ht : 0<t) (F : Formula n m) (distinct : ∀ c, Func
     (unsat : ¬∃ a, Satisfies F a) :
     let e := (vertices (height t) (64^t) n m).equiv
     let G := graph (H := height t) (by unfold height; positivity) (by omega : 0<24*t)
-      (by positivity : 0<64^t) C F e
+      (by positivity : 0<64^t) C.tables F e
     optimum .twin G ≤ threshold t → Nonempty (Marking (32768^t) (threshold t)) := by
   intro e G opt
   obtain ⟨seq⟩ := Lax552819Proofs.Conversion.optimal_partition G

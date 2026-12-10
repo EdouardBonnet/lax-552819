@@ -69,7 +69,18 @@ structure Codes (k p q : ℕ) where
   triple : Fin q ↪ (Fin 3 → Fin p)
   order : Fin ((4*k)^8) ≃ Tuple (4*k)
 
-def gateRel {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Codes k p q) (F : Formula n m)
+/-- The adjacency table only reads these functions. Code separation and
+injectivity enter in the proofs about the resulting graph. -/
+structure Tables (k p q : ℕ) where
+  full : Fin q → Fin (4*k) → Bool
+  partialCode : Fin p → Fin (4*k) → Bool
+  triple : Fin q → Fin 3 → Fin p
+  order : Fin ((4*k)^8) ≃ Tuple (4*k)
+
+def Codes.tables {k p q : ℕ} (C : Codes k p q) : Tables k p q :=
+  ⟨C.full,C.partialCode,C.triple,C.order⟩
+
+def gateRel {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Tables k p q) (F : Formula n m)
     (a : Gate H n m) (u : Fin q) (b : Gate H n m) (v : Fin q) : Prop :=
   let j : Fin (4*k) := ⟨u.val%(4*k),Nat.mod_lt _ (Nat.mul_pos (by decide) hk)⟩
   (Arc pos a b ∧ C.full v j = true) ∨ ∃ c e, a = root pos (F.variableAt c e) (F.sign c e) ∧
@@ -77,7 +88,7 @@ def gateRel {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Codes k p q) (F 
 
 def intervalOf {H : ℕ} (i : Fin (side H)) : Fin (groups H) := (finProdFinEquiv.symm i : Fin (groups H) × Fin H).1
 
-def relation {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Codes k p q) (F : Formula n m) :
+def relation {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Tables k p q) (F : Formula n m) :
     Vertex H q n m → Vertex H q n m → Prop
   | .state a u, .state b v => gateRel pos hk C F a u b v
   | .state (.test x b i e) v, .segment y f j r => x=y ∧ b=f ∧ i=j ∧ C.full v (cycle (Nat.mul_pos (by decide) hk) C.order r.val e) = true
@@ -88,7 +99,7 @@ def relation {H n m k p q : ℕ} (pos : 0 < H) (hk : 0 < k) (C : Codes k p q) (F
 
 /-- Any numbering of this finite vertex set gives the identical graph
 up to relabeling. -/
-def graph {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Codes k p q)
+def graph {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Tables k p q)
     (F : Formula n m) (e : Vertex H q n m ≃ Fin N) : Graph where
   n := N
   nonempty := (e (.state .output ⟨0,hq⟩)).isLt.bot_lt
@@ -97,10 +108,10 @@ def graph {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Cod
 axiom wired {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Codes k p q)
   (F : Formula n m) (e : Vertex H q n m ≃ Fin N)
   (distinct : ∀ c, Function.Injective (F.variableAt c)) :
-    Nonempty (Wiring (graph pos hk hq C F e) (groups H) H k q p n m hk F)
+    Nonempty (Wiring (graph pos hk hq C.tables F e) (groups H) H k q p n m hk F)
 
 axiom positive {H n m k p q N : ℕ} (hH : 1 < H) (hn : 0 < n) (hk : 0 < k) (hq : 0 < q)
     (C : Codes k p q) (F : Formula n m) (e : Vertex H q n m ≃ Fin N) :
-    0 < optimum .twin (graph (by omega : 0 < H) hk hq C F e)
+    0 < optimum .twin (graph (by omega : 0 < H) hk hq C.tables F e)
 
 end Lax552819.GridPhysical

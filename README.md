@@ -21,6 +21,6 @@ The [fixed-soundness reduction](proofs/Lax552819Proofs/ProjectionGames.lean) con
 
 ## Building and reading
 
-Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 65 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
+Open [paper.pdf](paper.pdf) in a PDF reader to read the 8 margin notes. From this directory, `lax serve .` displays the reflowable paper and the 67 passages linked to concept and proof cards. The prepared package includes the reader data in [build-output.json](build-output.json) and [paper-web.tar](paper-web.tar).
 
 Run `lax build . --replay` to repeat local validation and kernel replay. A standard local build regenerates the PDF and its annotation index. The archive also derives the reflowable version on submission. The manifest records the Lean and mathlib versions.
