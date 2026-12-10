@@ -75,9 +75,16 @@ noncomputable def certificateBits {G : Graph} : (p : Parameter) → Certificate 
 axiom optimum_le_width (G : Graph) (p : Parameter) (s : Certificate p G) :
   optimum p G ≤ width p s
 
+axiom state_le_width {G : Graph} (s : Construction G) (r i : ℕ) (hi : i < s.val.length)
+    (v : Fin G.n) : (s.val[i].color '' s.val[i].ball r v).ncard ≤ constructionWidth r s.val
+
 axiom merge_radius_mono (G : Graph) {r t : ℕ} (h : r ≤ t) :
   optimum (.merge r) G ≤ optimum (.merge t) G
 
 axiom merge_positive (G : Graph) (r : ℕ) (s : Construction G) : 0 < optimum (.merge r) G
+
+/-- The binary sequence conversion charges at most one extra pre-merge part
+beyond the radius-one red ball, which itself includes its center. -/
+axiom conversion (G : Graph) : optimum (.merge 1) G ≤ optimum .twin G + 2
 
 end Lax552819.Widths

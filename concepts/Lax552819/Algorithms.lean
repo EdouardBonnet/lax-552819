@@ -1,6 +1,6 @@
 import Lax552819.Widths
 import Lax434930.NondeterministicPolynomialTime
-import Mathlib.Computability.Primrec
+import Mathlib.Computability.Partrec
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -67,5 +67,10 @@ def Hard (p : Parameter) (cap : ℕ) (yes no : Graph → Prop) : Prop :=
 /-- A ratio bounded by every exponential of base greater than 1 eventually. -/
 def Subexponential (ratio : ℕ → ℝ) : Prop :=
   ∀ b : ℝ, 1 < b → ∀ᶠ d : ℕ in Filter.atTop, ratio d ≤ b ^ d
+
+/-- Restricting the same XP machine to inputs of bounded optimum gives a polynomial clock. -/
+axiom on_bounded_optimum {X : Type} {p : Parameter} (s : Solver p) (hs : XPSolver s)
+    (q : X → Request) (B : ℕ) (hb : ∀ x, optimum p (q x).graph ≤ B) :
+    Poly (fun x => (q x).bits) id fun x => answer s (q x)
 
 end Lax552819.Algorithms

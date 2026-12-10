@@ -1,5 +1,15 @@
+import Lax552819.Algorithms
 import Lax552819.GateReduction
+import Lax552819.GridCounting
+import Lax552819.GridReduction
+import Lax552819.ListRounding
+import Lax552819.LocalTests
+import Lax552819.OrderConstruction
 import Lax552819.Padding
+import Lax552819.PortConstruction
+import Lax552819.Precedence
+import Lax552819.ProjectionGames
 import Lax552819.TheoremA
 import Lax552819.TheoremB
 import Lax552819.TheoremC
+import Lax552819.Widths

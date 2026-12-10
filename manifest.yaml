@@ -4,4 +4,42 @@ leanVersion: "v4.33.0"
 mathlibVersion: "db584cd6d46c92f209a44c0f1c829460d327499d"
 title: "Inapproximability of Twin-Width and Merge-Width"
 authors: []
-bibEntries: []
+bibEntries:
+  - |
+    @misc{basetwonotes,
+      title = {A base-two approximation lower bound for twin-width},
+      note = {Unpublished draft}
+    }
+  - |
+    @misc{ordernotes,
+      title = {Hardness of approximating the twin-width of graphs},
+      note = {Unpublished draft}
+    }
+  - |
+    @inproceedings{dinursteurer2014,
+      author = {Irit Dinur and David Steurer},
+      title = {Analytical Approach to Parallel Repetition},
+      booktitle = {Proceedings of the 46th Annual ACM Symposium on Theory of Computing},
+      year = {2014},
+      url = {https://arxiv.org/abs/1305.1979}
+    }
+  - |
+    @misc{dreiertorunczyk,
+      author = {Jan Dreier and Szymon Toruńczyk},
+      title = {Merge-width and First-Order Model Checking},
+      year = {2025},
+      eprint = {2502.18065},
+      archivePrefix = {arXiv}
+    }
+  - |
+    @inproceedings{bergebonnetdepres2022,
+      author = {Pierre Bergé and Édouard Bonnet and Hugues Déprés},
+      title = {Deciding Twin-Width at Most 4 Is NP-Complete},
+      booktitle = {49th International Colloquium on Automata, Languages, and Programming},
+      year = {2022},
+      doi = {10.4230/LIPIcs.ICALP.2022.18}
+    }
+paper:
+  folder: paper
+  main: main.tex
+  engine: pdflatex
