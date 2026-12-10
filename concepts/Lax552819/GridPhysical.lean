@@ -94,10 +94,9 @@ def graph {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Cod
   nonempty := (e (.state .output ⟨0,hq⟩)).isLt.bot_lt
   edges := (SimpleGraph.fromRel (relation pos hk C F)).comap e.symm
 
-variable {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Codes k p q)
+axiom wired {H n m k p q N : ℕ} (pos : 0 < H) (hk : 0 < k) (hq : 0 < q) (C : Codes k p q)
   (F : Formula n m) (e : Vertex H q n m ≃ Fin N)
-
-axiom wired (distinct : ∀ c, Function.Injective (F.variableAt c)) :
+  (distinct : ∀ c, Function.Injective (F.variableAt c)) :
     Nonempty (Wiring (graph pos hk hq C F e) (groups H) H k q p n m hk F)
 
 axiom positive {H n m k p q N : ℕ} (hH : 1 < H) (hn : 0 < n) (hk : 0 < k) (hq : 0 < q)
