@@ -1,5 +1,6 @@
 import Lax552819.Algorithms
 import Lax552819.GateReduction
+import Lax552819.GridCodes
 import Lax552819.GridCounting
 import Lax552819.GridReduction
 import Lax552819.ListRounding
