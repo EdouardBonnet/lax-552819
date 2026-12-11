@@ -126,7 +126,7 @@ theorem paint_contacts (bd : CoreBounds r piece M emax) (F : Finset E) (now : Op
           exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (nearby i hit)))
 
 
-private theorem next (F : Finset E) (e : E) (off : e∉F) (j : Fin L) :
+theorem next (F : Finset E) (e : E) (off : e∉F) (j : Fin L) :
     paint r F (some e) (j.val+1) = changeKey (Ink.path e j) (.spine (r.position e j)) ∘ paint r F (some e) j.val := by
   funext x
   cases x with
@@ -222,7 +222,7 @@ def flat (piece : ℕ→ℕ) : Ink E L→Ink E L→Prop
   | .core i,.spine j | .spine i,.core j => i=j
   | _,_ => False
 
-private theorem connection (x y : Named E L) (h : con r piece x y) :
+theorem connection (x y : Named E L) (h : con r piece x y) :
     flat piece (arrived r x) (arrived r y) := by
   cases x with
   | core i => cases y with
@@ -342,7 +342,7 @@ theorem fold_contacts (bd : CoreBounds r piece M emax) (mono : Monotone piece)
     cases x <;> cases y <;> contradiction
 
 
-private theorem coreMove (a b : ℕ) : collapse (E:=E) (L:=L) (a+1) b =
+theorem coreMove (a b : ℕ) : collapse (E:=E) (L:=L) (a+1) b =
     changeKey (Ink.core (a+1)) (.core 0) ∘ collapse a b := by
   funext x
   cases x with
@@ -354,7 +354,7 @@ private theorem coreMove (a b : ℕ) : collapse (E:=E) (L:=L) (a+1) b =
       · subst j;simp [collapse,changeKey,shrink]
       · simp [collapse,changeKey,shrink,old,meet,show ¬j≤a+1 by omega]
 
-private theorem spineMove (a b : ℕ) : collapse (E:=E) (L:=L) a (b+1) =
+theorem spineMove (a b : ℕ) : collapse (E:=E) (L:=L) a (b+1) =
     changeKey (Ink.spine (b+1)) (.spine 0) ∘ collapse a b := by
   funext x
   cases x with

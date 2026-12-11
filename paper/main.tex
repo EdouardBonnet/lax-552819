@@ -495,6 +495,16 @@ Order the core in consecutive pieces, one per variable or signal, with a separat
 % lax end
 % lax end
 
+% lax begin Lax552819.RoutedTimetable
+% lax begin Lax552819Proofs.RoutedTimetable.starts
+% lax begin Lax552819Proofs.RoutedTimetable.binary
+% lax begin Lax552819Proofs.RoutedTimetable.ends
+With $N$ wires, $L$ interior positions per wire, and core and spine indices at most $K$, the restoration and fold use $NL+2K+1$ ticks. At tick $iL+j$, assign position $j$ on wire $i$ to its spine position. Then fold core and spine indices in alternating steps and merge their last 2 parts. At every tick the partition stays fixed or undergoes 1 binary merge. If a core piece has size at most $M$ and each core vertex has at most $e$ wire ends, the red degree stays at most $\max(M+e+3,6)$.
+% lax end
+% lax end
+% lax end
+% lax end
+
 % lax begin Lax552819Proofs.PortRead.relays_time
 For fixed parameters, the relay count above is itself writable in polynomial time. The transducer reads the two vertex-set sizes and the number of edges and evaluates the stated polynomial.
 % lax end
@@ -503,6 +513,14 @@ For fixed parameters, the relay count above is itself writable in polynomial tim
 % lax begin Lax552819Proofs.PortNumber.order_time
 % lax begin Lax552819Proofs.PortNumber.coarse
 Number the leaves and gates by their ranks among sites of the corresponding instruction type. A wire name specifies its kind and arguments, so its number uses a disjoint sum of products. The same encoding numbers the relay ports, the links, and finally the physical vertices. These counts give the exact order of the output graph in polynomial time, including when a test is impossible. The $32m2^m$ contraction applies to this numbering.
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.PortGraphReader
+% lax begin Lax552819Proofs.PortGraphReader.graph_time
+% lax begin Lax552819Proofs.PortGraphReader.family_graph
+For each pair of numbered vertices the writer searches the possible links and variables. At an ordinary bank it reads the source bit or the target threshold and group. At a raw bank it checks the coordinate bit, the guard, or the source-port threshold. Testing both orientations and excluding the diagonal gives the entire adjacency matrix. A failed compatibility test selects the fixed negative graph. This polynomial-time graph writer and the unconditional $32m2^m$ contraction use the same numbering.
 % lax end
 % lax end
 % lax end

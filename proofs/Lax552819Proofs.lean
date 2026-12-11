@@ -72,6 +72,7 @@ import Lax552819Proofs.PortForward
 import Lax552819Proofs.PortIncidence
 import Lax552819Proofs.PortIndex
 import Lax552819Proofs.PortLocal
+import Lax552819Proofs.PortGraphReader
 import Lax552819Proofs.PortNumber
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
@@ -89,6 +90,7 @@ import Lax552819Proofs.RedBalls
 import Lax552819Proofs.RedSupport
 import Lax552819Proofs.Restriction
 import Lax552819Proofs.RoutedPaths
+import Lax552819Proofs.RoutedTimetable
 import Lax552819Proofs.SATGrid
 import Lax552819Proofs.TableWriter
 import Lax552819Proofs.TimedWriter
