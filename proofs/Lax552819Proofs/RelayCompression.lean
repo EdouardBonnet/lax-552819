@@ -83,9 +83,9 @@ noncomputable def keyAt (p : Plan S X J E m l) (hm : 0<m) (q : ℕ) (chosen : Fi
   SiteCompression.pack (SiteCompression.zoneAt (q:=q) (system (net p hm d) q) (atRow chosen)) ∘
     BankNetwork.color (system (net p hm d) q) cut
 
-theorem compress (bounded : Bounded p) (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
+theorem compressCap (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
     (cut : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) cut cut (fun _=>false))
-    (pick : X→Fin l) (one : Selected cut pick) (chosen : Finset (Row E d))
+    (capacity : ∀place,4*(incident (system (net p hm d) q) cut place).card+1≤m+65) (chosen : Finset (Row E d))
     (ready : ∀z∈chosen,∀k:Link E J d,k=incoming z ∨ k=outgoing z →
       ∀g:Fin (groups m),q≤cut.group (.ordinary k g)) :
     Relation.ReflTransGen (Step ((PortPhysical.graph (net p hm d) num).edges.comap ((equiv (net p hm d)).trans num)) (m+67))
@@ -100,9 +100,7 @@ theorem compress (bounded : Bounded p) (num : PortPaths.V (S:=S) (X:=X) (J:=J) (
     | .ordinary k _=>rows k
     | .raw ..=>∅
   have bound (v : Points D q) : (mixed (BankNetwork.graph W q) (bag (BankNetwork.color W cut) v) (parts (BankNetwork.color W cut))).ncard+1≤m+65:=by
-    have general:=BankNetwork.mixedBudget (q:=q) W cut cut (fun _=>false) win (m+65) (fun place=>by
-      have n:=Lax552819.PortIncidence.incidence p bounded hm q cut pick one place
-      change (incident W cut place).card≤6*((m+31)/32) at n;omega) (fun f=>by
+    have general:=BankNetwork.mixedBudget (q:=q) W cut cut (fun _=>false) win (m+65) capacity (fun f=>by
       have h:=Lax552819.BankModel.source_size D q f;have t:=Lax552819.BankModel.target_size D q f
       change (sources W f).card+2*(targets W f).card+1≤m+65
       change (sources W f).card≤m at h;change (targets W f).card≤32 at t;omega)
@@ -140,6 +138,19 @@ theorem compress (bounded : Bounded p) (num : PortPaths.V (S:=S) (X:=X) (J:=J) (
   rw [Lax552819.BankModel.numbered]
   refine Relation.ReflTransGen.mono (fun A B step=>⟨step.1,fun c hc=>(step.2 c hc).trans ?_⟩) _ _ all
   unfold groups
+  omega
+
+theorem compress (bounded : Bounded p) (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
+    (cut : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) cut cut (fun _=>false))
+    (pick : X→Fin l) (one : Selected cut pick) (chosen : Finset (Row E d))
+    (ready : ∀z∈chosen,∀k:Link E J d,k=incoming z ∨ k=outgoing z →
+      ∀g:Fin (groups m),q≤cut.group (.ordinary k g)) :
+    Relation.ReflTransGen (Step ((PortPhysical.graph (net p hm d) num).edges.comap ((equiv (net p hm d)).trans num)) (m+67))
+      (parts (BankNetwork.color (system (net p hm d) q) cut)) (parts (keyAt p hm q chosen cut)) := by
+  apply compressCap p hm num cut win _ chosen ready
+  intro place
+  have n:=Lax552819.PortIncidence.incidence p bounded hm q cut pick one place
+  change (incident (system (net p hm d) q) cut place).card≤6*((m+31)/32) at n
   omega
 
 theorem timed (bounded : Bounded p) (hq : 0<q)
