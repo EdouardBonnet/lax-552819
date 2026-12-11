@@ -17,7 +17,7 @@ noncomputable def reach {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph 
   | 0 => {v}
   | n+1 => insert v ((next G v).biUnion (reach G n))
 
-private theorem covers {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (r : ℕ) {x y : V}
+theorem covers {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (r : ℕ) {x y : V}
     (w : G.Walk x y) (le : w.length≤r) : y∈reach G r x := by
   induction r generalizing x y with
   | zero =>
@@ -31,7 +31,7 @@ private theorem covers {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V
       apply Finset.mem_biUnion.mpr
       exact ⟨_,(next_mem G).mpr edge,ih tail (by simpa using le)⟩
 
-private theorem capacity {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ)
+theorem capacity {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ)
     (degree : ∀ v,(next G v).card≤d) (r : ℕ) (v : V) :
     (reach G r v).card ≤ ∑ j ∈ Finset.range (r+1), d^j := by
   induction r generalizing v with
