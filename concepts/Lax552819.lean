@@ -8,6 +8,7 @@ import Lax552819.CertificateConversion
 import Lax552819.ContractionStages
 import Lax552819.Directory
 import Lax552819.ForestOrder
+import Lax552819.ForwardCompletion
 import Lax552819.GameAccess
 import Lax552819.GateReduction
 import Lax552819.GridAdjacency
@@ -87,5 +88,6 @@ import Lax552819.TheoremC
 import Lax552819.TimedWriter
 import Lax552819.TupleCycles
 import Lax552819.VariableEnds
+import Lax552819.VariableHubs
 import Lax552819.Widths
 import Lax552819.WireBanks

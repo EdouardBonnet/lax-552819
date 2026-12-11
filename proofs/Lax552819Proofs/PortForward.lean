@@ -42,7 +42,8 @@ structure Admissible (c : Clock p d) (T : ℕ) (pick : X→Fin l) : Prop where
   ordinary : ∀e,c.time (target p e)<T → ∀i, c.omitted e=some i ∨ c.time (source p e i)<c.time (target p e)
   raw : ∀x b,c.time (Full (p.rawOut x b))<T → 0<c.time (Full (p.rawOut x b)) ∧ b=pick x
 
-theorem ordered (hm : 0<m) (hq : 0<q) (c : Clock p d) (T : ℕ) (pick : X→Fin l) (ok : Admissible p c T pick) :
+theorem orderedWith (hm : 0<m) (hq : 0<q) (c : Clock p d) (T : ℕ) (ordinary : ∀e,c.time (target p e)<T → ∀i,c.omitted e=some i ∨ c.time (source p e i)<c.time (target p e))
+    (raw : ∀x b,c.time (Full (p.rawOut x b))<T → 0<c.time (Full (p.rawOut x b))) :
     Ordered (system (net p hm d) q) (times p c) q T := by
   classical
   let D:=net p hm d
@@ -83,7 +84,7 @@ theorem ordered (hm : 0<m) (hq : 0<q) (c : Clock p d) (T : ℕ) (pick : X→Fin 
         have same := Role.source.inj roleEq
         have pinEq : n=D.input e i := same ▸ hit.2.choose_spec
         subst n
-        rcases ok.ordinary e early i with omitted|before
+        rcases ordinary e early i with omitted|before
         · exact .inr (by simp [times,omitted])
         · exact .inl (by simpa only [times,source_eq,D] using before)
       | coordinate | spare => contradiction
@@ -93,8 +94,12 @@ theorem ordered (hm : 0<m) (hq : 0<q) (c : Clock p d) (T : ℕ) (pick : X→Fin 
         change role D (.raw x b g) (.signal n)=.source i at roleEq
         dsimp only [role] at roleEq;split_ifs at roleEq
       | coordinate y j =>
-        exact .inl (ok.raw x b early).1
+        exact .inl (raw x b early)
       | spare => contradiction
+
+theorem ordered (hm : 0<m) (hq : 0<q) (c : Clock p d) (T : ℕ) (pick : X→Fin l) (ok : Admissible p c T pick) :
+    Ordered (system (net p hm d) q) (times p c) q T :=
+  orderedWith p hm hq c T ok.ordinary (fun x b h => (ok.raw x b h).1)
 
 theorem selected (c : Clock p d) (T : ℕ) (pick : X→Fin l) (ok : Admissible p c T pick) :
     Selected (atTime (times p c) q T) pick := by

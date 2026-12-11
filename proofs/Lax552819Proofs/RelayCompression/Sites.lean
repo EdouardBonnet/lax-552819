@@ -33,10 +33,10 @@ private theorem grouped (x : V) {i : I} (some : zone (key x)=Option.some i) :
 
 private theorem keyOf {x y : V} (h : y∈bag key x) : key y=key x := (Finset.mem_filter.mp h).2
 
-theorem compress (support : I→Finset K) (affected : K→Finset I) (d : ℕ)
-    (hit : ∀x y i,zone (key x)=some i → G.Adj x y → zone (key y)=none ∧ key y∈support i)
+theorem clusters (support : I→Finset K) (joined : I→Finset I) (affected : K→Finset I) (d : ℕ)
+    (hit : ∀x y i,zone (key x)=some i → G.Adj x y → key y∈support i ∧ ∀j,zone (key y)=some j → j∈joined i)
     (see : ∀x y i,zone (key x)=none → G.Adj x y → zone (key y)=some i → i∈affected (key x))
-    (groupBound : ∀i,(support i).card+1≤d)
+    (groupBound : ∀i,(support i).card+(joined i).card+1≤d)
     (oldBound : ∀x,zone (key x)=none →
       (mixed G (bag key x) (parts key)).ncard+(affected (key x)).card+1≤d) :
     Relation.ReflTransGen (Step G d) (parts key) (parts (pack zone ∘ key)) := by
@@ -77,23 +77,45 @@ theorem compress (support : I→Finset K) (affected : K→Finset I) (d : ℕ)
   | some i=>
     have eq:bag newer x=pool key zone i:=grouped key zone x ex
     rw [eq]
-    let neighbors:=(support i).image (fiber key)
+    let old:=(support i).image (fiber key)
+    let extra:=(joined i).image (pool key zone)
+    let neighbors:=old∪extra
     have touch {u v : V} (hu:u∈pool key zone i) (adj:G.Adj u v) :=
       hit u v i (Finset.mem_filter.mp hu).2 adj
     have sub : mixed G (pool key zone i) (parts key) ∪ mixed G (pool key zone i) (parts newer) ⊆ (neighbors:Set (Finset V)):=by
       rintro B (⟨mem,bad⟩|⟨mem,bad⟩)
       · obtain ⟨y,_,rfl⟩:=Finset.mem_image.mp mem
         obtain ⟨u,hu,v,hv,adj⟩:=ContractionStages.touches G bad
-        exact Finset.mem_image.mpr ⟨key y,keyOf key hv ▸ (touch hu adj).2,rfl⟩
+        exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨key y,keyOf key hv ▸ (touch hu adj).1,rfl⟩)
       · obtain ⟨y,_,rfl⟩:=Finset.mem_image.mp mem
         obtain ⟨u,hu,v,hv,adj⟩:=ContractionStages.touches G bad
-        obtain ⟨ev,bel⟩:=touch hu adj
+        obtain ⟨bel,covered⟩:=touch hu adj
         have eqbag : bag newer v=bag newer y:=by
           ext a;simp only [bag,Finset.mem_filter,Finset.mem_univ,true_and];rw [keyOf newer hv]
-        have same:bag newer y=bag key v:=eqbag.symm.trans (ungrouped key zone v ev)
-        exact Finset.mem_image.mpr ⟨key v,bel,same.symm⟩
+        cases ev:zone (key v) with
+        | none=>
+          have same:bag newer y=bag key v:=eqbag.symm.trans (ungrouped key zone v ev)
+          exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨key v,bel,same.symm⟩)
+        | some j=>
+          have same:bag newer y=pool key zone j:=eqbag.symm.trans (grouped key zone v ev)
+          exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨j,covered j ev,same.symm⟩)
     have a:=(Set.ncard_le_ncard sub).trans_eq (Set.ncard_coe_finset _)
-    exact (Nat.add_le_add_right (a.trans Finset.card_image_le) 1).trans (groupBound i)
+    have size:neighbors.card≤(support i).card+(joined i).card:=(Finset.card_union_le old extra).trans
+      (Nat.add_le_add Finset.card_image_le Finset.card_image_le)
+    exact (Nat.add_le_add_right (a.trans size) 1).trans (groupBound i)
+
+theorem compress (support : I→Finset K) (affected : K→Finset I) (d : ℕ)
+    (hit : ∀x y i,zone (key x)=some i → G.Adj x y → zone (key y)=none ∧ key y∈support i)
+    (see : ∀x y i,zone (key x)=none → G.Adj x y → zone (key y)=some i → i∈affected (key x))
+    (groupBound : ∀i,(support i).card+1≤d)
+    (oldBound : ∀x,zone (key x)=none →
+      (mixed G (bag key x) (parts key)).ncard+(affected (key x)).card+1≤d) :
+    Relation.ReflTransGen (Step G d) (parts key) (parts (pack zone ∘ key)) :=by
+  apply clusters G key zone support (fun _=>∅) affected d _ see _ oldBound
+  · intro x y i own edge
+    obtain ⟨free,place⟩:=hit x y i own edge
+    exact ⟨place,fun j member=>by rw [free] at member;contradiction⟩
+  · simpa using groupBound
 
 section Network
 open Lax552819.BankNetwork Lax552819.PortEvents

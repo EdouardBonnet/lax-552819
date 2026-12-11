@@ -246,7 +246,7 @@ private theorem rawKey (x:Points (net (plan c ix) hm d) q) (a:Atom X l) (own:raw
     have clash:=(impossible _ ok).symm.trans own
     contradiction
 
-private theorem rawEnds {x:X} {b:Fin l} {g:Fin (groups m)} {j:Fin q} {w:Bits m}
+theorem rawEnds {x:X} {b:Fin l} {g:Fin (groups m)} {j:Fin q} {w:Bits m}
     {s:Position (SignalName X l v f n) X (Gate c) (Wire c n) m l d} {u:Fin ((system (net (plan c ix) hm d) q).size s)}
     (edge:(BankNetwork.graph W q).Adj (.port s u) (.bank (.raw x b g) j w)):
     (∃i,s=.coordinate x i) ∨ (∃i,s=.signal (.full (.raw (x,b)) i)) ∨ s=.signal (.guard x b):=by

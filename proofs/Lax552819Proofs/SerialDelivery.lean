@@ -32,7 +32,7 @@ theorem before (hm : 2≤m) (ok : Admissible p c T pick) (e : E) (early : c.time
   exact (priorRelay _ (last.trans early)).trans last
 
 def stamp (a b limit : ℕ) := a*(limit+1)+b
-private theorem lift {a b i j n : ℕ} (h : a<b) (cap : i≤n) : stamp a i n<stamp b j n:=by
+theorem lift {a b i j n : ℕ} (h : a<b) (cap : i≤n) : stamp a i n<stamp b j n:=by
   have e:(a+1)*(n+1)≤b*(n+1):=Nat.mul_le_mul_right _ h
   simp only [Nat.add_mul,Nat.one_mul,stamp] at *;omega
 private theorem lower {a b i n : ℕ} (h:a<b) (cap:i≤n) : stamp a i n<b*(n+1):=by
@@ -60,7 +60,7 @@ def serial : Clock p d where
     | .inr (e,j)=>if c.time (.inl (p.stop e))<T then enterAt p c sn en e j else cutoff T ns ne d
   omitted k:=c.omitted k
 
-private theorem rank_order {s z : Sink S X J m l} (early:c.time (.inl s)<c.time (.inl z)) :
+theorem rank_order {s z : Sink S X J m l} (early:c.time (.inl s)<c.time (.inl z)) :
     rank p c sn s<rank p c sn z:=lift early (sn s).isLt.le
 private theorem enters (e : E) (j : Fin (d+1)) (yes:c.time (.inl (p.stop e))<T) :
     enterAt p c sn en e j<cutoff T ns ne d:=by
@@ -72,7 +72,7 @@ private theorem finishes (s : Sink S X J m l) (yes:c.time (.inl s)<T) :
   have a:rank p c sn s<T*(ns+1):=lower yes (sn s).isLt.le
   have b:closeSlot p c sn (ne:=ne) s<T*(ns+1)*(ne+1):=lower a le_rfl
   exact lower b (by omega)
-private theorem afterWire (e : E) (i : Fin (d+1)) : enterAt p c sn en e i<finishAt p c sn (ne:=ne) (p.stop e):=by
+theorem afterWire (e : E) (i : Fin (d+1)) : enterAt p c sn en e i<finishAt p c sn (ne:=ne) (p.stop e):=by
   have h:slot p c sn en e<closeSlot p c sn (ne:=ne) (p.stop e):=by
     dsimp only [slot,closeSlot,stamp];have:=(en e).isLt;omega
   exact lift h (by have:=i.isLt;omega)

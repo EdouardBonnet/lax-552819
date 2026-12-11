@@ -15,6 +15,7 @@ import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.ForestOrder
+import Lax552819Proofs.ForwardCompletion
 import Lax552819Proofs.GameAccess
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder
@@ -120,5 +121,6 @@ import Lax552819Proofs.TwinWriter
 import Lax552819Proofs.UnionMerge
 import Lax552819Proofs.UnionTwin
 import Lax552819Proofs.VariableEnds
+import Lax552819Proofs.VariableHubs
 import Lax552819Proofs.Widths
 import Lax552819Proofs.WireBanks
