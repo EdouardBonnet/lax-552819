@@ -22,7 +22,7 @@ def labelBound (m : ℕ) : ℕ := m*(2^(m-2)+1)
 
 def listSize (m : ℕ) : ℕ := (m-1)*labelBound m
 
-structure PortGraphs (games : Word → Game) (m r c a b : ℕ) where
+structure Schedules (games : Word → Game) (m r c a b : ℕ) where
   twin : Family .twin
   one : Family (.merge 1)
   radius : Family (.merge r)
@@ -33,6 +33,8 @@ structure PortGraphs (games : Word → Game) (m r c a b : ℕ) where
   coarseRadius : ∀ x, width (.merge r) (radius.sequence x) ≤ 2^(b*m)
   perfectTwin : ∀ x, Perfect (games x) → optimum .twin (twin.graph x) ≤ m+c
   perfectRadius : ∀ x, Perfect (games x) → optimum (.merge r) (twin.graph x) ≤ a*m
+
+structure PortGraphs (games : Word → Game) (m r c a b : ℕ) extends Schedules games m r c a b where
   decode : ∀ x, optimum (.merge 1) (twin.graph x) ≤ 2^(m-2) →
     LocalTests.HasLocalWitnesses (games x) m (labelBound m)
 

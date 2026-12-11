@@ -38,7 +38,7 @@ All graphs in the theorem statements are finite, simple, undirected, and nonempt
 
 % lax begin Lax552819.TheoremA
 \begin{theorem}[gap in the true optimum]
-\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input is the port-graph construction. See Sections 2 through 6.}
+\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input gives the width bounds and polynomial-time certificates for the assembled port graph. See Sections 2 through 6.}
 There are positive absolute constants \(a,b\) and an integer \(k_0\) such that the following holds for every integer \(k\ge k_0\). For either choice \(p=\operatorname{tww}\) or \(p=\operatorname{mw}_1\), it is NP-hard to distinguish
 \[
                  p(G)=k
@@ -55,7 +55,7 @@ Sections 3--6 prove the theorem.
 
 % lax begin Lax552819.TheoremB
 \begin{theorem}[other finite radii]
-\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The port-graph construction is the remaining open Lean dependency.}
+\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The remaining open Lean dependency gives the schedules and polynomial-time certificate writers for the port graph.}
 For every fixed positive integer \(r\) there are \(c_r>0\) and \(k_r\) such that for every fixed integer \(k\ge k_r\) it is NP-hard to distinguish
 \[
                  \operatorname{mw}_r(G)\le k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, and proves soundness. The width estimates and polynomial-time certificate writers for this graph remain open. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -197,7 +197,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortConstruction.construct. It covers the graph writer, the explicit sequences and the extraction of local witnesses. Lean checks the first-touch lemma and the subsequent list and rounding arguments.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.build. The graph, formula activation and extraction of local witnesses are verified. The open statement asks for polynomial-time graph and certificate writers and the width bounds on the explicit schedules.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -232,8 +232,47 @@ Call an ordinary connection external if it lies outside the two local paths of e
 % lax begin Lax552819Proofs.PortEvents.selected_bound
 No block meets the raw banks of distinct labels \(b,b'\) of the same encoded variable. Its two representatives would be distinguished by the \(q\) states of the untouched \(H_b\), in \(q\) distinct blocks. For each selected label choose a block containing two distinct words of one touched raw bank. Such blocks are distinct for different labels. Some \(z_i\) distinguishes the two words, so \(z_i\) reaches this block at radius one, even if \(z_i\) already belongs to it. The \(m\) coordinates reach at most \(mD\le L\) distinct chosen blocks.
 % lax end
+% lax begin Lax552819Proofs.PortTrees.card_sites
+A tree of height $h$ has at most $(m+1)^h$ node addresses. Give a leaf 1 address. At an internal node keep 1 root address and the disjoint address lists of its $m$ children.
+% lax end
+% lax begin Lax552819Proofs.PortTrees.tree
+Each leaf address records its atom. An internal address records its $m$ child addresses. Induction on this representation shows that wiring the children to their separate pins realizes the original formula at its root.
+% lax end
+% lax begin Lax552819Proofs.PortPaths.path
+In the numbered graph an ordinary external connection has a distinct signal at every position of its stretched path. The first link takes the source to relay 0. Each successive link reaches the next relay, and the last one reaches the target signal or single port.
+% lax end
+% lax begin Lax552819Proofs.PortPaths.internal
+The $m$ pins at an internal formula node are the distinct inputs of a single bank connection to its output.
+% lax end
+% lax begin Lax552819Proofs.PortProgram.leaf
+The verified assembly uses an ordered copy chain for each atom. A leaf takes its input from the copy indexed by its address. Consecutive copies and the tap at the leaf give a path from the raw source to that occurrence.
+% lax end
+% lax begin Lax552819Proofs.PortProgram.node
+For an internal instruction, wire each named child to its own single-port pin. All these paths end at the same internal connection from the pins to the output.
+% lax end
+% lax begin Lax552819Proofs.PortProgram.collector
+A collector chain combines the formula roots. Position $i+1$ takes connections from position $i$ and the $i$th root. Following the rest of the chain and the last connection gives a path from every root to $F$.
+% lax end
+% lax begin Lax552819Proofs.PortProgram.guards
+A separate distribution chain starts at $F$. At the index of a given atom, it leads through that label's entry signal to its private guard.
+% lax end
+% lax begin Lax552819Proofs.PortAssembly.wired
+For each test, enumerate all its retained formulas, then all their node addresses. The raw bank, occurrence, pin, collector and guard connections give the required wiring for every enumeration and every relay length. The proof applies to the actual numbered vertices of this graph.
+% lax end
+% lax begin Lax552819Proofs.PortSize.order_bound
+A test is identified by its right vertex and the increasing list of its $m$ edge indices. If each alphabet has size at most $a$, a test has at most $a^{m+1}$ compatible tuples and at most $m(L+1)^{a+1}$ atoms. The number of its retained trees and addresses is therefore bounded in terms of $m,L,a$. Counting the wires, their relays, and the banks gives a polynomial bound on the order in the game dimensions and relay length for fixed $m,L,a$.
+% lax end
+% lax begin Lax552819Proofs.PortActivation.ready
+Choose $f(a_x)$ at each encoded variable using a perfect labeling. Its restriction to any test is a compatible tuple. The formula at every retained root is strong for this tuple. Induction on a height-$h$ tree reaches its root within $h+1$ rounds of activation, using the same chosen values across all tests.
+% lax end
 % lax begin Lax552819Proofs.PortCircuit.decode
 For a graph with the stated raw thresholds and wiring paths, Lean derives the local witnesses from a minimum-width construction sequence. It takes the last state before any port of $F$ collides. At this state none of the private guards has collided, since each follows $F$. Each retained root has already collided, since it precedes $F$. Repeatedly applying the strict precedence rule to its dedicated inputs reaches a raw bank collision. Merges preserve that collision up to the common snapshot. The coordinate count and the finite-family argument apply simultaneously to all tests.
+% lax end
+% lax begin Lax552819Proofs.PortAssembly.sound
+For the assembled graph with $q=2^m$ and $D=2^{m-2}$, both the bank-word and port-state counts exceed $2D+1$ when $m\ge3$. The first-output argument thus proves the decoding implication for every game with a compatible tuple in every test.
+% lax end
+% lax begin Lax552819Proofs.PortSchedules.sound
+If a test is impossible, the fixed negative graph has radius-$1$ width greater than $D$. This extends soundness to every output of the reduction.
 % lax end
 Apply the list lemma to deduce game value at least \(1/(\ell B^2)\). Contrapositively, a negative game gives \(\operatorname{mw}_1(G)>D\).
 % lax end
@@ -268,6 +307,9 @@ Complete all remaining forward connections. Now collapse ready signals first, wh
 \item During restoration of exterior paths, each core piece and its merger subtree attach by one root edge to the upper binary tree. A ball meets \(O_r(1)\) pieces in the absence of unabsorbed paths. A formula piece and its subtree together contain \(O(m)\) vertices. In a variable piece with its merger subtree the combined block is the only possible vertex of unbounded support degree, of degree \(O(m)\). This remains true when coalescing the coordinates and pruning the tree. Each core part has at most two tree contacts. A ball that encounters the exceptional vertex lies within radius \(2r\) of it, which contains \(O_r(m)\) vertices. Mergers between pieces start only after all individual pieces are contracted. Previously absorbed paths use only tree edges and private contacts. A still-long path contributes \(O(r)\) visible interior vertices per reachable end and at most three such paths end at a vertex. No traversal can reach its opposite end. The single path being shortened or absorbed adds at most \(O(r)\) of its own vertices to a ball and can lead into the old graph at at most two attachment points. Adding the two old radius-\(r\) balls preserves the bound. Finally, restriction only deletes red edges.
 
 \end{enumerate}
+% lax begin Lax552819Proofs.PortSchedules.construct
+The verified decoding implication supplies the soundness field of the port reduction. The remaining schedule statement supplies its polynomial graph and certificate writers and the upper width estimates.
+% lax end
 % lax begin Lax552819Proofs.GateReduction.finite_radius
 Consequently there is an integer \(a_r\), depending only on \(r\), with \(\operatorname{mw}_r(G)\le a_r m\) on positive inputs, by the conversion in Section 2. On arbitrary inputs the \(O(mq)\) sequence gives radius-\(r\) width \(2^{O_r(m)}\).
 % lax end
