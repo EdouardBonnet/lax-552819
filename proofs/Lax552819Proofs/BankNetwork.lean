@@ -13,6 +13,8 @@ noncomputable def fiber (k : Key P F m q W.size) (T : Cut P F m) : Finset (Vert 
 
 noncomputable def full (p : P) : Finset (Vert W q) := Finset.univ.image (fun u=>V.port p u)
 
+private theorem bag_eq (S : Cut P F m) (v : Vert W q) : bag (color W S) v=fiber W (color W S v) S := rfl
+
 theorem port_member (T : Cut P F m) (p : P) (u : Fin (W.size p)) {v : Vert W q}
     (hv : v∈bag (color W T) (.port p u)) :
     ∃ z : Fin (W.size p), v=.port p z ∧ (z=u ∨ z.val<T.take p ∧ u.val<T.take p) := by
