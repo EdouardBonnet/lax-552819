@@ -6,17 +6,19 @@ namespace Lax552819Proofs.GridFinish
 
 open Lax552819.Widths Lax552819.GridFinish Lax228581.TwinWidth Lax552819Proofs.Restriction
 
-private theorem red_cap (G : Graph) (P : Finset (Finset (Fin G.n))) (A : Finset (Fin G.n)) :
-    redDegree G.edges P A ≤ P.card := by
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+private theorem red_cap (G : SimpleGraph V) (P : Finset (Finset V)) (A : Finset V) :
+    redDegree G P A ≤ P.card := by
   classical
   unfold redDegree
-  have sub : {B | B ∈ P ∧ B ≠ A ∧ ¬Homogeneous G.edges A B} ⊆ (P : Set _) := fun _ h => h.1
+  have sub : {B | B ∈ P ∧ B ≠ A ∧ ¬Homogeneous G A B} ⊆ (P : Set _) := fun _ h => h.1
   simpa using Set.ncard_le_ncard sub P.finite_toSet
 
-private abbrev Steps (G : Graph) (d : ℕ) := Relation.ReflTransGen
-  (fun P Q => Merges P Q ∧ Bounded G.edges d Q)
+private abbrev Steps (G : SimpleGraph V) (d : ℕ) := Relation.ReflTransGen
+  (fun P Q => Merges P Q ∧ Bounded G d Q)
 
-private theorem drain (G : Graph) (d : ℕ) (P : Finset (Finset (Fin G.n))) (small : P.card ≤ d) :
+theorem drain (G : SimpleGraph V) (d : ℕ) (P : Finset (Finset V)) (small : P.card ≤ d) :
     ∃ Q, Steps G d P Q ∧ Q.card ≤ 1 := by
   classical
   by_cases endP : P.card ≤ 1
@@ -44,11 +46,11 @@ preserves the width bound.
 -/
 theorem finish {G : Graph} {d : ℕ} (p : Prefix G d) (small : (p.parts p.length).card ≤ d) :
     optimum .twin G ≤ d := by
-  have path (i : ℕ) (hi : i ≤ p.length) : Steps G d (singletonPartition _) (p.parts i) := by
+  have path (i : ℕ) (hi : i ≤ p.length) : Steps G.edges d (singletonPartition _) (p.parts i) := by
     induction i with
     | zero => rw [p.starts]
     | succ i ih => exact (ih (by omega)).tail ⟨p.merges i (by omega),p.red _ hi⟩
-  obtain ⟨Q,h,last⟩ := drain G d _ small
+  obtain ⟨Q,h,last⟩ := drain G.edges d _ small
   exact Nat.sInf_le (s := {v | HasTwinWidthAtMost G.edges v}) (of_chain ((path _ le_rfl).trans h) last)
 
 /--

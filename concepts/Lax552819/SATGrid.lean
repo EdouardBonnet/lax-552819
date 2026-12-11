@@ -1,5 +1,7 @@
 import Lax552819.GridNormal
 import Lax552819.GridInstance
+import Lax552819.GridBundles
+import Lax552819.GridLate
 
 /-!
 ---
@@ -12,6 +14,8 @@ graph. This fixes one graph for every input. Its order and positive
 twin-width hold on all words. A small-width sequence on a negative
 word gives the required marking.
 -/
+
+set_option synthInstance.maxSize 256
 
 namespace Lax552819.SATGrid
 
@@ -39,7 +43,19 @@ axiom negative (A t₀ : ℕ) (h₀ : 0<t₀) (x : Word) (no : x ∉ Lax429075.S
 axiom write_graph (A t₀ : ℕ) (h₀ : 0<t₀) : Algorithms.Poly id Algorithms.Request.bits (fun x =>
     ⟨output A t₀ h₀ x,some (threshold (scale A t₀ x))⟩)
 
-/-- The remaining contraction bound for the explicitly numbered graph. -/
+def allowance (t : ℕ) := 32^t+32^t*(codeLength t)^8+(4^t)^2*codeLength t
+
+/-- The assignment-dependent contraction between the chosen segment groups
+and the coarse coordinate classes of the explicit graph. -/
+axiom middle : ∃ c : ℕ, ∀ t : ℕ, ∀ ht : 0<t, ∀ n m : ℕ, n≤6*2^t → m≤8*2^t →
+    ∀ F : GridCircuit.Formula n m, (∀ z, Function.Injective (F.variableAt z)) →
+    ∀ a, GridCircuit.Satisfies F a →
+    let hH : 0 < height t := by unfold height; positivity
+    Relation.ReflTransGen (ContractionStages.Step
+      (GridStrips.native (q:=64^t) hH (by omega : 0<24*t) (codesAt t) F) (c*allowance t))
+      (GridStrips.parts (GridBundles.grouped a (codeLength t))) (GridStrips.parts (GridLate.color hH))
+
+/-- The contraction bound for the explicitly numbered graph. -/
 axiom satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ : 0<t₀, ∀ x : Word,
     x ∈ Lax429075.Satisfiability.SAT →
     let t := scale A t₀ x

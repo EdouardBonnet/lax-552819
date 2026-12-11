@@ -1,13 +1,16 @@
 import Lax552819.Algorithms
 import Lax552819.ContractionStages
 import Lax552819.GateReduction
+import Lax552819.GridAdjacency
 import Lax552819.GridBundles
 import Lax552819.GridCircuit
 import Lax552819.GridCodes
+import Lax552819.GridCoordinates
 import Lax552819.GridCounting
 import Lax552819.GridEdges
 import Lax552819.GridFinish
 import Lax552819.GridInstance
+import Lax552819.GridLate
 import Lax552819.GridLines
 import Lax552819.GridNormal
 import Lax552819.GridPhysical
