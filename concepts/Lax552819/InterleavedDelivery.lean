@@ -13,6 +13,7 @@ set_option synthInstance.maxSize 2048
 namespace Lax552819.InterleavedDelivery
 open PortPaths PortPhysical PortIncidence PortEvents BankModel BankNetwork ContractionStages GridStrips
 open Lax228581.TwinWidth PortWindows PortForward SerialDelivery
+section Network
 variable {S X J E : Type} {m l d q N : ℕ}
 variable [DecidableEq E] [DecidableEq S] [DecidableEq X] [DecidableEq J]
 variable [Fintype E] [Fintype J] [Fintype X] [Fintype S]
@@ -31,6 +32,8 @@ noncomputable def Run (p : Plan S X J E m l) (hm : 0<m)
     (∀k≤z.cutoff,Relation.ReflTransGen (Step H (m+79)) (singletonPartition _) (state (wires k) k)) ∧
     ∀k<z.cutoff,Relation.ReflTransGen (Step H (m+70)) (state (wires k) k) (state (wires k) (k+1)) ∧
        Relation.ReflTransGen (Step H (m+79)) (state (wires k) (k+1)) (state (wires (k+1)) (k+1))
+
+end Network
 
 section Forest
 open PortAssembly ProjectionGames PortProgram

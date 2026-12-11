@@ -194,8 +194,8 @@ private theorem support (cut : NetworkCut S X J E m l d) (ready : Needs p hm wir
   exact Finset.mem_image.mpr ⟨i,hi,eq.symm.trans sameBag⟩
 
 include bounded in
-theorem advance (A B : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) A B (fun _=>false))
-    (pick : X→Fin l) (one : Selected B pick) (ready : Needs p hm wires q A)
+theorem advanceCap (A B : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) A B (fun _=>false))
+    (cost : ∀place,4*(incident (system (net p hm d) q) B place).card+1≤m+65) (ready : Needs p hm wires q A)
     (extraState : Blocks (Points (net p hm d) q)→Prop)
     (mark : ∀Q,Partition Q → Refines Q (parts (locked p hm wires q B)) →
       (∃e,∀u∈Q,u∈parts (locked p hm wires q A) ∨ u∈parts (locked p hm wires q B) ∨ u=e) → extraState Q) :
@@ -204,9 +204,7 @@ theorem advance (A B : NetworkCut S X J E m l d) (win : Window (system (net p hm
   classical
   let W:=system (net p hm d) q
   let G:=BankNetwork.graph W q
-  have original:=BankNetwork.mixedBudget (q:=q) W A B (fun _=>false) win (m+65) (fun place=>by
-    have n:=Lax552819.PortIncidence.incidence p bounded hm q B pick one place
-    change (incident W B place).card≤6*((m+31)/32) at n;omega) (fun f=>by
+  have original:=BankNetwork.mixedBudget (q:=q) W A B (fun _=>false) win (m+65) cost (fun f=>by
     have low:=Lax552819.BankModel.source_size (net p hm d) q f
     have tgt:=Lax552819.BankModel.target_size (net p hm d) q f
     change (sources W f).card≤m at low;change (targets W f).card≤32 at tgt
@@ -233,6 +231,20 @@ theorem advance (A B : NetworkCut S X J E m l d) (win : Window (system (net p hm
     have low:=(cost.trans Finset.card_image_le).trans (cap p hm a)
     change (_ : Set _).ncard+1≤m+70
     exact (Nat.add_le_add_right low 1).trans (by omega)
+
+include bounded in
+theorem advance (A B : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) A B (fun _=>false))
+    (pick : X→Fin l) (one : Selected B pick) (ready : Needs p hm wires q A)
+    (extraState : Blocks (Points (net p hm d) q)→Prop)
+    (mark : ∀Q,Partition Q → Refines Q (parts (locked p hm wires q B)) →
+      (∃e,∀u∈Q,u∈parts (locked p hm wires q A) ∨ u∈parts (locked p hm wires q B) ∨ u=e) → extraState Q) :
+    Relation.ReflTransGen (fun S T=>Step (BankNetwork.graph (system (net p hm d) q) q) (m+70) S T ∧ extraState T)
+      (parts (locked p hm wires q A)) (parts (locked p hm wires q B)):=by
+  apply advanceCap p hm wires bounded A B win _ ready extraState mark
+  intro place
+  have n:=Lax552819.PortIncidence.incidence p bounded hm q B pick one place
+  change (incident (system (net p hm d) q) B place).card≤6*((m+31)/32) at n
+  omega
 
 private theorem next {P F : Type} (t : Times P F m) [DecidableEq P] [DecidableEq F] [Fintype P] [Fintype F] (q k : ℕ) :
     sweepCut (atTime t q k) (due t k) q q=atTime t q (k+1) := by

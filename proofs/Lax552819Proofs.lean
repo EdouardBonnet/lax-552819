@@ -53,6 +53,7 @@ import Lax552819Proofs.GridTime
 import Lax552819Proofs.GroupBalls
 import Lax552819Proofs.InterleavedDelivery.HoldChain
 import Lax552819Proofs.InterleavedDelivery
+import Lax552819Proofs.LabelRelease
 import Lax552819Proofs.LabelSteps
 import Lax552819Proofs.LineGadgets
 import Lax552819Proofs.ListRounding
@@ -105,6 +106,7 @@ import Lax552819Proofs.RedBalls
 import Lax552819Proofs.RedSupport
 import Lax552819Proofs.RelayCompression.Sites
 import Lax552819Proofs.RelayCompression
+import Lax552819Proofs.RestorationBalls
 import Lax552819Proofs.Restriction
 import Lax552819Proofs.RoutedPaths
 import Lax552819Proofs.RoutedTimetable

@@ -8,6 +8,7 @@ namespace Lax552819Proofs.InterleavedDelivery
 open Lax552819 PortPaths PortPhysical PortIncidence PortEvents BankModel BankNetwork ContractionStages GridStrips
 open Lax228581.TwinWidth Lax552819.PortWindows Lax552819.WireBanks
 open Lax552819Proofs.RelayCompression Lax552819Proofs.WireBanks
+section Network
 variable {S X J E : Type} {m l d q N : ℕ}
 variable [DecidableEq E] [DecidableEq S] [DecidableEq X] [DecidableEq J]
 variable [Fintype E] [Fintype J] [Fintype X] [Fintype S]
@@ -374,7 +375,10 @@ theorem staged (bounded : Bounded p) (hq : 0<q)
       ⟨s.1,fun C hC=>(s.2 C hC).trans (by omega)⟩) _ _ phases.1
     exact (first.trans tick).trans phases.2
 
+end Network
+
 section Forest
+open Lax552819.PortForward Lax552819.SerialDelivery Lax552819.InterleavedDelivery
 open PortAssembly ProjectionGames PortProgram
 variable {g : Game} {m L d N : ℕ} (o : Order g m L) (hm : 2≤m) (num : Vertices o d (2^m)≃Fin N)
 /--

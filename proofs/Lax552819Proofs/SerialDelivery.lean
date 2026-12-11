@@ -176,6 +176,12 @@ theorem execute (hm : 2≤m) (hq : 0<q) (bounded : Bounded p)
   let z : Delivery p (by omega) d q pick:={
     schedule:=t,cutoff:=M,relay:=enterAt p a sn en,finish:=finishAt p a sn
     ordered:=ord,selected:=sel
+    coordinates:=by
+      intro x i
+      have pos:0<M:=by dsimp only [M,cutoff,T,PortForward.horizon];positivity
+      change 1 ≤ (if 0<M then q else 0)
+      rw [if_pos pos];omega
+    rawTime:=by intros;rfl
     liveEnd:=by
       rintro n s loc
       change b.time (site n)<M ↔ _

@@ -22,6 +22,8 @@ structure Delivery (p : Plan S X J E m l) (hm : 0<m) (d q : ℕ) (pick : X→Fin
   finish : Sink S X J m l→ℕ
   ordered : Ordered (system (net p hm d) q) schedule q cutoff
   selected : Selected (atTime schedule q cutoff) pick
+  coordinates : ∀x i,1 ≤ (atTime schedule q cutoff).take (.coordinate x i)
+  rawTime : ∀x b g i,schedule.bank (.raw x b g)=schedule.port (.signal (.full (p.rawOut x b) i))
   liveEnd : ∀n s,site n=Sum.inl s →
     (schedule.port (.signal n)<cutoff ↔ Live (d:=d) p pick (Sum.inl s))
   atRelay : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀j i,schedule.port (.signal (.relay e j i))=relay e j
