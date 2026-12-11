@@ -5,6 +5,7 @@ import Lax552819.BankNetwork
 import Lax552819.BankSweep
 import Lax552819.CertificateConversion
 import Lax552819.ContractionStages
+import Lax552819.GameAccess
 import Lax552819.GateReduction
 import Lax552819.GridAdjacency
 import Lax552819.GridBundles
@@ -40,6 +41,7 @@ import Lax552819.PortCatalog
 import Lax552819.PortCircuit
 import Lax552819.PortCoarse
 import Lax552819.PortConstruction
+import Lax552819.PortCore
 import Lax552819.PortEvents
 import Lax552819.PortFormulas
 import Lax552819.PortForward

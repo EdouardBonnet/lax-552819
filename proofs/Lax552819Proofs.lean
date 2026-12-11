@@ -12,6 +12,7 @@ import Lax552819Proofs.Conversion
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
+import Lax552819Proofs.GameAccess
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder
 import Lax552819Proofs.GridAdjacency
@@ -59,6 +60,7 @@ import Lax552819Proofs.PortAssembly
 import Lax552819Proofs.PortCatalog
 import Lax552819Proofs.PortCircuit
 import Lax552819Proofs.PortCoarse
+import Lax552819Proofs.PortCore
 import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.PortForward

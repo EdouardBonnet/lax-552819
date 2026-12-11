@@ -38,7 +38,7 @@ All graphs in the theorem statements are finite, simple, undirected, and nonempt
 
 % lax begin Lax552819.TheoremA
 \begin{theorem}[gap in the true optimum]
-\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input gives the width bounds and polynomial-time certificates for the assembled port graph. See Sections 2 through 6.}
+\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input gives the sharper contraction on satisfying games and a polynomial-time writer for the unconditional certificate. See Sections 2 through 6.}
 There are positive absolute constants \(a,b\) and an integer \(k_0\) such that the following holds for every integer \(k\ge k_0\). For either choice \(p=\operatorname{tww}\) or \(p=\operatorname{mw}_1\), it is NP-hard to distinguish
 \[
                  p(G)=k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. On arbitrary inputs Lean verifies a full contraction of width at most $32m2^m$. Its polynomial-time writer and the sharper contraction and red-ball bounds on satisfying inputs remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -153,6 +153,18 @@ The complexity input is the fixed-soundness projection-game theorem \cite[Theore
 
 % lax begin Lax552819Proofs.ProjectionGames.fixed_soundness
 For soundness below $1/d$, the Lean proof uses a partial projection game of soundness at most $1/(4d)$. Replace each edge by $4d$ copies. A valid answer has its original projection in every copy. An invalid answer on copy $j$ projects to a fresh symbol indexed by $j$. For a fixed labeling, replace each fresh right label by an arbitrary original one. Of the $N$ original edges, at most $N/(4d)$ now pass the original test. Each such edge accounts for at most $4d$ successful copies, and each remaining edge accounts for at most $1$. Thus at most $2N$ of the $4dN$ copies pass. A perfect original labeling still wins on all copies. Iterating the registered polynomial-time queries over the indices writes all endpoints and projection entries.
+% lax end
+% lax end
+
+% lax begin Lax552819.GameAccess
+% lax begin Lax552819Proofs.GameAccess.encoded
+% lax begin Lax552819Proofs.GameAccess.header_at
+% lax begin Lax552819Proofs.GameAccess.row_at
+% lax begin Lax552819Proofs.GameAccess.lookup
+The encoded game starts with 5 unary integers giving its dimensions. If the left alphabet has size $A$, each edge contributes $2+A$ further entries, the endpoints followed by the projections. With indices starting at 0, column $j$ of edge $e$ is field $5+e(2+A)+j$. Repeatedly skipping one unary integer gives a polynomial-time reader for a requested field.
+% lax end
+% lax end
+% lax end
 % lax end
 % lax end
 
@@ -385,6 +397,20 @@ If each piece occupies at most $M$ consecutive positions and each core vertex me
 % lax begin Lax552819Proofs.PortCoarse.physical
 % lax begin Lax552819Proofs.PortCoarse.all_inputs
 For an unconditional coarse contraction one can first group the bank vertices of each link and raw label, then group the states of each signal and the coordinates of each variable. A bank can only touch vertices of its own source, target, guard or coordinates. A signal sees at most 5 ordinary links at any port, and the coordinates of one variable see only its own labels. Lean verifies this phase on the whole numbered graph with width at most $32m2^m$ for $m\ge3$. It leaves the subdivided wires between the core pieces.
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.PortCore
+% lax begin Lax552819Proofs.PortCore.relay_bound
+% lax begin Lax552819Proofs.PortCore.finish
+% lax begin Lax552819Proofs.PortCore.coarse_contraction
+% lax begin Lax552819Proofs.PortCore.all_games
+% lax begin Lax552819Proofs.PortCore.canonical
+Order the core in consecutive pieces, one per variable or signal, with a separate position for the spare vertex. A variable piece holds its coordinate block and the port, bank, and guard of each label. A formula piece holds its output, its gate bank, and its $m$ dedicated pins. Thus $3(L+1)+m+2$ positions per piece suffice. At most 4 wire ends meet any position. Along each wire, the alternating relay and bank blocks can walk from the position of its source to that of its target. Taking the relay count at least the total number of positions suffices, and this count has polynomial growth in the game dimensions for fixed $m$ and alphabet bound. The ordered-path argument now contracts the entire graph to 1 block within the same $32m2^m$ budget. The fixed graph for an impossible test has only $2^{m+1}$ vertices.
+% lax end
+% lax end
+% lax end
 % lax end
 % lax end
 % lax end
