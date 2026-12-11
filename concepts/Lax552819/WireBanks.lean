@@ -14,6 +14,10 @@ open PortPaths PortPhysical PortForward PortEvents PortIncidence BankNetwork Ban
 open RelayCompression Lax228581.TwinWidth PortAssembly ProjectionGames
 variable {S X J E : Type} {m l d q N : ℕ}
 variable [DecidableEq E] [DecidableEq J] [DecidableEq S] [DecidableEq X] [Fintype S] [Fintype X] [Fintype E] [Fintype J]
+def enabled (wires : Finset E) : Link E J d→Bool
+  | .enter e | .next e _ | .leave e=>decide (e∈wires)
+  | .formula _=>false
+
 def IsBank (e : E) : Link E J d→Prop
   | .enter f | .next f _ | .leave f=>e=f
   | .formula _=>False

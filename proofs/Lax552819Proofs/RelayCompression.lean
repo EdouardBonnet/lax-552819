@@ -34,7 +34,7 @@ def atRow (chosen : Finset (Row E d)) : Position S X J E m l d→Option (Row E d
 
 variable [DecidableEq J] [DecidableEq S] [DecidableEq X]
 variable (p : Plan S X J E m l) (hm : 0<m)
-private theorem ends {f : Family (Link E J d) X l m} {e : E} {j : Fin (d+1)} {i : Fin m}
+theorem ends {f : Family (Link E J d) X l m} {e : E} {j : Fin (d+1)} {i : Fin m}
     (touch : role (net p hm d) f (.signal (.relay e j i))≠.absent) :
     ∃k g,f=.ordinary k g ∧ (e,j)∈rows k:=by
   classical

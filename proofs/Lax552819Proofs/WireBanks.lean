@@ -12,10 +12,6 @@ variable (p : Plan S X J E m l) (hm : 0<m)
 abbrev CutKey (p : Plan S X J E m l) (hm : 0<m) (d q : ℕ):=
   Row E d ⊕ Key (Position S X J E m l d) (Family (Link E J d) X l m) m q (system (net p hm d) q).size
 
-def enabled (wires : Finset E) : Link E J d→Bool
-  | .enter e | .next e _ | .leave e=>decide (e∈wires)
-  | .formula _=>false
-
 def bankZone (p : Plan S X J E m l) (hm : 0<m) (q : ℕ) (wires : Finset E) : CutKey p hm d q→Option (Link E J d)
   | .inr (.bank (.ordinary k _) _)=>if enabled wires k then some k else none
   | _=>none
@@ -41,7 +37,7 @@ private theorem bankIn {f : Family (Link E J d) X l m} {j : Fin q} {w : Bits m} 
     · next yes => obtain rfl:=Option.some.inj owned;exact ⟨g,rfl,yes⟩
     · contradiction
 
-private theorem fromPort {z : Position S X J E m l d} {u : Fin ((system (net p hm d) q).size z)}
+theorem fromPort {z : Position S X J E m l d} {u : Fin ((system (net p hm d) q).size z)}
     {k : Link E J d} {g : Fin (groups m)} {j : Fin q} {w : Bits m}
     (adj:(BankNetwork.graph (system (net p hm d) q) q).Adj (.port z u) (.bank (.ordinary k g) j w)) :
     ∃n,z=.signal n ∧ ((∃i,(net p hm d).input k i=n) ∨ ∃i,(net p hm d).target k i=n) := by

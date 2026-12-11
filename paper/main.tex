@@ -450,6 +450,12 @@ Following the occurrence and relay wires delivers every selected leaf and each r
 
 When a path is ready, its internal signal ports may be merged with each other once all incident banks have been operated. The grouped bank blocks are then its only possible red neighbors. Merge a link's banks into one block when one endpoint signal has become a single block and the other consists of at most \(m\) ready ports. The bank block then has at most \(m+1\) possible neighbors. This compresses each internal signal and each bank family on that path into a single block, preserving the length in links. Deliver an external path to a dedicated input in one operation including this compression, keeping the source ports available. Also compress the ready local paths from the \(J_b\) to the guards. Do not yet shorten exterior paths between gadgets.
 
+% lax begin Lax552819.SerialDelivery
+% lax begin Lax552819Proofs.SerialDelivery.perfect
+The forward pass can give distinct wires disjoint delivery intervals. Order the destination signals first by their original activation times and then by their indices. Reserve consecutive ticks for the relay rows of each incoming wire and a final tick for the destination. Because at most 1 source bit is omitted and $m\ge2$, every ordinary source precedes its destination. Distinct destinations complete in separate intervals, including their last banks. The verified binary sweep for this timetable still reaches all formula roots, the collector output and the guards at width $m+65$.
+% lax end
+% lax end
+
 % lax begin Lax552819.RelayCompression
 % lax begin Lax552819Proofs.RelayCompression.live
 % lax begin Lax552819Proofs.RelayCompression.perfect
@@ -461,6 +467,12 @@ At the end of the forward pass, Lean contracts the $m$ ports at every internal r
 % lax begin Lax552819.WireBanks
 % lax begin Lax552819Proofs.WireBanks.perfect
 With these relay signals compressed, the banks of an end link meet at most $m$ ready terminal ports and 1 relay block. The banks of a middle link meet at most 2 relay blocks. Combining the banks of all delivered links gives a common binary prefix of width at most $m+74$. Each internal relay signal and each link of a delivered wire now occupies 1 block. To obtain the finite-radius bound, the corresponding compressions have to be interleaved with delivery.
+% lax end
+% lax end
+
+% lax begin Lax552819.PortWindows
+% lax begin Lax552819Proofs.PortWindows.tick
+Hold a previously delivered wire fixed, with each of its internal relay signals and each of its link banks in a single block. Lean verifies that the next clock tick can perform all its original threshold and port sweeps while retaining any collection of such wires. Their endpoints must already be ready. A held row has just its 2 adjacent links to consider, and a held link has at most $m+1$ possible neighbors. The new width bound is $m+70$ for every binary step of the tick.
 % lax end
 % lax end
 
