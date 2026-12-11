@@ -55,7 +55,7 @@ Sections 3--6 prove the theorem.
 
 % lax begin Lax552819.TheoremB
 \begin{theorem}[other finite radii]
-\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The remaining open Lean dependency gives the schedules and polynomial-time certificate writers for the port graph.}
+\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The open Lean dependency asks for the global port contraction and its polynomial-time writer. Lean verifies the conversion to a radius-r certificate.}
 For every fixed positive integer \(r\) there are \(c_r>0\) and \(k_r\) such that for every fixed integer \(k\ge k_r\) it is NP-hard to distinguish
 \[
                  \operatorname{mw}_r(G)\le k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, and proves soundness. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs the initial contraction of all labels selected by that labeling. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -207,7 +207,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, local bank sweeps and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, simultaneous bank sweeps, initial selected-label contraction and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -303,10 +303,40 @@ The interpolation assembles one final block at a time. Every intermediate red ne
 Each port has mixed contacts only with accumulated bank blocks. A word still at or above the target cutoff is homogeneous to the target prefix.
 % lax end
 
+% lax begin Lax552819Proofs.BankModel.numbered
+The sweep also applies to the entire numbered graph. Each physical vertex has a unique name as a port state, a bank word at a specified group and level, a variable coordinate, or the spare vertex. Pulling the graph back along this naming gives the same adjacency at every pair, including the uniform connections to the private guards.
+% lax end
+% lax begin Lax552819Proofs.BankNetwork.sweep
+% lax begin Lax552819Proofs.BankNetwork.interpolate
+Fix a set of target ports. At each level advance every bank reading a threshold there, then extend the port prefixes. When a source is missing, retain its bit in the partition of the bank words. A prepared source block common to consecutive partitions counts only once. This bounds all intermediate binary merges even at ports shared with other connections.
+% lax end
+% lax end
+% lax begin Lax552819Proofs.BankModel.source_size
+% lax begin Lax552819Proofs.BankModel.target_size
+% lax begin Lax552819Proofs.BankModel.physical_sweep
+Each bank group has at most $m$ bit sources and at most 32 threshold targets. The latter bound follows because the quotient of every target index by 32 is fixed. If every port meets at most $e$ active groups through a bit or threshold, the sweep has red degree at most $\max(4e+1,m+65)$. A forced operation on unprepared sources has bound $\max(4e+1,2mq+65)$.
+% lax end
+% lax end
+% lax end
 
 A bank block has at most \(m\) red neighbors among the delivered inputs, none in the missing input, and at most 32 among the output prefixes. A singleton target state still to be inserted is homogeneous to each accumulated block. Previous prefixes are anticomplete to future banks. Ready input ports are homogeneous to individual bank states. At any instant at most \(2p+2\) grouped bank blocks from a single connection can contribute red neighbors to an incident port. These statements also apply when the last input to a previously operated formula gate is delivered. In particular six contributions of \(2p+2\) are at most \(m\) for all sufficiently large \(m\). The grouping in sets of 32 is what allows coefficient one in the YES bound.
+% lax begin Lax552819Proofs.PortParents.forest_edges
+% lax begin Lax552819Proofs.PortParents.starts_bound
+% lax begin Lax552819Proofs.PortParents.stops_bound
+In the numbered formula forest each child occurrence determines its parent and pin, and a root has no parent. An occurrence chain can continue and also feed its leaf. A collector can receive its preceding collector and one root. Checking the wire names gives at most 2 wires starting at any signal and at most 2 ending at any sink.
+% lax end
+% lax end
+% lax end
 
 \textbf{Reaching \(F\).} Fix a perfect labeling and select its one label in every encoded variable. Operate the raw banks and output \(S_b\) of this label by the one-block sweep. A raw block can see red to \(m\) coordinates and 32 output prefixes. Its private guard sees it uniformly. A coordinate sees at most \(p+1\) grouped raw blocks. All other raw words are singletons. Travel forward along the selected paths and occurrence trees, operate every formula node as soon as \(m-1\) inputs are delivered, and every binary AND after both inputs arrive. The activation induction of Section 3 reaches every root and hence \(F\). Distribute \(F\) to all \(J_b\) and \(H_b\).
+
+% lax begin Lax552819Proofs.RawStart.program_separate
+% lax begin Lax552819Proofs.RawStart.start
+% lax begin Lax552819Proofs.RawStart.perfect_start
+In the numbered graph a raw output determines its variable and label. Each ordinary wire ends at an occurrence, gate, collector, distributor or guard. Consequently every active bank group incident with a coordinate or a target during the initial operation belongs to a single selected label. There are at most $\lceil m/32\rceil$ such groups. The binary contraction starting at the singleton partition therefore makes every selected raw output port ready at width at most $m+65$. These same label choices activate every retained formula root.
+% lax end
+% lax end
+% lax end
 
 When a path is ready, its internal signal ports may be merged with each other once all incident banks have been operated. The grouped bank blocks are then its only possible red neighbors. Merge a link's banks into one block when one endpoint signal has become a single block and the other consists of at most \(m\) ready ports. The bank block then has at most \(m+1\) possible neighbors. This compresses each internal signal and each bank family on that path into a single block, preserving the length in links. Deliver an external path to a dedicated input in one operation including this compression, keeping the source ports available. Also compress the ready local paths from the \(J_b\) to the guards. Do not yet shorten exterior paths between gadgets.
 
