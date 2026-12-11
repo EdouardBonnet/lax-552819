@@ -95,6 +95,7 @@ private theorem slice_size {a : ℕ} (bound : a≤m) (g : Fin (groups m)) : (sli
 
 variable [Fintype P] [Fintype E] [Fintype X] [DecidableEq P] [DecidableEq E] [DecidableEq X]
 
+omit [Fintype E] [DecidableEq E] [DecidableEq P] [DecidableEq X] in
 /--
 ---
 conclusion: Lax552819.BankModel.source_size
@@ -135,6 +136,7 @@ theorem source_size (q : ℕ) (f : Family E X l m) : (sources (system d q) f).ca
       | spare => simp [system,role,sourceRole] at hit
     exact (Finset.card_le_card inc).trans (Finset.card_image_le.trans (by simp))
 
+omit [Fintype E] [DecidableEq E] [DecidableEq P] [DecidableEq X] in
 /--
 ---
 conclusion: Lax552819.BankModel.target_size
@@ -176,6 +178,7 @@ theorem target_size (q : ℕ) (f : Family E X l m) : (targets (system d q) f).ca
       | spare => simp [system,role] at hit
     exact (Finset.card_le_card inc).trans (Finset.card_image_le.trans (slice_size _ _))
 
+omit [Fintype E] [DecidableEq E] [DecidableEq P] [DecidableEq X] in
 theorem all_sources (hq : 0<q) (f : Family E X l m) :
     ∑p∈sources (system d q) f,(system d q).size p ≤ m*q := by
   have le (p : Place P X m) : (system d q).size p≤q := by cases p <;> first | exact le_rfl | exact hq

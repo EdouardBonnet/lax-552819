@@ -58,6 +58,8 @@ import Lax552819Proofs.PortCatalog
 import Lax552819Proofs.PortCircuit
 import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
+import Lax552819Proofs.PortForward
+import Lax552819Proofs.PortIncidence
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
 import Lax552819Proofs.PortPhysical

@@ -39,6 +39,8 @@ import Lax552819.PortCircuit
 import Lax552819.PortConstruction
 import Lax552819.PortEvents
 import Lax552819.PortFormulas
+import Lax552819.PortForward
+import Lax552819.PortIncidence
 import Lax552819.PortParents
 import Lax552819.PortPaths
 import Lax552819.PortPhysical

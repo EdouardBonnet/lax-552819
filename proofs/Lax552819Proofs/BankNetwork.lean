@@ -11,11 +11,6 @@ noncomputable def fiber (k : Key P F m q W.size) (T : Cut P F m) : Finset (Vert 
   classical
   exact Finset.univ.filter fun v=>color W T v=k
 
-theorem fiber_mem {S : Cut P F m} {k : Key P F m q W.size} {v : Vert W q} :
-    v∈fiber W k S ↔ color W S v=k := by classical simp [fiber]
-
-theorem bag_eq (S : Cut P F m) (v : Vert W q) : bag (color W S) v=fiber W (color W S v) S := rfl
-
 noncomputable def full (p : P) : Finset (Vert W q) := Finset.univ.image (fun u=>V.port p u)
 
 theorem port_member (T : Cut P F m) (p : P) (u : Fin (W.size p)) {v : Vert W q}

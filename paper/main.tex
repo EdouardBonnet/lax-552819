@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs the initial contraction of all labels selected by that labeling. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -207,7 +207,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, simultaneous bank sweeps, initial selected-label contraction and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, the contraction through the collector and all guards, and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -335,6 +335,24 @@ In the numbered formula forest each child occurrence determines its parent and p
 % lax begin Lax552819Proofs.RawStart.perfect_start
 In the numbered graph a raw output determines its variable and label. Each ordinary wire ends at an occurrence, gate, collector, distributor or guard. Consequently every active bank group incident with a coordinate or a target during the initial operation belongs to a single selected label. There are at most $\lceil m/32\rceil$ such groups. The binary contraction starting at the singleton partition therefore makes every selected raw output port ready at width at most $m+65$. These same label choices activate every retained formula root.
 % lax end
+% lax end
+% lax end
+
+% lax begin Lax552819Proofs.PortIncidence.neighbors
+% lax begin Lax552819Proofs.PortIncidence.program_bounded
+% lax begin Lax552819Proofs.PortIncidence.incidence
+A full signal can meet 2 outgoing wires, 2 incoming wires and 1 internal formula connection. A relay can only see adjacent positions on its wire. While a variable has only its selected raw label active, each signal or coordinate therefore meets at most $6\lceil m/32\rceil$ active bank groups through bit or threshold edges.
+% lax end
+% lax end
+% lax end
+% lax begin Lax552819Proofs.PortIncidence.scheduled
+% lax begin Lax552819Proofs.PortForward.realize
+Give every reachable signal the first round in which its incoming connections can operate. Along a wire the source has an earlier round. At a formula connection, preserve the bit of the single pin that may arrive late. Execute the banks and port prefixes due in each round with the simultaneous sweep. The resulting binary contraction of the entire numbered graph has red degree at most $m+65$.
+% lax end
+% lax end
+% lax begin Lax552819Proofs.PortForward.expression
+% lax begin Lax552819Proofs.PortForward.perfect_frontier
+Following the occurrence and relay wires delivers every selected leaf and each required child pin. On a perfect labeling this makes every formula root, the collector output and all private guards ready in one partition. Only the selected label of each variable has grouped raw banks at this stage.
 % lax end
 % lax end
 
