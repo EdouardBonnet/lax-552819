@@ -72,7 +72,7 @@ At \(r>1\) the YES optimum is only asserted to be at most \(k\). The base-two, e
 
 % lax begin Lax552819.TheoremC
 \begin{theorem}[gap in the graph order]
-\proofnote{Theorem C}{Lean verifies the exponent comparison and proves that 1/36 is the unattained supremum of this parameter choice. The remaining Lean input for hardness is the part of the satisfying grid contraction in Section 7 after the output and marker gates have been reached. Lean verifies the starting and finishing stages.}
+\proofnote{Theorem C}{Lean verifies the polynomial-time reduction and both sides of its gap on every binary SAT input. This gives hardness for every positive exponent below 1/36. The supremum calculation also has a kernel-checked proof.}
 % lax begin Lax552819Proofs.GraphOrder.exponent_300
 The earlier graph-order reduction proves that a polynomial-time \(n^{1/300}\)-approximation to twin-width implies \(\mathrm P=\mathrm{NP}\).
 % lax end
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. Its remaining assumption is the middle prefix for a satisfying assignment, from grouped selected gates and marker leaves to coarse row and column coordinates. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. The Lean proofs of A and B assume the port-graph construction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -324,7 +324,7 @@ Enumeration costs \(q^{O(1)}\). The formal writer visits the $q^{16}$ candidates
 \textbf{The graph.} A standard gate has \(q\) independent states labeled by \([q]\). A clause gate has \(q\) states labeled by \([p]^3\). Give every gate a map \(\tau\) from its states to \([K]\) with fiber sizes differing by at most one. For an arc from a gate to a standard target, join source state \(u\) to target state \(v\) precisely when \(c(v)_{\tau(u)}=1\). For an arc to input \(j\) of a clause gate use \(c(v_j)_{\tau(u)}\) instead.
 
 % lax begin Lax552819.GridReduction
-\proofnote{The code-and-grid construction}{Open Lean statement Lax552819.SATGrid.middle. It requires the assignment-dependent part of the contraction after the chosen gates and marker leaves have been grouped and before the coarse digit partition, within the bound in (5). Lean verifies the initial and final stages, the graph writer, the order bound and the negative implication.}
+\proofnote{The code-and-grid construction}{Lean verifies the grid on all binary words. At a satisfying assignment the sequence reaches the marker leaves, contracts the tiles, activates the unchosen tests and folds the coarse digits. On a negative input the code incidences force too many doubly marked cells for the proposed width.}
 For each variable introduce \(s^2\) independent cells \(x_{ij}\). Split each axis into \(g\) intervals of length \(h\), then split the interval indices into \(w\) consecutive groups of \(w\). Write \(a,b\) for interval indices, \(A,B\) for groups of indices, and call the \(h\)-by-\(h\) intersection a tile. A vertex \(H_{i,b}\) sees the \(h\) cells in row \(i\) and interval \(b\). A vertex \(V_{a,j}\) sees the \(h\) cells in interval \(a\) and column \(j\). Assign \(\lambda(b)\in[K]^8\) to the indices \(b\) by cycling through the complete list of tuples. Connect \(H_{i,b}\) to state \(v\) of the \(e\)-th row test when \(c(v)_{\lambda(b)_e}=1\). There are eight standard test gates for row \(i\). Use the transposed rule for columns. The eight tests feed one gate per line. Binary trees of standard gates combine all rows to the positive literal root and all columns to the negative root. In each tree first combine lines in their interval, then intervals in their group, then the groups.
 % lax end
 
@@ -404,7 +404,7 @@ Applying the formula normalization yields the same negative implication for ever
 % lax end
 
 % lax begin Lax552819Proofs.GridReduction.construct
-For the explicit dyadic graph, the sole remaining Lean input is the middle prefix of the satisfying schedule, between the two verified partitions. The same constant can cover both the order bound and the upper width estimate by taking their maximum.
+For the explicit dyadic graph, the graph writer and the satisfying and unsatisfying implications give the formal reduction. Taking the maximum of the size and width constants yields the common constant used below.
 % lax end
 \textbf{Completeness estimate.} A satisfying assignment gives a contraction sequence of width at most
 \[
@@ -454,6 +454,27 @@ Group horizontal segments first within a row and a fixed $B$, then across the $H
 
 Within each $(A,B)$ combine the $R_{a,B}$ to $R_{A,B}$ and the $C_{A,b}$ to $C_{A,B}$. The first group meets $X_{A,B}$ and at most $H$ row blocks, and the second meets $X_{A,B}$ and at most $H$ column blocks. The next row and column aggregates collect $H$ children with at most $H$ exterior segment parts, producing $r_A$ and $c_B$. Absorb both segment parts into $X_{A,B}$, whose only exterior contacts now are $r_A$, $c_B$ and its tree parent. The remaining 2 marker levels can be folded with at most $2H$ row and column contacts and $H$ child contacts. At most $2H+O(1)$ parts of this variable remain. Combining them sees at most the $O(M)$ clauses and the output outside the variable. The remaining core has $O(M)$ blocks, so arbitrary binary merges finish within $O(H)$. Together with the bounds on the preceding sweeps this gives (5) for this wiring.
 
+% lax begin Lax552819Proofs.GridGeometry.legitimate
+Gate names include unused positions. At the two endpoints of every edge, the coordinate of a depth-$d$ aggregate lies below $H^{3-d}$, and the two coordinates of a marker node satisfy the corresponding prefix bounds. This follows by division of a grid coordinate below $H^3$ by the appropriate power of $H$.
+% lax end
+% lax begin Lax552819Proofs.GridGeometry.across
+Along each gate arc the endpoints agree on the displayed digits they share. A cell-to-segment incidence removes the lowest digit across the line. Every edge of the explicit graph obeys one of these 10 incidence rules. If its endpoint variables differ, neither endpoint displays a digit.
+% lax end
+% lax begin Lax552819Proofs.GridGeometry.site
+At a valid gate position, the label and all displayed digits recover the gate. The least digit is its remainder modulo $H$. Dividing by $H$ and repeating recovers the remaining digits in each coordinate.
+% lax end
+% lax begin Lax552819Proofs.GridSpatialSchedule.tiles
+In the binary sequence for the numbered graph, keep the lowest row digit and column digit until all marker gates are active. Remove the row digit at markers, cells and tree nodes in descending order of their number of displayed digits, then do the same for the column digit. Each neighboring spatial label has at most 1 free digit throughout these 12 stages. In stage 13 group the unused segments by their full tuple. The shared tuple makes each segment part homogeneous to every individual test state.
+% lax end
+% lax begin Lax552819Proofs.GridSpatialSchedule.return_pass
+Both segment directions now have at most $HK^8$ parts per test line. Run the second pass through the 14 ranks to group the remaining tests and literal aggregates. Every unprocessed neighboring gate state is homogeneous to a newly formed part. Once all gates have been processed, combine all parts at each logical gate. The full graph has the same gate and segment bounds used in the first pass.
+% lax end
+% lax begin Lax552819Proofs.GridSpatialCoarse.coarse
+First remove the third line digit and the tuple at segments while keeping the full logical gate names. Next remove the third digit at the tests and aggregates. During either interpolation, the digits shared along an edge leave at most 1 unspecified digit at the neighboring endpoint. A fixed coordinate and label have at most $K^8$ possible old tuple indices.
+% lax end
+% lax begin Lax552819Proofs.GridSchedule.middle
+These stages take the partition reached at the marker leaves to the coarse coordinate partition. For $n_v\le 6\cdot 2^t$ and $m_c\le 8\cdot 2^t$, the product $(n_v+1)(m_c+1)$ is at most $63H$, and $m_c p^2\le 8H$. Thus the entire middle sequence fits an absolute constant times $H+HK^8+p^2K$.
+% lax end
 % lax begin Lax552819Proofs.GridCoordinates.step
 The formal finish indexes a part by its vertex label and its displayed base-$H$ digits. If two endpoint labels display some of the same digits, adjacency forces equality on their overlap. For a new part with digit set $S$ and a neighboring label with old digit set $T$, there are consequently at most $H^{|T\setminus S|}$ old neighbor parts of that label. Summing these bounds, doubling and adding 1 bounds all intermediate binary mergers.
 % lax end
@@ -471,7 +492,7 @@ At the end of step 5 the remaining subdivided core has $O(M(1+\lceil\log_2(2M)\r
 % lax end
 
 % lax begin Lax552819Proofs.GridSchedule.satisfying
-In the normalized instance $n_v\le 6\cdot 2^t$ and $m_c\le 8\cdot 2^t$. Hence $(n_v+1)(m_c+1)\le 63\cdot 4^t\le 63H$. Starting from singletons, concatenate the chosen-strip and segment prefix, the forward gate pass, the remaining assignment-dependent prefix and the coordinate fold. The remaining label count fits the same budget. Relabeling the resulting binary sequence by the graph writer's numbering yields the upper bound on satisfying SAT words.
+In the normalized instance $n_v\le 6\cdot 2^t$ and $m_c\le 8\cdot 2^t$. Hence $(n_v+1)(m_c+1)\le 63\cdot 4^t\le 63H$. Starting from singletons, concatenate the chosen-strip and segment prefix, the forward gate pass, the tile stages, the return through the unchosen gates and the coordinate fold. The remaining label count fits the same budget. Relabeling the resulting binary sequence by the graph writer's numbering yields the upper bound on satisfying SAT words.
 % lax end
 
 \textbf{Choice of parameters.} The original note uses \(p=t^8,h=t^{18},w=t^{17},D=\lfloor t^{41/2}\rfloor\), and \(t\ge M\). Equations (2)--(5) give \(n=O(t^{129})\), YES width at most \(t^{20}\) for large \(t\), and NO width greater than \(D\). Since \(129/300<1/2\), this gives its stated \(n^{1/300}\) result.

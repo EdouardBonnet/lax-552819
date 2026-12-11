@@ -1,3 +1,4 @@
+import Lax552819Proofs.ChartContacts
 import Lax552819Proofs.Complexity
 import Lax552819Proofs.ContractionInterfaces
 import Lax552819Proofs.ContractionStages
@@ -19,6 +20,7 @@ import Lax552819Proofs.GridEdges
 import Lax552819Proofs.GridFinish
 import Lax552819Proofs.GridGateStates
 import Lax552819Proofs.GridGateWorld
+import Lax552819Proofs.GridGeometry
 import Lax552819Proofs.GridInstance
 import Lax552819Proofs.GridLate
 import Lax552819Proofs.GridLayout
@@ -31,6 +33,11 @@ import Lax552819Proofs.GridReadout
 import Lax552819Proofs.GridReduction
 import Lax552819Proofs.GridSchedule
 import Lax552819Proofs.GridSnapshot
+import Lax552819Proofs.GridSpatial
+import Lax552819Proofs.GridSpatialCoarse
+import Lax552819Proofs.GridSpatialCross
+import Lax552819Proofs.GridSpatialSchedule
+import Lax552819Proofs.GridSpatialStart
 import Lax552819Proofs.GridStrips
 import Lax552819Proofs.GridTime
 import Lax552819Proofs.LineGadgets

@@ -11,6 +11,7 @@ import Lax552819.GridEdges
 import Lax552819.GridFinish
 import Lax552819.GridGateStates
 import Lax552819.GridGateWorld
+import Lax552819.GridGeometry
 import Lax552819.GridInstance
 import Lax552819.GridLate
 import Lax552819.GridLines
@@ -19,6 +20,7 @@ import Lax552819.GridPhysical
 import Lax552819.GridReadout
 import Lax552819.GridReduction
 import Lax552819.GridSnapshot
+import Lax552819.GridSpatial
 import Lax552819.GridStrips
 import Lax552819.GridTime
 import Lax552819.LineGadgets

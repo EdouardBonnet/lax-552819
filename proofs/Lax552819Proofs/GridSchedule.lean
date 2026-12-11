@@ -1,4 +1,5 @@
 import Lax552819.SATGrid
+import Lax552819.GridSpatial
 import Lax552819Proofs.GridFinish
 import Lax228581Proofs.Main
 import Mathlib.Tactic
@@ -81,9 +82,70 @@ private theorem forward_cost (t n m : ℕ) (ht : 0<t) (hn : n≤6*2^t) (hm : m�
 
 /--
 ---
+conclusion: Lax552819.SATGrid.middle
+---
+Compose the tile contraction, the return through the unchosen gates and the last two coordinate changes. In the dyadic instance the number of variable-clause labels and the sum of all clause triple costs fit the radix allowance, uniformly in the formula and the satisfying assignment.
+-/
+theorem middle : ∃ c : ℕ, ∀ t : ℕ, ∀ ht : 0<t, ∀ n m : ℕ, n≤6*2^t → m≤8*2^t →
+    ∀ F : Lax552819.GridCircuit.Formula n m, (∀ z, Function.Injective (F.variableAt z)) →
+    ∀ (a : Fin n→Bool) (skip : Fin m→Fin 3), (∀ z,F.sign z (skip z)=a (F.variableAt z (skip z))) →
+    let hH : 0 < height t := by unfold height; positivity
+    Relation.ReflTransGen (Step (native (q:=64^t) hH (by omega : 0<24*t) (codesAt t) F) (c*allowance t))
+      (parts (Lax552819.GridGateWorld.joint (by omega : 0<24*t) (codesAt t) a skip (Lax552819.GridGateStates.triggered a)))
+      (parts (Lax552819.GridLate.color hH)) := by
+  let S := Fintype.card Lax552819.GridLate.Shape
+  let R := Fintype.card Lax552819.GridSpatial.Role
+  let c := 512+2*R+128*S
+  refine ⟨c,?_⟩
+  intro t ht n m hn hm F _ a skip ok hH
+  let H := height t
+  let K := 4*(24*t)
+  let X := 2^t
+  have xpos : 0<X := by dsimp [X];positivity
+  have hp : 0<H := hH
+  have kp : 0<K := by dsimp [K];omega
+  have hk : 0<24*t := by omega
+  have xh : X≤H := Nat.pow_le_pow_left (by decide) _
+  have hx : H+(H*K^8)≤allowance t := by
+    have id : K=codeLength t := by unfold codeLength;dsimp [K];omega
+    rw [id];exact Nat.le_add_right _ _
+  have pk : K≤K^8 := by simpa only [pow_one] using Nat.pow_le_pow_right kp (by decide : 1≤8)
+  have one : 1≤H*K^8 := Nat.mul_pos hp (pow_pos kp 8)
+  have limX : X*X≤H := by dsimp [X,H,height];rw [←Nat.mul_pow];exact Nat.pow_le_pow_left (by decide) _
+  have nn : n+1≤7*X := by change n≤6*X at hn;omega
+  have mm : m+1≤9*X := by change m≤8*X at hm;omega
+  have prod : (n+1)*(m+1) ≤ 63*H := calc
+    _ ≤ (7*X)*(9*X) := Nat.mul_le_mul nn mm
+    _ = 63*(X*X) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ limX
+  have pool : K^8*Lax552819.GridLate.cost H n m ≤ 64*S*(H*K^8) := calc
+    _ = (S*K^8)*(H+(n+1)*(m+1)) := by unfold Lax552819.GridLate.cost;dsimp [S];ring
+    _ ≤ (S*K^8)*(64*H) := Nat.mul_le_mul_left _ (by omega)
+    _ = _ := by ring
+  have leH : H*K^8≤allowance t := by omega
+  have le1 : 1≤allowance t := by omega
+  have gateCap := forward_cost t n m ht hn hm
+  change 2*(Lax552819.GridGateStates.gateBudget H n m K (4^t)+H*K^8+8*K+3*H)+1≤256*allowance t at gateCap
+  have dim : H+n≤7*H := by change n≤6*X at hn;omega
+  have external : (H+n)*K^8≤7*(H*K^8) := by simpa only [Nat.mul_assoc] using Nat.mul_le_mul_right (K^8) dim
+  have smallK : K≤H*K^8 := pk.trans (Nat.le_mul_of_pos_left _ hp)
+  have spatial : 2*Lax552819.GridSpatial.budget H n m K (4^t)+1≤c*allowance t := by
+    unfold Lax552819.GridSpatial.budget
+    change 2*(_+(H+n)*K^8+9*K+R*(K^8*H))+1≤(512+2*R+128*S)*allowance t
+    rw [Nat.mul_comm (K^8) H]
+    nlinarith [Nat.mul_le_mul_left R leH,Nat.zero_le (S*allowance t)]
+  have coarse : 2*(K^8*Lax552819.GridLate.cost H n m)+1≤c*allowance t := by
+    dsimp [c]
+    nlinarith [Nat.mul_le_mul_left (64*S) leH,Nat.zero_le (R*allowance t)]
+  exact ((bigger spatial (Lax552819.GridSpatial.tiles hH hk (codesAt t) F a skip ok)).trans
+    (bigger spatial (Lax552819.GridSpatial.return_pass hH hk (codesAt t) F a skip ok))).trans
+    (bigger coarse (Lax552819.GridSpatial.coarse hH hk (codesAt t) F a))
+
+/--
+---
 conclusion: Lax552819.SATGrid.satisfying
 ---
-Read an assignment of the normalized formula. Start with its chosen strips and segment parts. Group the selected gates up to the output and marker leaves. The remaining middle prefix leads to the coarse coordinate keys. Fold the remaining base digits and finish by arbitrary merges of the label blocks. Their number and the cost of the fold fit the dyadic allowance because the normalized dimensions are linear in $2^t$. Relabel the sequence by the same numbering as the graph writer.
+Read an assignment of the normalized formula. Start with its chosen strips and segment parts. Group the selected gates up to the output and marker leaves. The tile folds and the return through the unchosen gates lead to the coarse coordinate keys. Fold the remaining base digits and finish by arbitrary merges of the label blocks. Their number and the cost of the fold fit the dyadic allowance because the normalized dimensions are linear in $2^t$. Relabel the sequence by the same numbering as the graph writer.
 -/
 theorem satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ : 0<t₀, ∀ x : Word,
     x ∈ SAT →
