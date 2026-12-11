@@ -463,13 +463,13 @@ Along each gate arc the endpoints agree on the displayed digits they share. A ce
 % lax begin Lax552819Proofs.GridGeometry.site
 At a valid gate position, the label and all displayed digits recover the gate. The least digit is its remainder modulo $H$. Dividing by $H$ and repeating recovers the remaining digits in each coordinate.
 % lax end
-% lax begin Lax552819Proofs.GridSpatialSchedule.tiles
+% lax begin Lax552819Proofs.GridSpatial.tiles
 In the binary sequence for the numbered graph, keep the lowest row digit and column digit until all marker gates are active. Remove the row digit at markers, cells and tree nodes in descending order of their number of displayed digits, then do the same for the column digit. Each neighboring spatial label has at most 1 free digit throughout these 12 stages. In stage 13 group the unused segments by their full tuple. The shared tuple makes each segment part homogeneous to every individual test state.
 % lax end
-% lax begin Lax552819Proofs.GridSpatialSchedule.return_pass
+% lax begin Lax552819Proofs.GridSpatial.return_pass
 Both segment directions now have at most $HK^8$ parts per test line. Run the second pass through the 14 ranks to group the remaining tests and literal aggregates. Every unprocessed neighboring gate state is homogeneous to a newly formed part. Once all gates have been processed, combine all parts at each logical gate. The full graph has the same gate and segment bounds used in the first pass.
 % lax end
-% lax begin Lax552819Proofs.GridSpatialCoarse.coarse
+% lax begin Lax552819Proofs.GridSpatial.coarse
 First remove the third line digit and the tuple at segments while keeping the full logical gate names. Next remove the third digit at the tests and aggregates. During either interpolation, the digits shared along an edge leave at most 1 unspecified digit at the neighboring endpoint. A fixed coordinate and label have at most $K^8$ possible old tuple indices.
 % lax end
 % lax begin Lax552819Proofs.GridSchedule.middle
