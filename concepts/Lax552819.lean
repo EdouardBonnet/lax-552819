@@ -33,6 +33,7 @@ import Lax552819.GridSpatial
 import Lax552819.GridStrips
 import Lax552819.GridTime
 import Lax552819.GroupBalls
+import Lax552819.InterleavedDelivery
 import Lax552819.LabelSteps
 import Lax552819.LineGadgets
 import Lax552819.ListRounding

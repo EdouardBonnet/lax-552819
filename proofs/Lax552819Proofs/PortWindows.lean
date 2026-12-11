@@ -134,7 +134,7 @@ noncomputable def extra : Key (Position S X J E m l d) (Family (Link E J d) X l 
   | .port (.signal n) _=>(incidence p hm bounded n).image Sum.inr
   | _=>∅
 
-private theorem extraCap (z : Key (Position S X J E m l d) (Family (Link E J d) X l m) m q (system (net p hm d) q).size) :
+theorem extraCap (z : Key (Position S X J E m l d) (Family (Link E J d) X l m) m q (system (net p hm d) q).size) :
     (extra p hm bounded z).card≤5:=by
   cases z with
   | bank _ _ => exact Nat.zero_le _
@@ -142,7 +142,7 @@ private theorem extraCap (z : Key (Position S X J E m l d) (Family (Link E J d) 
     | signal n=>exact Finset.card_image_le.trans (Lax552819.PortIncidence.neighbors p bounded hm n).choose_spec.1
     | coordinate | spare=>exact Nat.zero_le _
 
-private theorem entering (cut : NetworkCut S X J E m l d) (x y : Points (net p hm d) q) (a : Held E J d)
+theorem entering (cut : NetworkCut S X J E m l d) (x y : Points (net p hm d) q) (a : Held E J d)
     (hx : zone p hm wires x=none) (hy : zone p hm wires y=some a)
     (edge:(BankNetwork.graph (system (net p hm d) q) q).Adj x y) :
     a∈extra p hm bounded (BankNetwork.color (system (net p hm d) q) cut x):=by

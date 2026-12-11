@@ -21,7 +21,7 @@ def rowsFor (d : ℕ) (wires : Finset E):Finset (Row E d):=wires ×ˢ Finset.uni
 variable (cut : NetworkCut S X J E m l d) (wires : Finset E)
 noncomputable abbrev fine (q : ℕ):=keyAt p hm q (rowsFor d wires) cut
 
-private theorem portFree (z : Position S X J E m l d) (u : Fin ((system (net p hm d) q).size z)) :
+theorem portFree (z : Position S X J E m l d) (u : Fin ((system (net p hm d) q).size z)) :
     bankZone p hm q wires (fine p hm cut wires q (.port z u))=none:=by
   simp only [fine,keyAt,Function.comp_apply,BankNetwork.color,SiteCompression.pack,SiteCompression.zoneAt]
   split <;> rfl

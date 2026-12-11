@@ -16,7 +16,7 @@ def pack (zone : K→Option I) (k : K) : I⊕K :=
 noncomputable def pool (key : V→K) (zone : K→Option I) (i : I) :=
   Finset.univ.filter (fun v=>zone (key v)=some i)
 
-private theorem ungrouped (x : V) (none : zone (key x)=none) :
+theorem ungrouped (x : V) (none : zone (key x)=none) :
     bag (pack zone ∘ key) x=bag key x := by
   ext y
   simp only [bag,Finset.mem_filter,Finset.mem_univ,true_and,Function.comp_apply]

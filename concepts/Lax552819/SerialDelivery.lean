@@ -25,6 +25,10 @@ structure Delivery (p : Plan S X J E m l) (hm : 0<m) (d q : ℕ) (pick : X→Fin
   liveEnd : ∀n s,site n=Sum.inl s →
     (schedule.port (.signal n)<cutoff ↔ Live (d:=d) p pick (Sum.inl s))
   atRelay : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀j i,schedule.port (.signal (.relay e j i))=relay e j
+  atStart : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀i,schedule.port (.signal (.full (p.start e) i))<relay e 0
+  atTerminal : ∀s,Live (d:=d) p pick (.inl s) → ∀i,schedule.port (.signal (terminal d s i))=finish s
+  firstLink : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀g,schedule.bank (.ordinary (.enter e) g)=relay e 0
+  nextLink : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀j:Fin d,∀g,schedule.bank (.ordinary (.next e j) g)=relay e j.succ
   atBank : ∀e,Live (d:=d) p pick (.inl (p.stop e)) → ∀g,schedule.bank (.ordinary (.leave e) g)=finish (p.stop e)
   consecutive : ∀e,∀j:Fin d,relay e j.succ=relay e j.castSucc+1
   beforeFinish : ∀e j,relay e j<finish (p.stop e)

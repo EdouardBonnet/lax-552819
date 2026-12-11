@@ -184,6 +184,22 @@ theorem execute (hm : 2≤m) (hq : 0<q) (bounded : Bounded p)
       · next yes=>exact iff_of_true (finishes p a T sn s yes) ((active s).mp yes)
       · next late=>exact iff_of_false (lt_irrefl _) (fun h=>late ((active s).mpr h))
     atRelay:=by intro e yes j i;exact if_pos ((active _).mpr yes)
+    atStart:=by
+      intro e yes i
+      have endTime:=(active _).mpr yes
+      have old:=before p a T pick hm (PortForward.clock_ok (d:=d) p pick) e endTime
+      have earlier:=rank_order p a sn old
+      have blocks:closeSlot p a sn (ne:=Fintype.card E) (.full (p.start e))<slot p a sn en e:=lift earlier le_rfl
+      change (if a.time (Full (p.start e))<T then finishAt p a sn (ne:=Fintype.card E) _ else _) < enterAt p a sn en e 0
+      rw [if_pos (old.trans endTime)]
+      exact lift (n:=d+1) (i:=1) (j:=1) blocks (by omega)
+    atTerminal:=by
+      intro s yes i
+      have eq:site (E:=E) (terminal d s i)=Sum.inl s:=by cases s <;> rfl
+      change b.time (site (terminal d s i))=_
+      rw [eq];exact if_pos ((active s).mpr yes)
+    firstLink:=by intro e yes g;exact if_pos ((active _).mpr yes)
+    nextLink:=by intro e yes j g;exact if_pos ((active _).mpr yes)
     atBank:=by intro e yes g;exact if_pos ((active _).mpr yes)
     consecutive:=by intro e j;simp [enterAt,stamp,Fin.val_succ,Nat.add_assoc]
     beforeFinish:=afterWire p a sn en

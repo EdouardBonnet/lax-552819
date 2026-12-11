@@ -466,13 +466,19 @@ At the end of the forward pass, Lean contracts the $m$ ports at every internal r
 
 % lax begin Lax552819.WireBanks
 % lax begin Lax552819Proofs.WireBanks.perfect
-With these relay signals compressed, the banks of an end link meet at most $m$ ready terminal ports and 1 relay block. The banks of a middle link meet at most 2 relay blocks. Combining the banks of all delivered links gives a common binary prefix of width at most $m+74$. Each internal relay signal and each link of a delivered wire now occupies 1 block. To obtain the finite-radius bound, the corresponding compressions have to be interleaved with delivery.
+With these relay signals compressed, the banks of an end link meet at most $m$ ready terminal ports and 1 relay block. The banks of a middle link meet at most 2 relay blocks. Combining the banks of all delivered links gives a common binary prefix of width at most $m+74$. Each internal relay signal and each link of a delivered wire now occupies 1 block.
 % lax end
 % lax end
 
 % lax begin Lax552819.PortWindows
 % lax begin Lax552819Proofs.PortWindows.tick
 Hold a previously delivered wire fixed, with each of its internal relay signals and each of its link banks in a single block. Lean verifies that the next clock tick can perform all its original threshold and port sweeps while retaining any collection of such wires. Their endpoints must already be ready. A held row has just its 2 adjacent links to consider, and a held link has at most $m+1$ possible neighbors. The new width bound is $m+70$ for every binary step of the tick.
+% lax end
+% lax end
+
+% lax begin Lax552819.InterleavedDelivery
+% lax begin Lax552819Proofs.InterleavedDelivery.perfect
+At each serial deadline, first run the next clock tick with the interior blocks of all earlier deliveries held fixed. Then compress the relay rows and link banks of every wire whose destination has just become ready. A port touching an earlier delivery retains its block throughout the compression and gains at most 5 held contacts. After these binary mergers, the held wires are exactly those delivered by this deadline. Induction gives a contraction from the singleton partition through all selected raw wires and every private guard wire, with red degree at most $m+79$ at every step.
 % lax end
 % lax end
 

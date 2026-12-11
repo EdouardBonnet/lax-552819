@@ -51,6 +51,8 @@ import Lax552819Proofs.GridSpatialStart
 import Lax552819Proofs.GridStrips
 import Lax552819Proofs.GridTime
 import Lax552819Proofs.GroupBalls
+import Lax552819Proofs.InterleavedDelivery.HoldChain
+import Lax552819Proofs.InterleavedDelivery
 import Lax552819Proofs.LabelSteps
 import Lax552819Proofs.LineGadgets
 import Lax552819Proofs.ListRounding
