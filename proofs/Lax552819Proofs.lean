@@ -69,10 +69,13 @@ import Lax552819Proofs.PortCore
 import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.PortForward
+import Lax552819Proofs.PortGraphReader
+import Lax552819Proofs.PortGraphReader.Coordinates
+import Lax552819Proofs.PortGraphReader.Edges
+import Lax552819Proofs.PortGraphReader.NumericCases
 import Lax552819Proofs.PortIncidence
 import Lax552819Proofs.PortIndex
 import Lax552819Proofs.PortLocal
-import Lax552819Proofs.PortGraphReader
 import Lax552819Proofs.PortNumber
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
