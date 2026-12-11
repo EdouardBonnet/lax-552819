@@ -31,6 +31,19 @@ noncomputable def output {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) : Gr
 axiom sound {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) :
     optimum (.merge 1) (output hm s) ≤2^(m-2) → LocalTests.HasLocalWitnesses g m (labelBound m)
 
+/-- A single coarse contraction is supplied in polynomial time. A perfect
+labeling gives a contraction with the stated red-degree and red-ball bounds. -/
+structure Contractions (games : Word→Game) (m r c a : ℕ) where
+  family : Family .twin
+  coarse : ∀ x, width .twin (family.sequence x) ≤ c*m*2^m
+  perfect : ∀ x, Perfect (games x) → ∃ d : ℕ, ∃ s : Lax228581.TwinWidth.PartitionSequence (family.graph x).edges d,
+    d≤m+c ∧ RedBallBound s r (a*m)
+
+axiom contractions : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a : ℕ, 0<a ∧
+    ∀ m ≥ m₀, ∀ hm : 3≤m, ∀ (games : Word→Game) (alphabet : ℕ), Poly id Game.bits games →
+    (∀x,(games x).leftAlphabet≤alphabet ∧ (games x).rightAlphabet≤alphabet) →
+    ∃ (layout : ∀ x,Layout (games x) m) (s : Contractions games m r c a), ∀ x,s.family.graph x=output hm (layout x)
+
 axiom build : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a b : ℕ, 0<a ∧ 0<b ∧
     ∀ m ≥ m₀, ∀ hm : 3≤m, ∀ (games : Word→Game) (alphabet : ℕ), Poly id Game.bits games →
     (∀x,(games x).leftAlphabet≤alphabet ∧ (games x).rightAlphabet≤alphabet) →

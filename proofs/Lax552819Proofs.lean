@@ -1,4 +1,6 @@
 import Lax552819Proofs.BankSweep
+import Lax552819Proofs.CanonicalConversion
+import Lax552819Proofs.CertificateWriter
 import Lax552819Proofs.ChartContacts
 import Lax552819Proofs.Complexity
 import Lax552819Proofs.ContractionInterfaces

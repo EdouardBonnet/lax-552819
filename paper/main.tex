@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, and proves soundness. The width estimates and polynomial-time certificate writers for this graph remain open. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, and proves soundness. The global contraction and its polynomial-time writer remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -112,6 +112,13 @@ In particular
 
 % lax end
 A contraction sequence of width \(h\) gives radius-\(r\) width at most \(2+\sum_{i=1}^r h^i\).
+% lax end
+
+% lax begin Lax552819Proofs.CertificateConversion.Canonical.sequence
+The formal conversion scans all $n^2$ ordered vertex pairs before each merger. For an ordered pair whose old color classes become internal or mixed, it resolves their previously unresolved pairs. The sequence has exactly $1+s(n^2+1)$ states for $s$ mergers.
+% lax end
+% lax begin Lax552819Proofs.CertificateConversion.family
+A polynomial-time writer reads the supplied partition-equality tables. To decide whether two distinct parts are mixed, it searches for both an adjacent pair and a nonadjacent pair across them. A second bounded search tests whether the scan has already visited their color pair. These predicates determine each color, edge and nonedge matrix of the output sequence, which works at every radius.
 % lax end
 
 \textbf{Distinguishers.} Say \(z\) distinguishes \(x,y\) when the vertices are distinct and exactly one of \(zx,zy\) is an edge. If \(x,y\) share a block in a contraction sequence of width \(h\), their distinguishers occupy at most \(h+1\) blocks.
@@ -200,7 +207,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.build. The graph, formula activation and extraction of local witnesses are verified. The open statement asks for polynomial-time graph and certificate writers and the width bounds on the explicit schedules.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, local bank sweeps and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -324,7 +331,10 @@ Complete all remaining forward connections. Now collapse ready signals first, wh
 
 \end{enumerate}
 % lax begin Lax552819Proofs.PortSchedules.construct
-The verified decoding implication supplies the soundness field of the port reduction. The remaining schedule statement supplies its polynomial graph and certificate writers and the upper width estimates.
+The verified decoding implication supplies the soundness field of the port reduction. The global contraction statement supplies the remaining upper bounds and the polynomially written contraction.
+% lax end
+% lax begin Lax552819Proofs.PortSchedules.build
+The common binary conversion supplies both merge-width certificate writers. If the coarse red degree is at most $cm2^m$ with $m\ge c$, its radius-$r$ construction width is at most $2^{(4r+1)m}$. On a perfect labeling the red-ball bound $a_r m$ gives construction width at most $a_r m+1$.
 % lax end
 % lax begin Lax552819Proofs.GateReduction.finite_radius
 Consequently there is an integer \(a_r\), depending only on \(r\), with \(\operatorname{mw}_r(G)\le a_r m\) on positive inputs, by the conversion in Section 2. On arbitrary inputs the \(O(mq)\) sequence gives radius-\(r\) width \(2^{O_r(m)}\).

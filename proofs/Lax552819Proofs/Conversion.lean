@@ -66,7 +66,7 @@ theorem merged_blocks (c : V → ℕ) (x y : V) (hne : c x ≠ c y) :
       obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp h
       exact other v (hx ∘ sameFiber.mpr) (hy ∘ sameFiber.mpr) ▸ active f v
 
-private def near (G : SimpleGraph V) (c : V → ℕ) (x y : V) : Prop :=
+def near (G : SimpleGraph V) (c : V → ℕ) (x y : V) : Prop :=
   c x = c y ∨ ¬ Homogeneous G (fiber c (c x)) (fiber c (c y))
 
 omit [Fintype V] [DecidableEq V] in
@@ -77,19 +77,19 @@ private theorem homogeneous_symm {G : SimpleGraph V} {A B : Finset V} :
   · exact .inr fun b hb a ha e => h a ha b hb e.symm
 
 omit [DecidableEq V] in
-private theorem near_symm {G : SimpleGraph V} {c : V → ℕ} {x y : V} :
+theorem near_symm {G : SimpleGraph V} {c : V → ℕ} {x y : V} :
     near G c x y → near G c y x := by
   rintro (h | h)
   · exact .inl h.symm
   · exact .inr (h ∘ homogeneous_symm)
 
 omit [DecidableEq V] in
-private theorem near_congr {G : SimpleGraph V} {c : V → ℕ} {x y a b : V}
+theorem near_congr {G : SimpleGraph V} {c : V → ℕ} {x y a b : V}
     (hx : c x = c a) (hy : c y = c b) : near G c x y ↔ near G c a b := by
   simp only [near, hx, hy]
 
 omit [DecidableEq V] in
-private theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
+theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
     (coarse : ∀ ⦃x y⦄, c x = c y → f x = f y) {x y : V} : near G c x y → near G f x y := by
   rintro (h | h)
   · exact .inl (coarse h)
@@ -104,7 +104,7 @@ private theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
 private def Fits (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
   H.edge ≤ G ∧ H.nonEdge ≤ Gᶜ
 
-private def Narrow (r d : ℕ) (H : PartialGraph V) : Prop :=
+def Narrow (r d : ℕ) (H : PartialGraph V) : Prop :=
   ∀ v, (H.color '' H.ball r v).ncard ≤ d
 
 private abbrev Path (r d : ℕ) := Relation.ReflTransGen
@@ -140,7 +140,7 @@ private theorem colored_ball {G : SimpleGraph V} {H : PartialGraph V} {f : V →
     ((Set.ncard_le_ncard sub).trans (Set.ncard_insert_le A reds))
 
 omit [DecidableEq V] in
-private theorem pre_bound {H : PartialGraph V} {c : V → ℕ} {P Q r b : ℕ}
+theorem pre_bound {H : PartialGraph V} {c : V → ℕ} {P Q r b : ℕ}
     (color : H.color = c) (bound : ∀ v, (join c P Q '' H.ball r v).ncard ≤ b) :
     Narrow r (b+1) H := by
   intro v
@@ -303,6 +303,11 @@ private theorem initial_stable {n : ℕ} (G : SimpleGraph (Fin n)) :
     · exact Or.inl (by simpa using edge)
     · exact Or.inr (by simpa using edge)
 
+theorem initial_separate {n : ℕ} (G : SimpleGraph (Fin n)) {x y : Fin n} (h : x≠y) :
+    ¬near G Fin.val x y := by
+  intro same
+  exact ((initial_stable G).2 h).mpr same |>.elim (by simp [unresolved]) (by simp [unresolved])
+
 private theorem convert_using_balls {G : Graph} {d r b : ℕ} (s : PartitionSequence G.edges d)
     (bound : ∀ i ≤ s.stepCount, ∀ f : Fin G.n → ℕ, blocks f = s.partition i →
       ∀ K : PartialGraph (Fin G.n), (∀ ⦃x y⦄, K.resolved.Adj x y → near G.edges f x y) →
@@ -389,6 +394,23 @@ private theorem project_walk {G : Graph} {H : PartialGraph (Fin G.n)} (f : Fin G
         ⟨fun h => eq (sameFiber.mp h),.inl ⟨active _ _,active _ _,(upper edge).resolve_left eq⟩⟩
       exact ⟨.cons e p,by simpa using hp⟩
 
+theorem projected {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) {r B : ℕ} (cap : RedBallBound s r B) {i : ℕ} (hi : i≤s.stepCount)
+    (f : Fin G.n→ℕ) (p : blocks f=s.partition i) (H : PartialGraph (Fin G.n))
+    (upper : ∀⦃x y⦄,H.resolved.Adj x y → near G.edges f x y) (v : Fin G.n) :
+    (f '' H.ball r v).ncard ≤ B := by
+  have inj : Set.InjOn (fiber f) (f '' H.ball r v) := by
+    rintro _ ⟨x,_,rfl⟩ _ ⟨y,_,rfl⟩ e
+    exact sameFiber.mp e
+  have sub : fiber f '' (f '' H.ball r v) ⊆ {K | ∃ w : (redGraph (G:=G) (blocks f)).Walk (fiber f (f v)) K,
+      w.length ≤ r} := by
+    rintro _ ⟨_,⟨y,⟨walk,len⟩,rfl⟩,rfl⟩
+    obtain ⟨w,h⟩:=project_walk f @upper walk
+    exact ⟨w,h.trans len⟩
+  have hv:=active f v
+  have count:=Set.ncard_le_ncard sub
+  rw [p] at hv count
+  exact inj.ncard_image.symm.le.trans (count.trans (cap i hi _ hv))
+
 /--
 ---
 conclusion: Lax552819.Widths.binary_radius
@@ -400,21 +422,9 @@ into two old colors. The construction works at every finite radius.
 -/
 theorem binary_radius {G : Graph} {d r B : ℕ} (s : PartitionSequence G.edges d) (h : RedBallBound s r B) :
     ∃ seq : Construction G, constructionWidth r seq.val ≤ B+1 := by
-  classical
   apply convert_using_balls s
   intro i hi f parts H upper v
-  let S := f '' H.ball r v
-  have inj : Set.InjOn (fiber f) S := by
-    rintro _ ⟨x,_,rfl⟩ _ ⟨y,_,rfl⟩ eq; exact sameFiber.mp eq
-  have sub : fiber f '' S ⊆ {K | ∃ p : (redGraph (G := G) (blocks f)).Walk (fiber f (f v)) K,
-      p.length ≤ r} := by
-    rintro _ ⟨_,⟨w,⟨walk,len⟩,rfl⟩,rfl⟩
-    obtain ⟨p,hp⟩ := project_walk f (fun ⦃_ _⦄ e => upper e) walk
-    exact ⟨p,hp.trans len⟩
-  have activeBlock := active f v
-  have bound := Set.ncard_le_ncard sub
-  rw [parts] at activeBlock bound
-  exact inj.ncard_image.symm.le.trans (bound.trans (h i hi _ activeBlock))
+  exact projected s h hi f parts H @upper v
 
 theorem optimal_partition (G : Graph) : Nonempty (PartitionSequence G.edges (optimum .twin G)) := by
   apply Nat.sInf_mem (s := {d | HasTwinWidthAtMost G.edges d})

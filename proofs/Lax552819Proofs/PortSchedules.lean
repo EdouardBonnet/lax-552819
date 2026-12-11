@@ -1,4 +1,6 @@
 import Lax552819.PortSchedules
+import Lax552819.CertificateConversion
+import Lax552819Proofs.UnionTwin
 import Mathlib.Tactic
 
 set_option synthInstance.maxSize 1024
@@ -20,6 +22,90 @@ theorem sound {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) :
   · intro small
     have big := (negative_spec m hm).2.1
     exact False.elim (big.not_ge (by simpa only [output,if_neg possible,negative] using small))
+
+open Lax185574.ConstructionWidth
+open Lax552819Proofs.DisjointUnion (measure tighten)
+
+/-- The geometric sum counts walks of length up to the radius. -/
+private theorem geom_le (d r : ℕ) : ∑ j ∈ Finset.range (r+1),d^j ≤ (d+1)^r := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    rw [Finset.sum_range_succ',pow_succ (d+1)]
+    simp only [pow_succ',pow_zero,←Finset.mul_sum]
+    have h := Nat.mul_le_mul_left d ih
+    have hp : 1≤(d+1)^r := Nat.one_le_pow _ _ (by omega)
+    nlinarith
+
+private theorem coarse_cap {m c d : ℕ} (r : ℕ) (hm : 0<m) (hc : c≤m) (bound : d≤c*m*2^m) :
+    (∑ j ∈ Finset.range (r+1),d^j)+1 ≤ 2^((4*r+1)*m) := by
+  let u : ℕ := 2^m
+  have mU : m≤u := (Nat.lt_two_pow_self (n:=m)).le
+  have two : 2≤u := Nat.pow_le_pow_right (n:=2) (by decide) (show 1≤m from hm)
+  have de : d≤u^3 := bound.trans (by
+    exact (Nat.mul_le_mul_right u (Nat.mul_le_mul (hc.trans mU) mU)).trans_eq (by ring))
+  have dn : d+1 ≤ 2^(4*m) := by
+    rw [Nat.mul_comm 4,pow_mul]
+    change d+1≤u^4
+    have pos : 1≤u^3 := Nat.one_le_pow _ _ (by omega)
+    calc d+1 ≤u^3+1 := by omega
+         _ ≤ u^3*2 := by omega
+         _ ≤ u^3*u := Nat.mul_le_mul_left _ two
+         _ = _ := by ring
+  have hard := (geom_le d r).trans (Nat.pow_le_pow_left dn r)
+  have p : 1≤((2:ℕ)^(4*m))^r := Nat.one_le_pow _ _ (Nat.two_pow_pos _)
+  calc _ ≤ (2^(4*m))^r+1 := Nat.add_le_add_right hard 1
+       _ ≤ (2^(4*m))^r*2 := by omega
+       _ = 2^((4*m)*r+1) := by rw [pow_succ,←pow_mul]
+       _ ≤ _ := Nat.pow_le_pow_right (by decide) (by nlinarith)
+
+/--
+---
+conclusion: Lax552819.PortSchedules.build
+---
+Convert the supplied contraction into one polynomially written binary construction and use it at every radius. A coarse red degree $d$ bounds a radius-$r$ red ball by $1+d+\cdots+d^r$. On a perfect labeling use its sharper red-ball estimate before conversion. The additive 1 and the radius-$1$ additive 2 are absorbed in the constants.
+-/
+theorem build : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a b : ℕ, 0<a ∧ 0<b ∧
+    ∀ m ≥ m₀, ∀ hm : 3≤m, ∀ (games : Word→Game) (alphabet : ℕ), Algorithms.Poly id Game.bits games →
+    (∀x,(games x).leftAlphabet≤alphabet ∧ (games x).rightAlphabet≤alphabet) →
+    ∃ (layout : ∀ x,Layout (games x) m) (s : Schedules games m r c a b), ∀ x,s.twin.graph x=output hm (layout x) := by
+  obtain ⟨c,m₀,_,all⟩:=Lax552819.PortSchedules.contractions
+  refine ⟨c+2,max c m₀,by omega,?_⟩
+  intro r hr
+  obtain ⟨a,_,make⟩:=all r hr
+  refine ⟨a+1,4*r+1,by omega,by omega,?_⟩
+  intro m hm hm₃ games alphabet poly sizes
+  obtain ⟨layout,z,output_eq⟩:=make m ((le_max_right ..).trans hm) hm₃ games alphabet poly sizes
+  obtain ⟨one,same,converted⟩:=Lax552819.CertificateConversion.family z.family
+  let many : Algorithms.Family (.merge r) := {
+    graph := one.graph
+    sequence := one.sequence
+    writeGraph := one.writeGraph
+    writeSequence := one.writeSequence
+    writeQuery := one.writeQuery }
+  let cap (x : Word) := contractionWidth (z.family.sequence x).2
+  have grow (x : Word) : cap x+2 ≤ (c+2)*m*2^m := by
+    have coarse : cap x≤c*m*2^m := z.coarse x
+    have extra : 1≤m*2^m := Nat.mul_pos (by omega) (Nat.two_pow_pos _)
+    rw [Nat.add_mul,Nat.add_mul,Nat.mul_assoc 2];omega
+  have balls (x : Word) (k : ℕ) : RedBallBound (z.family.sequence x).2 k (∑ j ∈ Finset.range (k+1),(cap x)^j) :=
+    Widths.degree_balls (tighten (z.family.sequence x).2) k
+  refine ⟨layout,⟨z.family,one,many,same,same,fun x=>(Nat.le_add_right _ _).trans (grow x),?_,?_,?_,?_⟩,output_eq⟩
+  · intro x
+    have low := converted x 1 _ (balls x 1)
+    apply le_trans _ (grow x)
+    change constructionWidth 1 (one.sequence x).val ≤cap x+2
+    simp [Finset.sum_range_succ] at low
+    omega
+  · intro x
+    exact (converted x r _ (balls x r)).trans (coarse_cap r (by omega) ((le_max_left ..).trans hm) (z.coarse x))
+  · intro x yes
+    obtain ⟨d,s,dx,_⟩:=z.perfect x yes
+    exact (Widths.optimum_le_width _ .twin ⟨d,s⟩).trans ((measure s).trans (by omega))
+  · intro x yes
+    obtain ⟨_,s,_,balls⟩:=z.perfect x yes
+    obtain ⟨h,low⟩:=Widths.binary_radius s balls
+    exact (Widths.optimum_le_width _ (.merge r) h).trans (low.trans (by rw [Nat.add_mul];simp;omega))
 
 /--
 ---
