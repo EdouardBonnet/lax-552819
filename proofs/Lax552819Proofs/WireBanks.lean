@@ -99,7 +99,7 @@ private theorem hit (k : Link E J d) (on : enabled wires k=true) (n : Name S X J
     · apply Finset.mem_insert_of_mem
       exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,readPort p hm cut wires _ _ _ valid⟩
 
-private theorem endDegree {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) {b : ℕ} {P : Blocks V}
+theorem endDegree {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) {b : ℕ} {P : Blocks V}
     (run : Relation.ReflTransGen (Step G b) (singletonPartition V) P) : ∀C∈P,redDegree G P C≤b:=by
   cases run with
   | tail prev step=>exact step.2
@@ -115,7 +115,7 @@ private theorem endDegree {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGrap
       Set.eq_empty_iff_forall_notMem.mpr fun _ h=>h.2.2 (uniform h.1)
     simp [redDegree,empty]
 
-private theorem mass {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) {P : Blocks V} {C : Finset V} :
+theorem mass {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) {P : Blocks V} {C : Finset V} :
     (mixed G C P).ncard≤redDegree G P C+1:=by
   have sub:mixed G C P⊆insert C {B | B∈P ∧ B≠C ∧ ¬Homogeneous G C B}:=by
     intro B h;by_cases eq:B=C
