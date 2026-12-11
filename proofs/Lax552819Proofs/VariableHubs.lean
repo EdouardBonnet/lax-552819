@@ -110,7 +110,7 @@ private theorem valueL (k:Link (Wire c n) (Gate c) d) (on:enabled wires k=true) 
     val (.bank (.ordinary k g) j w)=.inr (.inr (.inl (.inr k))):=by
   simp [Lax552819.VariableEnds.complete,rawOf,localColor,heldLabel,locked,zone,BankNetwork.color,on]
 
-private theorem guardAt (x:X) (b:Fin l) (k:Link (Wire c n) (Gate c) d)
+theorem guardAt (x:X) (b:Fin l) (k:Link (Wire c n) (Gate c) d)
     (which:(∃i,(net (plan c ix) hm d).input k i=.guard x b) ∨ ∃i,(net (plan c ix) hm d).target k i=.guard x b) :
     k=.leave (.guard (x,b)):=by
   rcases which with ⟨i,h⟩|⟨i,h⟩

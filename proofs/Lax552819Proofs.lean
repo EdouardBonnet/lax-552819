@@ -121,6 +121,9 @@ import Lax552819Proofs.TwinWriter
 import Lax552819Proofs.UnionMerge
 import Lax552819Proofs.UnionTwin
 import Lax552819Proofs.VariableEnds
+import Lax552819Proofs.VariableHistory.Geometry
+import Lax552819Proofs.VariableHistory.Masked
+import Lax552819Proofs.VariableHistory
 import Lax552819Proofs.VariableHubs
 import Lax552819Proofs.Widths
 import Lax552819Proofs.WireBanks

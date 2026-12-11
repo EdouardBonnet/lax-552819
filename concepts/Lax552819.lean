@@ -88,6 +88,7 @@ import Lax552819.TheoremC
 import Lax552819.TimedWriter
 import Lax552819.TupleCycles
 import Lax552819.VariableEnds
+import Lax552819.VariableHistory
 import Lax552819.VariableHubs
 import Lax552819.Widths
 import Lax552819.WireBanks

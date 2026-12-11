@@ -118,7 +118,7 @@ theorem witnessCap (v:Palette c ix hm d q) : (witness c ix hm v).card≤1:=by
     | port=>exact Nat.zero_le _
     | bank f a=>cases eq:family c f <;> simp [witness,eq]
 
-private theorem which {k:Link (Wire c n) (Gate c) d} {a:Atom X l×Bool} (eq:names c k=some a) :
+theorem which {k:Link (Wire c n) (Gate c) d} {a:Atom X l×Bool} (eq:names c k=some a) :
     (a.2=false ∧ k=.enter (.raw a.1)) ∨
       (a.2=true ∧ (k=.enter (.guard a.1) ∨ k=.leave (.entry a.1))) :=by
   cases k with

@@ -270,21 +270,20 @@ theorem finishChain (bounded:Bounded (plan c ix))
   exact spliceRun p hm bounded (Lax552819.RawStart.program_separate c ix hm d) hq num old fresh z
     (future (d:=d) c ix fresh) (d+4) ord (two c ix fresh old hm hq z) prior
 
-theorem fullCut (x:X) :
+theorem readyAfter (prior:Times (Position (SignalName X l v f n) X (Gate c) (Wire c n) m l d) (Family (Link (Wire c n) (Gate c) d) X l m) m) (T:ℕ) (x:X) :
     let p:=plan c ix
     let w:Wire c n:=.raw (x,fresh x)
-    let B:=atTime (finished c ix fresh old hm z) q (z.cutoff+(d+4))
+    let B:=atTime (join prior (future (d:=d) c ix fresh) T) q (T+(d+4))
     (∀i,B.take (.signal (.full (.raw (x,fresh x)) i))=q) ∧
     (∀g,B.group (.raw x (fresh x) g)=q) ∧
     (∀i,B.take (.signal (.full (.copy (x,fresh x) 0) i))=q) ∧
     (∀j i,B.take (.signal (.relay w j i))=q) ∧
     ∀k : Link (Wire c n) (Gate c) d,Lax552819.WireBanks.enabled {w} k=true → ∀g,B.group (.ordinary k g)=q:=by
   let now:=future (d:=d) c ix fresh
-  let T:=z.cutoff
   have port (n:Position (SignalName X l v f n) X (Gate c) (Wire c n) m l d) (early:now.port n<d+4) :
-      (atTime (finished c ix fresh old hm z) q (T+(d+4))).take n=q:=if_pos (before.mpr (.inr early))
+      (atTime (join prior (future (d:=d) c ix fresh) T) q (T+(d+4))).take n=q:=if_pos (before.mpr (.inr early))
   have bank (f:Family (Link (Wire c n) (Gate c) d) X l m) (early:now.bank f<d+4) :
-      (atTime (finished c ix fresh old hm z) q (T+(d+4))).group f=q:=if_pos (before.mpr (.inr early))
+      (atTime (join prior (future (d:=d) c ix fresh) T) q (T+(d+4))).group f=q:=if_pos (before.mpr (.inr early))
   refine ⟨fun i=>port _ (by simp [now,future,PortForward.times,suffix,site,Full]),
     fun g=>bank _ (by simp [now,future,PortForward.times,plan,suffix,Full]),
     fun i=>port _ (by simp [now,future,PortForward.times,suffix,site,Full]),
@@ -302,6 +301,17 @@ theorem fullCut (x:X) :
     obtain rfl:e=Routes.raw (x,fresh x):=by simpa [Lax552819.WireBanks.enabled] using on
     exact bank _ (by simp [now,future,PortForward.times,target,plan,suffix])
 
+
+theorem fullCut (x:X) :
+    let p:=plan c ix
+    let w:Wire c n:=.raw (x,fresh x)
+    let B:=atTime (finished c ix fresh old hm z) q (z.cutoff+(d+4))
+    (∀i,B.take (.signal (.full (.raw (x,fresh x)) i))=q) ∧
+    (∀g,B.group (.raw x (fresh x) g)=q) ∧
+    (∀i,B.take (.signal (.full (.copy (x,fresh x) 0) i))=q) ∧
+    (∀j i,B.take (.signal (.relay w j i))=q) ∧
+    ∀k : Link (Wire c n) (Gate c) d,Lax552819.WireBanks.enabled {w} k=true → ∀g,B.group (.ordinary k g)=q:=
+  readyAfter c ix fresh z.schedule z.cutoff x
 
 private theorem belongs (e : Wire c n) (h:e∈freshW (n:=n) c fresh) : ∃x,e=.raw (x,fresh x):=by
   obtain ⟨x,_,rfl⟩:=Finset.mem_image.mp h
