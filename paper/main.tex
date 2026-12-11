@@ -366,8 +366,27 @@ Complete all remaining forward connections. Now collapse ready signals first, wh
 
 \textbf{Restoring the paths.} Suppose a trigraph on \(N\) vertices has a specified width-\(h\) sequence. Add internally disjoint paths of length at least \(2N+4\) between distinct core vertices, with no other interior neighbors and at most \(e\) path ends at each vertex. The augmented trigraph has a constructible sequence of width at most \(h+e+8\). Add the rooted binary merger tree of the core sequence with red tree edges and a private red edge from each core vertex to its own leaf. For a path \(xy\), shorten its interior until its length equals the length of the route from \(x\) via its leaf and the leaf of \(y\) to \(y\). Absorb its internal blocks into the corresponding tree vertices in route order. Previously absorbed paths use only the tree and the private edges. At a core vertex at most \(e+1\) neighbors are added. Tree vertices have their bounded tree degree, their possible private contact and at most two transient contacts. After all paths are absorbed, perform each prescribed core merger, followed by merging its two associated subtree blocks into their tree parent. The new core block temporarily has at most two tree contacts, then just one. Contract the last edge and restrict the sequence to the original augmented trigraph. This proves the claimed additive bound and gives the algorithm. Apply it here with \(N\le n_0\) and \(e\le3\). All additive constants in this section are absolute, giving an integer \(c_0\) with \(\operatorname{tww}(G)\le m+c_0\).
 
+% lax begin Lax552819Proofs.LabelSteps.move
+% lax begin Lax552819Proofs.LabelSteps.degree
+% lax begin Lax552819Proofs.RoutedPaths.restore
+For a core ordered by pieces there is also a path restoration that uses a single line of numbered positions. Assign the first and last internal vertices of a path to the positions of its endpoints. Walk by at most 1 position per step and stay at the last position for any remaining length. Absorb the paths one at a time in their internal order. Each relabeling merges 2 blocks when both labels occur. A position meets its two neighbors, its own core vertex, and at most one unabsorbed interior vertex at the current cut.
+% lax end
+% lax end
+% lax end
+% lax begin Lax552819Proofs.RoutedPaths.finish
+If each piece occupies at most $M$ consecutive positions and each core vertex meets at most $e$ path ends, the whole contraction from these parts has width at most $\max(M+e+3,6)$. Alternate merging consecutive core prefixes and position prefixes. An edge from a merged core prefix to an unmerged core vertex stays within the final piece of the prefix. When all positions are absorbed, at most 2 blocks remain.
+% lax end
+
 % lax begin Lax552819.PortConstruction
 \textbf{A certificate without a satisfying assignment.} Force the last ordinary connection into \(F\) by running its sweep even with its source unprepared. A bank then has at most \(mq\) source vertices as additional possible neighbors. Each source vertex has the same bound \(2p+2\) on incident grouped bank blocks. Distribute from \(F\), release all labels one by one, and then complete every forward connection except the one already operated. When its source is eventually grouped the same bounds continue to hold. All subsequent operations are as above. This constructs a sequence of width \(O(mq)\) on \emph{every} output in polynomial time for fixed \(m,r\).
+% lax end
+
+% lax begin Lax552819Proofs.BankCoarse.coalesce
+% lax begin Lax552819Proofs.PortCoarse.physical
+% lax begin Lax552819Proofs.PortCoarse.all_inputs
+For an unconditional coarse contraction one can first group the bank vertices of each link and raw label, then group the states of each signal and the coordinates of each variable. A bank can only touch vertices of its own source, target, guard or coordinates. A signal sees at most 5 ordinary links at any port, and the coordinates of one variable see only its own labels. Lean verifies this phase on the whole numbered graph with width at most $32m2^m$ for $m\ge3$. It leaves the subdivided wires between the core pieces.
+% lax end
+% lax end
 % lax end
 
 \textbf{Balls at finite radius.} For every fixed \(r\ge1\), every radius-\(r\) red ball of the satisfying sequence has \(O_r(m)\) blocks. Here are the details needed in addition to the preceding degree checks.

@@ -1,4 +1,5 @@
 import Lax552819.Algorithms
+import Lax552819.BankCoarse
 import Lax552819.BankModel
 import Lax552819.BankNetwork
 import Lax552819.BankSweep
@@ -27,6 +28,7 @@ import Lax552819.GridSnapshot
 import Lax552819.GridSpatial
 import Lax552819.GridStrips
 import Lax552819.GridTime
+import Lax552819.LabelSteps
 import Lax552819.LineGadgets
 import Lax552819.ListRounding
 import Lax552819.LocalTests
@@ -36,6 +38,7 @@ import Lax552819.PortActivation
 import Lax552819.PortAssembly
 import Lax552819.PortCatalog
 import Lax552819.PortCircuit
+import Lax552819.PortCoarse
 import Lax552819.PortConstruction
 import Lax552819.PortEvents
 import Lax552819.PortFormulas
@@ -51,6 +54,7 @@ import Lax552819.PortTrees
 import Lax552819.Precedence
 import Lax552819.ProjectionGames
 import Lax552819.RawStart
+import Lax552819.RoutedPaths
 import Lax552819.SATGrid
 import Lax552819.TheoremA
 import Lax552819.TheoremB
