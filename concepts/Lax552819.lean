@@ -37,6 +37,7 @@ import Lax552819.LineGadgets
 import Lax552819.ListRounding
 import Lax552819.LocalTests
 import Lax552819.OrderConstruction
+import Lax552819.OrderedStage
 import Lax552819.Padding
 import Lax552819.PortActivation
 import Lax552819.PortAssembly

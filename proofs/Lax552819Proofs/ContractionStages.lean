@@ -15,7 +15,7 @@ private theorem extend_mixed {G : SimpleGraph V} {A B C : Finset V} (small : A �
   · exact bad (.inr fun x hx y hy => none x (small hx) y hy)
 
 omit [DecidableEq V] in
-private theorem stage_bound (G : SimpleGraph V) (P Q S : Blocks V) {d : ℕ}
+theorem stage_bound (G : SimpleGraph V) (P Q S : Blocks V) {d : ℕ}
     (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) (refineS : Refines S Q)
     (exception : ∃ E, ∀ B ∈ S, B ∈ P ∨ B ∈ Q ∨ B = E) : ∀ A ∈ S, redDegree G S A ≤ d := by
   intro A ha

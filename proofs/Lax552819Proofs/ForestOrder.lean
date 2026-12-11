@@ -336,6 +336,29 @@ theorem root_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m
   have index : Counts id (fun x=>((o x).roots (i x)).val):=by simpa [i] using polyCount hj
   exact Writes.poly (rootCounts hm hl hr (Writes.ofPoly hg) i index).encNat
 
+theorem programFields {games : X→Game} {enc : X→Word} {m A L : ℕ} [Catalogues m A] (hm : 0<m)
+    (hl : ∀x,(games x).leftAlphabet≤A) (hr : ∀x,(games x).rightAlphabet≤A) (source : Writes enc (fun x=>(games x).bits))
+    (j : ∀x,Fin (nsite (games x) m L)) (hj : Counts enc (fun x=>(j x).val)) :
+    let o x:=assemblyOrder hm (hl x) (hr x) L
+    Counts enc (fun x=>kind ((program (o x)).op (j x))) ∧
+    (∀k,Counts enc (fun x=>(childAt (j x) k ((program (o x)).op (j x))).val)) ∧
+    Counts enc (fun x=>atomField (o x) ((program (o x)).op (j x))) := by
+  intro o
+  let v (x : X):=(o x).sites.symm (j x)
+  have eq (x) : (o x).sites (v x)=j x:=(o x).sites.apply_symm_apply _
+  have idx : Counts enc (fun x=>((o x).sites (v x)).val):=by simpa only [eq] using hj
+  obtain ⟨k,kt,kv⟩:=kindCounts hm hl hr source v idx
+  obtain ⟨a,atime,av⟩:=atomCounts hm hl hr source v idx
+  refine ⟨⟨k,kt,fun x=>(kv x).trans ?_⟩,?_,⟨a,atime,fun x=>(av x).trans ?_⟩⟩
+  · change kind (siteOp (v x))=kind ((program (o x)).op (j x))
+    exact (program_kind (o x) (v x)).symm.trans (congrArg (fun j=>kind ((program (o x)).op j)) (eq x))
+  · intro i
+    obtain ⟨c,t,e⟩:=childCounts hm hl hr source v idx i
+    refine ⟨c,t,fun x=>(e x).trans ?_⟩
+    exact congrArg Fin.val ((program_child (o x) (v x) i).symm.trans
+      (congrArg (fun j=>childAt j i ((program (o x)).op j)) (eq x)))
+  · exact (program_atom (o x) (v x)).symm.trans (congrArg (fun j=>atomField (o x) ((program (o x)).op j)) (eq x))
+
 /--
 ---
 conclusion: Lax552819.ForestOrder.instruction_time
@@ -349,24 +372,7 @@ theorem instruction_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (h
     Poly id encodeNat (fun x=>kind ((program (o x)).op (j x))) ∧
     (∀k,Poly id encodeNat (fun x=>(childAt (j x) k ((program (o x)).op (j x))).val)) ∧
     Poly id encodeNat (fun x=>atomField (o x) ((program (o x)).op (j x))) := by
-  intro o
-  let v (x : Word):=(o x).sites.symm (j x)
-  have eq (x) : (o x).sites (v x)=j x:=(o x).sites.apply_symm_apply _
-  have idx : Counts id (fun x=>((o x).sites (v x)).val):=by simpa only [eq] using polyCount hj
-  have source:=Writes.ofPoly hg
-  obtain ⟨k,kt,kv⟩:=kindCounts hm hl hr source v idx
-  obtain ⟨a,atime,av⟩:=atomCounts hm hl hr source v idx
-  refine ⟨Writes.poly (Counts.encNat ⟨k,kt,fun x=>(kv x).trans ?_⟩),?_,
-    Writes.poly (Counts.encNat ⟨a,atime,fun x=>(av x).trans ?_⟩)⟩
-  · change kind (siteOp (v x))=kind ((program (o x)).op (j x))
-    exact (program_kind (o x) (v x)).symm.trans (congrArg (fun j=>kind ((program (o x)).op j)) (eq x))
-  · intro i
-    obtain ⟨c,t,e⟩:=childCounts hm hl hr source v idx i
-    apply Writes.poly
-    apply Counts.encNat
-    refine ⟨c,t,fun x=>(e x).trans ?_⟩
-    exact congrArg Fin.val ((program_child (o x) (v x) i).symm.trans
-      (congrArg (fun j=>childAt j i ((program (o x)).op j)) (eq x)))
-  · exact (program_atom (o x) (v x)).symm.trans (congrArg (fun j=>atomField (o x) ((program (o x)).op j)) (eq x))
+  obtain ⟨kind,child,atom⟩:=programFields hm hl hr (Writes.ofPoly hg) j (polyCount hj)
+  exact ⟨Writes.poly kind.encNat,fun k=>Writes.poly (child k).encNat,Writes.poly atom.encNat⟩
 
 end Lax552819Proofs.ForestOrder

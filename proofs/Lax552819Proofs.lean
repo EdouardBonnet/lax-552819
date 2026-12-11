@@ -57,6 +57,7 @@ import Lax552819Proofs.LocalTests
 import Lax552819Proofs.MergeWriter
 import Lax552819Proofs.NegativePort
 import Lax552819Proofs.NormalWriter
+import Lax552819Proofs.OrderedStage
 import Lax552819Proofs.Padding
 import Lax552819Proofs.PortActivation
 import Lax552819Proofs.PortAssembly
