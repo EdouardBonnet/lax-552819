@@ -6,6 +6,7 @@ import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder
+import Lax552819Proofs.GridBundles
 import Lax552819Proofs.GridCircuit
 import Lax552819Proofs.GridCodeWriter
 import Lax552819Proofs.GridCodes
@@ -36,6 +37,7 @@ import Lax552819Proofs.PortCatalog
 import Lax552819Proofs.PortCircuit
 import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
+import Lax552819Proofs.PortPhysical
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
 import Lax552819Proofs.Restriction

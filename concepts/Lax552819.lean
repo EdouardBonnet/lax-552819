@@ -1,6 +1,7 @@
 import Lax552819.Algorithms
 import Lax552819.ContractionStages
 import Lax552819.GateReduction
+import Lax552819.GridBundles
 import Lax552819.GridCircuit
 import Lax552819.GridCodes
 import Lax552819.GridCounting
@@ -25,6 +26,7 @@ import Lax552819.PortCircuit
 import Lax552819.PortConstruction
 import Lax552819.PortEvents
 import Lax552819.PortFormulas
+import Lax552819.PortPhysical
 import Lax552819.Precedence
 import Lax552819.ProjectionGames
 import Lax552819.SATGrid

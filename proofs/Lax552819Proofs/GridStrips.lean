@@ -19,18 +19,18 @@ theorem partition_parts {U X : Type} [Fintype U] [DecidableEq U] [DecidableEq X]
 
 variable {H q n m k p : ℕ}
 
-private theorem size_line (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (groups H)) :
+theorem size_line (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (groups H)) :
     (line (q := q) (m := m) x b i r).card ≤ H := by
   unfold line; exact Finset.card_image_le.trans (by simp)
 
-private theorem in_line (x : Fin n) (b : Bool) (i j : Fin (side H)) :
+theorem in_line (x : Fin n) (b : Bool) (i j : Fin (side H)) :
     (if b then Vertex.cell x i j else Vertex.cell x j i : V H q n m) ∈ line x b i (intervalOf j) := by
   refine Finset.mem_image.mpr ⟨(finProdFinEquiv.symm j : Fin (groups H) × Fin H).2,Finset.mem_univ _,?_⟩
   have e : finProdFinEquiv (intervalOf j,(finProdFinEquiv.symm j : Fin (groups H) × Fin H).2) = j :=
     finProdFinEquiv.apply_symm_apply j
   rw [e]
 
-private lemma member (a : Fin n → Bool) (v : V H q n m) (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (groups H))
+theorem member (a : Fin n → Bool) (v : V H q n m) (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (groups H))
     (hit : color a v = .inr (x,b,i,r)) : isCell v = true ∧ v ∈ line x b i r := by
   cases v with
   | state => contradiction
@@ -41,7 +41,7 @@ private lemma member (a : Fin n → Bool) (v : V H q n m) (x : Fin n) (b : Bool)
     · obtain ⟨rfl,rfl,rfl,rfl⟩ := hit; exact ⟨rfl,in_line _ false _ _⟩
     · obtain ⟨rfl,rfl,rfl,rfl⟩ := hit; exact ⟨rfl,in_line _ true _ _⟩
 
-private lemma free_only (a : Fin n → Bool) (u v : V H q n m) (e : color a u = .inl v) : u=v := by
+theorem free_only (a : Fin n → Bool) (u v : V H q n m) (e : color a u = .inl v) : u=v := by
   cases u <;> simp [color] at e <;> exact e
 
 private theorem partition_widths (a : Fin n → Bool) (S : Finset (V H q n m))
@@ -65,7 +65,7 @@ private theorem partition_widths (a : Fin n → Bool) (S : Finset (V H q n m))
 
 variable (pH : 0<H) (hk : 0<k) (C : Tables k p q) (F : Formula n m)
 
-private theorem cell_adj (x : Fin n) (i j : Fin (side H)) (v : V H q n m) :
+theorem cell_adj (x : Fin n) (i j : Fin (side H)) (v : V H q n m) :
     (native pH hk C F).Adj (.cell x i j) v ↔ v=.marker x i j ∨
       v=.segment x true i (intervalOf j) ∨ v=.segment x false j (intervalOf i) := by
   change (.cell x i j ≠ v ∧ (relation pH hk C F (.cell x i j) v ∨ relation pH hk C F v (.cell x i j))) ↔ _
@@ -75,7 +75,7 @@ private theorem cell_adj (x : Fin n) (i j : Fin (side H)) (v : V H q n m) :
   | marker y l r => simp [relation,Vertex.marker.injEq,eq_comm]
   | segment y b t r => cases b <;> simp [relation,Vertex.segment.injEq,eq_comm]
 
-private theorem cell_degree (x : Fin n) (i j : Fin (side H)) :
+theorem cell_degree (x : Fin n) (i j : Fin (side H)) :
     (neighbors (native pH hk C F) (.cell x i j)).card ≤ 3 := by
   classical
   let hs : V H q n m := .segment x true i (intervalOf j)
@@ -87,7 +87,7 @@ private theorem cell_degree (x : Fin n) (i j : Fin (side H)) :
   exact (Finset.card_le_card sub).trans ((Finset.card_insert_le _ _).trans
     (Nat.add_le_add_right ((Finset.card_insert_le _ _).trans (by simp)) 1))
 
-private theorem incoming (v : V H q n m) :
+theorem incoming (v : V H q n m) :
     ((neighbors (native pH hk C F) v) ∩ Finset.univ.filter (fun w => isCell w)).card ≤ H := by
   classical
   let Z := neighbors (native pH hk C F) v ∩ Finset.univ.filter (fun w => isCell w)

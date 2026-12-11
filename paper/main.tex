@@ -201,6 +201,9 @@ A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal c
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
+% lax begin Lax552819Proofs.PortPhysical.connection
+In the numbered graph each ordinary bank is indexed by its connection, group of at most 32 target ports, threshold and word. A target state in that group sees exactly the banks whose threshold it meets. An input state sees exactly the words with a 1 in its coordinate. The disjoint vertex names and the distinct input ports give the injection required by the precedence lemma.
+% lax end
 An ordinary connection takes all its input ports from one source signal. Two ordinary connections with the same target implement an AND. A formula node of arity \(m\) has \(m\) dedicated one-port signals, one for each child, reached by separate ordinary connections. These one-port signals are the \(m\) inputs to one further connection whose target is the output of the node.
 
 % lax begin Lax552819Proofs.Precedence.earlier_touch
@@ -216,6 +219,9 @@ An ordinary connection takes all its input ports from one source signal. Two ord
 \]
 All internal signals, \(U_b\), and \(J_b\) have \(m\) ports. Each local path has \(4(L+1)+10\) internal signals.
 
+% lax begin Lax552819Proofs.PortPhysical.raw
+The raw bank vertices have their own indices. A bank word sees its private guard and exactly the common coordinate vertices at which its bit is 1. Each raw output port sees the thresholds for its own group. These are the two adjacency laws used to count the labels at the snapshot.
+% lax end
 Distribute each \(U_b\) to its formula occurrences along a binary tree directed away from \(U_b\). Use the arity-\(m\) construction at each internal formula node. Combine all formula roots by a binary AND tree followed by a fresh \(m\)-port signal \(F\) with one incoming connection. Distribute \(F\) to all signals \(J_b\) by a separate binary tree. Use copies so each ordinary signal has at most three incident connections. If there are no formulas, the list lemma with \(W=\varnothing\) excludes the negative case. Use a single vertex before the padding of Section 6.
 
 Call an ordinary connection external if it lies outside the two local paths of each label. Do not count the connection from a formula node's dedicated ports to its output as external. Count the vertices constructed so far, then add \(4(L+1)-1\) for each encoded variable. Denote the result by \(n_0\). Replace every external connection by a path of ordinary connections through \(2n_0+8r+10\) new internal \(m\)-port signals. Use \(r=1\) for Theorem A. This finishes the definition of the graph. For fixed \(m,r\) the number of tests is at most \(|E|^m\), each test has size bounded in terms of \(m\), and writing the stretched graph takes polynomial time.
@@ -416,6 +422,9 @@ In particular, suppose that each nonsingleton ending block groups at most $h$ ve
 % lax end
 % lax begin Lax552819Proofs.GridStrips.first_stage
 In the explicit dyadic graph, each cell has its private marker and its 2 segments as its only neighbors. Each chosen strip has $H$ cells. A segment sees $H$ cells, a marker sees 1, and a gate state sees 0. Consequently the binary prefix from the singleton partition to all chosen cell strips has red degree at most $6H+1$ for any assignment.
+% lax end
+% lax begin Lax552819Proofs.GridBundles.initial
+The same $6H+1$ bound covers grouping the chosen segment vertices by their complete tuple within each group of $H$ successive indices. All members of a new segment part have identical adjacency to every noncell vertex. Its neighboring cells lie in at most $H$ chosen strips, one for each of its segments. A strip itself has at most $3H$ neighboring vertices. These bounds apply against both endpoint partitions of the binary interpolation.
 % lax end
 \item Process a standard gate when its inputs are available by grouping its states by outgoing type \(\tau\). Process a clause once one input is available, grouping by \(\tau\) and its two coordinates for the other inputs. Add singleton states to each desired part in turn. There are at most \(p^2K\) clause parts and \(K\) standard parts. New parts are homogeneous to every future individual successor, and to an unavailable individual input whenever its coordinate was retained. Each neighboring processed gate costs at most \(p^2K\) red neighbors. A processed family of segment vertices costs at most \(wK^8\) at a test. All incidences per gate are bounded by an absolute constant. Follow the available literals to all clauses, the clauses to \(F\), and \(F\) to all marker leaves.
 \item Coalesce each marker-tree gate into one block once its neighboring gates have been grouped. In each tile fold its marker subtree and the pendant markers bottom-up. The only exterior neighbors are the tree parent and the \(h\) cell blocks of the tile. Each cell block initially sees at most \(h\) markers. Merge its \(h\) cell blocks and the contracted subtree. The resulting tile sees its parent and at most \(2h\) segment vertices or their blocks. An already grouped segment block sees at most \(w\) incident tile blocks, and an ungrouped segment vertex has only \(h\) cell neighbors. Now group the segment vertices of the unused direction, run its remaining gates, then coalesce every gate into one block. All its neighbors have already been grouped, with the bounds of step 2.

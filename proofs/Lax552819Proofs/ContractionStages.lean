@@ -122,7 +122,7 @@ theorem mixed_witness_bound (G : SimpleGraph V) (A : Finset V) (P : Blocks V) (p
   exact cap.trans Finset.card_image_le
 
 omit [Fintype V] [DecidableEq V] in
-private theorem touches (G : SimpleGraph V) {A B : Finset V} (h : ¬Homogeneous G A B) :
+theorem touches (G : SimpleGraph V) {A B : Finset V} (h : ¬Homogeneous G A B) :
     ∃ x∈A, ∃ y∈B, G.Adj x y := by
   by_contra! absent
   exact h (.inr absent)
