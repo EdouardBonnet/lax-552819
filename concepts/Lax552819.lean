@@ -7,6 +7,7 @@ import Lax552819.BankSweep
 import Lax552819.CertificateConversion
 import Lax552819.ContractionStages
 import Lax552819.Directory
+import Lax552819.ForestOrder
 import Lax552819.GameAccess
 import Lax552819.GateReduction
 import Lax552819.GridAdjacency
@@ -51,6 +52,7 @@ import Lax552819.PortForward
 import Lax552819.PortIncidence
 import Lax552819.PortIndex
 import Lax552819.PortLocal
+import Lax552819.PortNumber
 import Lax552819.PortParents
 import Lax552819.PortPaths
 import Lax552819.PortPhysical

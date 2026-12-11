@@ -228,6 +228,14 @@ Each field of the record can be read in polynomial time. The endpoint number of 
 % lax end
 % lax end
 
+% lax begin Lax552819.ForestOrder
+% lax begin Lax552819Proofs.ForestOrder.root_time
+% lax begin Lax552819Proofs.ForestOrder.instruction_time
+For an explicit order, pair each test index with each entry in the fixed catalogue and retain the pairs whose shapes agree. Prefix counts rank and unrank these pairs. At a root, the catalogue returns its vertex. At an internal vertex it returns the index of each child. At a leaf it specifies a test edge whose left endpoint is the required variable. Read that endpoint and combine its index with the function table and the selected value to obtain the global atom index. Each operation takes polynomial time for fixed parameters.
+% lax end
+% lax end
+% lax end
+
 % lax begin Lax552819Proofs.PortFormulas.separate
 For each \(Z\subseteq U\) satisfying
 \[
@@ -487,6 +495,14 @@ Order the core in consecutive pieces, one per variable or signal, with a separat
 
 % lax begin Lax552819Proofs.PortRead.relays_time
 For fixed parameters, the relay count above is itself writable in polynomial time. The transducer reads the two vertex-set sizes and the number of edges and evaluates the stated polynomial.
+% lax end
+
+% lax begin Lax552819.PortNumber
+% lax begin Lax552819Proofs.PortNumber.order_time
+% lax begin Lax552819Proofs.PortNumber.coarse
+Number the leaves and gates by their ranks among sites of the corresponding instruction type. A wire name specifies its kind and arguments, so its number uses a disjoint sum of products. The same encoding numbers the relay ports, the links, and finally the physical vertices. These counts give the exact order of the output graph in polynomial time, including when a test is impossible. The $32m2^m$ contraction applies to this numbering.
+% lax end
+% lax end
 % lax end
 
 % lax begin Lax552819.TimedWriter

@@ -14,6 +14,7 @@ import Lax552819Proofs.Directory
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
+import Lax552819Proofs.ForestOrder
 import Lax552819Proofs.GameAccess
 import Lax552819Proofs.GateReduction
 import Lax552819Proofs.GraphOrder
@@ -70,6 +71,7 @@ import Lax552819Proofs.PortForward
 import Lax552819Proofs.PortIncidence
 import Lax552819Proofs.PortIndex
 import Lax552819Proofs.PortLocal
+import Lax552819Proofs.PortNumber
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
 import Lax552819Proofs.PortPhysical
