@@ -37,6 +37,10 @@ noncomputable def neighbors {V : Type} [Fintype V] (G : SimpleGraph V) (u : V) :
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
+axiom interpolate_union {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
+    (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) :
+    Relation.ReflTransGen (Step G d) P Q
+
 axiom interpolate {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
     (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P).ncard + (mixed G C Q).ncard + 1 ≤ d) :
     Relation.ReflTransGen (Step G d) P Q

@@ -7,10 +7,6 @@ open Lax552819 Lax552819.PortActivation
 open Widths ProjectionGames PortFormulas PortCatalog PortTrees PortProgram PortAssembly
 variable {X : Type} {m l v f : ℕ}
 
-theorem monotone {c : Program X m l v f} {chosen : PortProgram.Atom X l→Prop} {j : Fin v} {r s : ℕ}
-    (rs : r≤s) (h : round c chosen r j) : round c chosen s j := by
-  induction rs with | refl => exact h | step _ ih => exact .inl ih
-
 theorem activation {A : Type} (label : A→PortProgram.Atom X l) (c : Program X m l v f)
     (chosen : PortProgram.Atom X l→Prop) (h : ℕ) (F : Trees m A h) (site : Nodes h F→Fin v)
     (assigned : ∀z,c.op (site z)=(op h F z).rename label site)

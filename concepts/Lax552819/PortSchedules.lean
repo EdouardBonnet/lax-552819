@@ -22,11 +22,11 @@ structure Layout (g : Game) (m : ℕ) where
   count : ℕ
   numbering : Vertices order length (2^m) ≃ Fin count
 
-noncomputable def negative (m : ℕ) (hm : 3≤m) := (impossible_test m hm).choose
+noncomputable def negative (m : ℕ) := dotGraph (m+1)
 
 noncomputable def output {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) : Graph := by
   classical
-  exact if Possible g m then PortAssembly.output s.order (by omega) s.length (2^m) s.numbering else negative m hm
+  exact if Possible g m then PortAssembly.output s.order (by omega) s.length (2^m) s.numbering else negative m
 
 axiom sound {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) :
     optimum (.merge 1) (output hm s) ≤2^(m-2) → LocalTests.HasLocalWitnesses g m (labelBound m)

@@ -18,7 +18,7 @@ theorem sound {g : Game} {m : ℕ} (hm : 3≤m) (s : Layout g m) :
   by_cases possible : PortAssembly.Possible g m
   · simpa only [output,if_pos possible] using PortAssembly.sound hm s.order s.length s.numbering possible
   · intro small
-    have big := (impossible_test m hm).choose_spec.2.1
+    have big := (negative_spec m hm).2.1
     exact False.elim (big.not_ge (by simpa only [output,if_neg possible,negative] using small))
 
 /--

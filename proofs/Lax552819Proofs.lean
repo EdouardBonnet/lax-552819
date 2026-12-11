@@ -1,3 +1,4 @@
+import Lax552819Proofs.BankSweep
 import Lax552819Proofs.ChartContacts
 import Lax552819Proofs.Complexity
 import Lax552819Proofs.ContractionInterfaces
@@ -61,6 +62,7 @@ import Lax552819Proofs.PortSize
 import Lax552819Proofs.PortTrees
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
+import Lax552819Proofs.RedBalls
 import Lax552819Proofs.Restriction
 import Lax552819Proofs.SATGrid
 import Lax552819Proofs.TableWriter

@@ -7,12 +7,12 @@ open Lax552819.Widths Lax552819.PortEvents Lax552819.PortCircuit Lax552819.PortP
 
 variable {P X E : Type} {m q l N : ℕ} (d : Net P X E m l) (num : Vertex P X E m q l ≃ Fin N)
 
-private theorem numbered (a b : Vertex P X E m q l) :
+theorem numbered (a b : Vertex P X E m q l) :
     (graph d num).edges.Adj (num a) (num b) ↔ a≠b ∧ (relation d a b ∨ relation d b a) := by
   change (num.symm (num a) ≠ num.symm (num b) ∧ _) ↔ _
   simp only [Equiv.symm_apply_apply]
 
-private theorem bank_target (e : E) (t : Fin (d.arity e)) (u j : Fin q) (w : Bits m) :
+theorem bank_target (e : E) (t : Fin (d.arity e)) (u j : Fin q) (w : Bits m) :
     (graph d num).edges.Adj (num (.state (d.target e t) u)) (num (.bank e (groupOf (d.bound e) t) j w)) ↔ j≤u := by
   rw [numbered]
   simp only [ne_eq,reduceCtorEq,not_false_eq_true,true_and,relation,false_or]
@@ -22,7 +22,7 @@ private theorem bank_target (e : E) (t : Fin (d.arity e)) (u j : Fin q) (w : Bit
     · exact le
   · intro le; exact .inr ⟨t,rfl,rfl,le⟩
 
-private theorem bank_input (e : E) (t : Fin (d.arity e)) (i : Fin m) (u j : Fin q) (w : Bits m) :
+theorem bank_input (e : E) (t : Fin (d.arity e)) (i : Fin m) (u j : Fin q) (w : Bits m) :
     (graph d num).edges.Adj (num (.bank e (groupOf (d.bound e) t) j w)) (num (.state (d.input e i) u)) ↔ w i=true := by
   rw [numbered]
   simp only [ne_eq,reduceCtorEq,not_false_eq_true,true_and,relation,or_false]

@@ -1,5 +1,6 @@
 import Lax552819.LocalTests
 import Lax552819.Precedence
+import Mathlib.Data.ZMod.Basic
 
 /-!
 ---
@@ -37,6 +38,28 @@ structure Schedules (games : Word → Game) (m r c a b : ℕ) where
 structure PortGraphs (games : Word → Game) (m r c a b : ℕ) extends Schedules games m r c a b where
   decode : ∀ x, optimum (.merge 1) (twin.graph x) ≤ 2^(m-2) →
     LocalTests.HasLocalWitnesses (games x) m (labelBound m)
+
+/-- Distinct binary vectors are adjacent when their dot product is 1. -/
+abbrev BinarySpace (n : ℕ) := Fin n → ZMod 2
+
+noncomputable def numberVectors (n : ℕ) : BinarySpace n ≃ Fin (2^n) :=
+  Fintype.equivFinOfCardEq (by simp [BinarySpace, ZMod.card])
+
+def dot {n : ℕ} (x y : BinarySpace n) := ∑ i, x i * y i
+
+noncomputable def dotGraph (n : ℕ) : Graph where
+  n := 2^n
+  nonempty := Nat.two_pow_pos _
+  edges := {
+    Adj x y := x ≠ y ∧ dot ((numberVectors n).symm x) ((numberVectors n).symm y) = 1
+    symm := ⟨fun _ _ h => ⟨h.1.symm, by simpa only [dot, mul_comm] using h.2⟩⟩
+    loopless := ⟨fun _ h => h.1 rfl⟩ }
+
+axiom negative_spec (m : ℕ) (hm : 3 ≤ m) :
+    let G := dotGraph (m+1)
+    G.n = 2*2^m ∧ 2^(m-2) < optimum (.merge 1) G ∧
+      ∀ p : Parameter, ∃ f : Family p, (∀ x, f.graph x = G) ∧
+        ∀ x, width p (f.sequence x) ≤ G.n
 
 /-- A fixed negative output for an empty compatibility test, with a certificate of each kind. -/
 axiom impossible_test (m : ℕ) (hm : 3 ≤ m) :

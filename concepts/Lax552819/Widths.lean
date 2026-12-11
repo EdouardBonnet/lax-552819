@@ -91,6 +91,9 @@ def RedBallBound {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) (r B : 
   ∀ i ≤ s.stepCount, ∀ A ∈ s.partition i,
     {K | ∃ w : (redGraph (G := G) (s.partition i)).Walk A K, w.length ≤ r}.ncard ≤ B
 
+axiom degree_balls {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d) (r : ℕ) :
+    RedBallBound s r (∑ j ∈ Finset.range (r+1),d^j)
+
 /-- The radius bound charges at most one extra block during the resolves
 that immediately precede a merger. -/
 axiom binary_radius {G : Graph} {d r B : ℕ} (s : PartitionSequence G.edges d) (h : RedBallBound s r B) :

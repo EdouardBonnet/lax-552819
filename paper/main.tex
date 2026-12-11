@@ -128,6 +128,9 @@ In a construction sequence of radius-one width \(h\), their distinguishers occup
 
 % lax begin Lax552819Proofs.Complexity.on_bounded_optimum
 For the true-optimum formulation of XP, write the running-time bound as \(u(d)n^{v(d)}\) for computable integer functions \(u,v\). On a promise with \(d\le B(k)\), fix \(k\) and take the maxima of \(u,v\) on the finite interval up to \(B(k)\). This gives a polynomial on \emph{both} sides. For the target-parameter formulation run the algorithm at target \(k\), allowing the answer ``optimum greater than \(k\)'' or a valid sequence. If a sequence of width at most the NO threshold is promised on YES inputs, checking its width separates the cases. For the exact-slice conclusions one can choose \(a\) a fixed inverse power of two and \(b\) an integer. All threshold comparisons can then be made in natural numbers by clearing denominators.
+% lax begin Lax552819Proofs.RedBalls.degree_balls
+For red degree at most $d$, walks of length at most $r$ from a fixed part reach at most $1+d+\cdots+d^r$ parts. The estimate holds at every partition of a contraction sequence.
+% lax end
 % lax end
 
 An approximation can return its sequence on an ordinary input, and answer a
@@ -280,6 +283,19 @@ Apply the list lemma to deduce game value at least \(1/(\ell B^2)\). Contraposit
 \section{Constructing the sequences}
 
 \textbf{Operating one target.} Suppose the source of an ordinary connection is ready, or all but at most one dedicated input of a formula node are ready. For each target group \(T\) process \(j=1,\ldots,q\) in order. In an ordinary connection merge each bank to one block, adding singletons to it successively, and merge it into the accumulated bank block for \(T\). With a missing dedicated input \(i\), do this separately for words of bit \(w_i=0\) and of bit \(w_i=1\), keeping two accumulated blocks. For several incoming connections process \emph{all} their banks at \(j\) before inserting state \(j\) into the prefix of each target port in \(T\). After the sweep all these ports are ready.
+% lax begin Lax552819Proofs.BankSweep.operate
+On the induced graph of one physical target group, Lean constructs a binary sweep of width at most $m+69$ with at most 1 missing input, or $mq+69$ with all inputs unprepared.
+% lax end
+% lax begin Lax552819Proofs.BankSweep.sweep
+The two endpoint partitions of a sweep step share their prepared input blocks. Counting their union charges these blocks once, and charges at most $2|T|+5$ additional blocks.
+% lax end
+% lax begin Lax552819Proofs.ContractionStages.interpolate_union
+The interpolation assembles one final block at a time. Every intermediate red neighbor lies in the union of the mixed contacts of the endpoint partitions, apart from the single block being assembled.
+% lax end
+% lax begin Lax552819Proofs.BankSweep.port_contacts
+Each port has mixed contacts only with accumulated bank blocks. A word still at or above the target cutoff is homogeneous to the target prefix.
+% lax end
+
 
 A bank block has at most \(m\) red neighbors among the delivered inputs, none in the missing input, and at most 32 among the output prefixes. A singleton target state still to be inserted is homogeneous to each accumulated block. Previous prefixes are anticomplete to future banks. Ready input ports are homogeneous to individual bank states. At any instant at most \(2p+2\) grouped bank blocks from a single connection can contribute red neighbors to an incident port. These statements also apply when the last input to a previously operated formula gate is delivered. In particular six contributions of \(2p+2\) are at most \(m\) for all sufficiently large \(m\). The grouping in sets of 32 is what allows coefficient one in the YES bound.
 
@@ -317,7 +333,9 @@ Consequently there is an integer \(a_r\), depending only on \(r\), with \(\opera
 \section{Padding and the XP conclusion}
 
 % lax begin Lax552819Proofs.NegativePort.impossible_test
+% lax begin Lax552819Proofs.NegativePort.negative_spec
 On the vectors of \(\mathbb F_2^u\) join distinct \(v,w\) when \(v\cdot w=1\). Any distinct \(v,w\) are distinguished by at least \(2^{u-1}-2\) vertices, since the nonzero functional \(z\mapsto(v+w)\cdot z\) takes value one on half the vectors. At the first merger all distinguishers outside the merged pair are in separate blocks. Choose the least \(u\) with \(2^{u-1}-2>2D+2\). This gives the fixed negative graph used for an impossible test, of order \(O(D)\) and radius-one width greater than \(D\). Any contraction sequence gives the required coarse certificate. With $u=m+1$, Lean obtains a graph of order $2^{m+1}$ and a constant polynomial-time writer for a certificate of each kind.
+% lax end
 % lax end
 
 % lax begin Lax552819.Padding

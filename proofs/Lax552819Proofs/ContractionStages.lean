@@ -16,7 +16,7 @@ private theorem extend_mixed {G : SimpleGraph V} {A B C : Finset V} (small : A �
 
 omit [DecidableEq V] in
 private theorem stage_bound (G : SimpleGraph V) (P Q S : Blocks V) {d : ℕ}
-    (budget : ∀ C ∈ Q, (mixed G C P).ncard + (mixed G C Q).ncard + 1 ≤ d) (refineS : Refines S Q)
+    (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) (refineS : Refines S Q)
     (exception : ∃ E, ∀ B ∈ S, B ∈ P ∨ B ∈ Q ∨ B = E) : ∀ A ∈ S, redDegree G S A ≤ d := by
   intro A ha
   obtain ⟨C,hC,sub⟩ := refineS A ha
@@ -28,8 +28,7 @@ private theorem stage_bound (G : SimpleGraph V) (P Q S : Blocks V) {d : ℕ}
     · exact Or.inr (Or.inl ⟨h,extend_mixed sub bad⟩)
     · exact Or.inr (Or.inr ⟨h,extend_mixed sub bad⟩)
     · exact Or.inl h
-  exact (Set.ncard_le_ncard inc).trans ((Set.ncard_insert_le ..).trans
-    ((Nat.add_le_add_right (Set.ncard_union_le ..) 1).trans (budget C hC)))
+  exact (Set.ncard_le_ncard inc).trans ((Set.ncard_insert_le ..).trans (budget C hC))
 
 omit [Fintype V] in
 private theorem unique {Q : Blocks V} (part : Partition Q) {C D : Finset V} (hC : C∈Q) (hD : D∈Q)
@@ -39,12 +38,12 @@ private theorem unique {Q : Blocks V} (part : Partition Q) {C D : Finset V} (hC 
 
 /--
 ---
-conclusion: Lax552819.ContractionStages.interpolate
+conclusion: Lax552819.ContractionStages.interpolate_union
 ---
 Choose an unfinished block, giving priority to the unique partially assembled block. Merge it with another block of the same coarse part. This strictly reduces the number of parts. Every red neighbor of an intermediate block belongs to the fine mixed contacts of its coarse part, its coarse mixed contacts, or the one growing part.
 -/
-theorem interpolate (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
-    (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P).ncard + (mixed G C Q).ncard + 1 ≤ d) :
+theorem interpolate_union (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
+    (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) :
     Relation.ReflTransGen (Step G d) P Q := by
   classical
   let rec finish (S : Blocks V) (part : Partition S) (refineS : Refines S Q)
@@ -107,6 +106,19 @@ theorem interpolate (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partiti
     termination_by S.card
   exact finish P hp refineP ⟨∅,fun B h => Or.inl h⟩
 
+
+/--
+---
+conclusion: Lax552819.ContractionStages.interpolate
+---
+Bounding the two endpoint contact counts separately bounds the cardinality of their union.
+-/
+theorem interpolate (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
+    (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P).ncard + (mixed G C Q).ncard + 1 ≤ d) :
+    Relation.ReflTransGen (Step G d) P Q := by
+  apply Lax552819.ContractionStages.interpolate_union G P Q d hp hq refineP
+  intro C hC
+  exact (Nat.add_le_add_right (Set.ncard_union_le ..) 1).trans (budget C hC)
 
 theorem mixed_witness_bound (G : SimpleGraph V) (A : Finset V) (P : Blocks V) (p : Partition P) (Z : Finset V)
     (hit : ∀ B ∈ mixed G A P, ∃ z ∈ Z, z∈B) : (mixed G A P).ncard ≤ Z.card := by

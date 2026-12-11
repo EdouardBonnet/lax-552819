@@ -10,32 +10,19 @@ open Lax552819.Widths Lax552819.Algorithms Lax552819.Precedence
 open Lax552819Proofs.Conversion Lax552819Proofs.ExactWidthGraphs Lax552819Proofs.TableWriter
 open Lax185574.ConstructionWidth Lax228581.TwinWidth
 
-private abbrev Space (n : ℕ) := Fin n → ZMod 2
-
-private noncomputable def number (n : ℕ) : Space n ≃ Fin (2^n) :=
-  Fintype.equivFinOfCardEq (by simp [Space,ZMod.card])
-
-private def dot {n} (x y : Space n) := ∑ i, x i * y i
-
-private def graph (n : ℕ) : Graph where
-  n := 2^n
-  nonempty := by positivity
-  edges := {
-    Adj x y := x ≠ y ∧ dot ((number n).symm x) ((number n).symm y) = 1
-    symm := ⟨fun _ _ h => ⟨h.1.symm,by simpa only [dot,mul_comm] using h.2⟩⟩
-    loopless := ⟨fun _ h => h.1 rfl⟩ }
+open Lax552819.PortConstruction
 
 private theorem witnesses {m : ℕ} (x y : Fin (2^(m+1))) (ne : x ≠ y) :
-    ∃ Z : Finset (Fin (2^(m+1))), 2^m-2 ≤ Z.card ∧ ∀ z ∈ Z, Distinguishes (graph (m+1)) z x y := by
+    ∃ Z : Finset (Fin (2^(m+1))), 2^m-2 ≤ Z.card ∧ ∀ z ∈ Z, Distinguishes (dotGraph (m+1)) z x y := by
   classical
-  let e := number (m+1)
+  let e := numberVectors (m+1)
   let X := e.symm x
   let Y := e.symm y
   have xy : X ≠ Y := fun h => ne (e.symm.injective h)
   obtain ⟨i,diff⟩ : ∃ i, X i ≠ Y i := not_forall.mp fun same => xy (funext same)
-  let rest (w : Space m) := ∑ j, (X (i.succAbove j)-Y (i.succAbove j))*w j
-  let ext (w : Space m) : Space (m+1) := i.insertNth ((1-rest w)/(X i-Y i)) w
-  have eval (w : Space m) : dot X (ext w) - dot Y (ext w) = 1 := by
+  let rest (w : BinarySpace m) := ∑ j, (X (i.succAbove j)-Y (i.succAbove j))*w j
+  let ext (w : BinarySpace m) : BinarySpace (m+1) := i.insertNth ((1-rest w)/(X i-Y i)) w
+  have eval (w : BinarySpace m) : dot X (ext w) - dot Y (ext w) = 1 := by
     simp only [dot,← Finset.sum_sub_distrib,← sub_mul]
     rw [Fin.sum_univ_succAbove _ i]
     simp only [ext,Fin.insertNth_apply_same,Fin.insertNth_apply_succAbove]
@@ -50,7 +37,7 @@ private theorem witnesses {m : ℕ} (x y : Fin (2^(m+1))) (ne : x ≠ y) :
     simpa only [ext,Fin.insertNth_apply_succAbove] using congrFun eq (i.succAbove j)
   let S := Finset.univ.image f
   refine ⟨(S.erase x).erase y,?_,?_⟩
-  · have card : S.card = 2^m := by simp [S,Finset.card_image_of_injective _ inj,Space,ZMod.card]
+  · have card : S.card = 2^m := by simp [S,Finset.card_image_of_injective _ inj,BinarySpace,ZMod.card]
     have a := Finset.pred_card_le_card_erase (s := S) (a := x)
     have b := Finset.pred_card_le_card_erase (s := S.erase x) (a := y)
     omega
@@ -90,7 +77,7 @@ private theorem small_cert (G : Graph) (p : Parameter) : ∃ s : Certificate p G
 
 /--
 ---
-conclusion: Lax552819.PortConstruction.impossible_test
+conclusion: Lax552819.PortConstruction.negative_spec
 ---
 Use the binary dot-product graph on $2^{m+1}$ vectors. For a pair of
 distinct vectors, choose a bit where they differ. Every assignment of
@@ -99,19 +86,21 @@ before their endpoints are excluded. The first merger cannot accommodate
 these witnesses at the proposed width. At fixed $m$ the graph and a
 certificate of each kind can be written by constant-output machines.
 -/
-theorem impossible_test (m : ℕ) (hm : 3 ≤ m) :
-    ∃ G : Graph, G.n = 2*2^m ∧ 2^(m-2) < optimum (.merge 1) G ∧
+theorem negative_spec (m : ℕ) (hm : 3 ≤ m) :
+    let G := dotGraph (m+1)
+    G.n = 2*2^m ∧ 2^(m-2) < optimum (.merge 1) G ∧
       ∀ p : Parameter, ∃ f : Family p, (∀ x, f.graph x = G) ∧
         ∀ x, width p (f.sequence x) ≤ G.n := by
-  let G := graph (m+1)
-  have ord : G.n = 2*2^m := by simp [G,graph,pow_succ,Nat.mul_comm]
-  refine ⟨G,ord,?_,?_⟩
+  let G := dotGraph (m+1)
+  have ord : G.n = 2*2^m := by simp [G,dotGraph,pow_succ,Nat.mul_comm]
+  refine ⟨ord,?_,?_⟩
   · obtain ⟨s,opt⟩ := optimal_construction G 1
     have hp : 0 < 2^m := by positivity
     have two : 1 < G.n := by rw [ord]; omega
     obtain ⟨i,hi,inj,x,y,ne,same⟩ := first_collision s two
     obtain ⟨Z,card,hz⟩ := witnesses x y ne
     by_contra! bad
+    change optimum (.merge 1) G ≤ 2^(m-2) at bad
     have div : 2^m = 2^(m-2)*4 := by
       conv_lhs => rw [show m = (m-2)+2 by omega,pow_add]
       rfl
@@ -130,5 +119,17 @@ theorem impossible_test (m : ℕ) (hm : 3 ≤ m) :
       writeSequence := Writes.poly (Writes.const _)
       writeQuery := fun _ => Writes.poly (Writes.const _) }
     exact ⟨f,fun _ => rfl,fun _ => bound⟩
+
+/--
+---
+conclusion: Lax552819.PortConstruction.impossible_test
+---
+Take the numbered dot-product graph and the constant-output writers certified for that graph.
+-/
+theorem impossible_test (m : ℕ) (hm : 3 ≤ m) :
+    ∃ G : Graph, G.n = 2*2^m ∧ 2^(m-2) < optimum (.merge 1) G ∧
+      ∀ p : Parameter, ∃ f : Family p, (∀ x, f.graph x = G) ∧
+        ∀ x, width p (f.sequence x) ≤ G.n :=
+  ⟨dotGraph (m+1), Lax552819.PortConstruction.negative_spec m hm⟩
 
 end Lax552819Proofs.NegativePort
