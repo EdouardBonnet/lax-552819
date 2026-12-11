@@ -237,20 +237,12 @@ theorem bank_contacts (T S : Cut P F m) (f : F) (j : Fin q) (w : Bits m) (force 
           exact Finset.mem_image_of_mem _ inc
 
 
-/--
----
-conclusion: Lax552819.BankNetwork.interpolate
----
-A port can only see grouped words in an incident bank family. A bank block can see prepared sources and target prefixes. In a forced family count all source states. Use the shared source blocks only once across the two endpoint partitions.
--/
-theorem interpolate (A B : Cut P F m) (forced : F→Bool) (win : Window W A B forced) (d : ℕ)
+theorem mixedBudget (A B : Cut P F m) (forced : F→Bool) (win : Window W A B forced) (d : ℕ)
     (ports : ∀ p,4*(incident W B p).card+1≤d)
     (banks : ∀ f,(if forced f then 2*(∑p∈sources W f,W.size p) else (sources W f).card)
       +2*(targets W f).card+1≤d) :
-    Relation.ReflTransGen (Step (graph W q) d) (parts (color W A)) (parts (color W B)) := by
+    ∀ C∈parts (color (q:=q) W B), (mixed (graph W q) C (parts (color W A)) ∪ mixed (graph W q) C (parts (color W B))).ncard+1≤d := by
   classical
-  apply ContractionStages.interpolate_union _ _ _ _ (Lax552819Proofs.GridStrips.partition_parts _)
-      (Lax552819Proofs.GridStrips.partition_parts _) (refine_colors W A B forced win)
   intro C hc
   obtain ⟨v,_,rfl⟩:=Finset.mem_image.mp hc
   cases v with
@@ -302,6 +294,20 @@ theorem interpolate (A B : Cut P F m) (forced : F→Bool) (win : Window W A B fo
       have b : UB.card≤∑p∈sources W f,W.size p := by simpa [UB,force] using source_card (q:=q) W B f
       simp only [force,if_true] at ok
       omega
+
+/--
+---
+conclusion: Lax552819.BankNetwork.interpolate
+---
+A port can only see grouped words in an incident bank family. A bank block can see prepared sources and target prefixes. In a forced family count all source states. Use the shared source blocks only once across the two endpoint partitions.
+-/
+theorem interpolate (A B : Cut P F m) (forced : F→Bool) (win : Window W A B forced) (d : ℕ)
+    (ports : ∀ p,4*(incident W B p).card+1≤d)
+    (banks : ∀ f,(if forced f then 2*(∑p∈sources W f,W.size p) else (sources W f).card)
+      +2*(targets W f).card+1≤d) :
+    Relation.ReflTransGen (Step (graph W q) d) (parts (color W A)) (parts (color W B)) := by
+  exact ContractionStages.interpolate_union _ _ _ _ (Lax552819Proofs.GridStrips.partition_parts _)
+    (Lax552819Proofs.GridStrips.partition_parts _) (refine_colors W A B forced win) (mixedBudget W A B forced win d ports banks)
 
 omit [Fintype P] [Fintype F] in
 theorem sweep_window (A : Cut P F m) (D : Batch P F) (forced : F→Bool) (ok : CanSweep W A D forced)

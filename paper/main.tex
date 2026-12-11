@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. On arbitrary inputs Lean verifies a full contraction of width at most $32m2^m$. Its polynomial-time writer and the sharper contraction and red-ball bounds on satisfying inputs remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean verifies a full contraction of width at most $32m2^m$. Its polynomial-time writer and the sharper contraction and red-ball bounds on satisfying inputs remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -207,6 +207,26 @@ At each right variable \(y\), make a test for every set of \(m\) distinct incide
  E(a)=\{(x,f,f(a_x)):x\in X,\ f:\Sigma_x\to[L+1]\}.
 \]
 Let \(U\) be the set of all atoms at \(X\). If any test has \(\mathcal A=\varnothing\), return the fixed negative instance of Section 6. A perfect labeling would supply a tuple for every test.
+
+% lax begin Lax552819.PortLocal
+% lax begin Lax552819Proofs.PortLocal.solve_iff
+% lax begin Lax552819Proofs.PortLocal.height_eq
+% lax begin Lax552819Proofs.PortLocal.catalogue
+% lax begin Lax552819Proofs.PortLocal.sizes
+Number the distinct left endpoints of a test in increasing order. Record the two alphabet sizes, the endpoint number of each edge, and its entire projection map. For fixed $m$ and alphabet bound there are finitely many such records. Replacing endpoints by their numbers transports the compatible tuples and the retained formula trees by bijections. The bijection on tree vertices preserves roots and child addresses. At a leaf it replaces only the endpoint in its atom.
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.PortCatalogTime
+% lax begin Lax552819Proofs.PortCatalogTime.identify
+% lax begin Lax552819Proofs.PortCatalogTime.forest_time
+Each field of the record can be read in polynomial time. The endpoint number of an edge is the count of distinct endpoints below its own. For a fixed record, look up the number of retained trees and the total number of their vertices. Summing these counts over the numbered tests gives the sizes of the two address spaces in polynomial time.
+% lax end
+% lax end
+% lax end
 
 % lax begin Lax552819Proofs.PortFormulas.separate
 For each \(Z\subseteq U\) satisfying
@@ -374,6 +394,28 @@ In the numbered formula forest each child occurrence determines its parent and p
 % lax begin Lax552819Proofs.RawStart.start
 % lax begin Lax552819Proofs.RawStart.perfect_start
 In the numbered graph a raw output determines its variable and label. Each ordinary wire ends at an occurrence, gate, collector, distributor or guard. Consequently every active bank group incident with a coordinate or a target during the initial operation belongs to a single selected label. There are at most $\lceil m/32\rceil$ such groups. The binary contraction starting at the singleton partition therefore makes every selected raw output port ready at width at most $m+65$. These same label choices activate every retained formula root.
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.RedSupport
+% lax begin Lax552819.BankRegions
+% lax begin Lax552819Proofs.RedSupport.confined
+% lax begin Lax552819Proofs.ContractionStages.tracked
+% lax begin Lax552819Proofs.BankRegions.bounded
+To count red components during this initial sweep, assign each selected bank, its coordinates, and its target ports to the corresponding encoded variable. Both ends of every red edge have the same owner. During the binary interpolation all blocks come from one of the two endpoint partitions except for at most 1 growing block. If an owner has at most $b$ active bank groups and $p'$ incident ports, their bank and port classes contribute at most $4b+2p'+1$ blocks to a red component. The remaining vertices are red-isolated.
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.RawRegions
+% lax begin Lax552819Proofs.RedSupport.ball
+% lax begin Lax552819Proofs.RawRegions.full_start
+% lax begin Lax552819Proofs.RawRegions.perfect
+For the selected label, $b=\lceil m/32\rceil$ and $p'\le 2m$. Consequently every red component throughout this sweep contains at most $5m+5$ blocks. The same bound holds for every radius within this stage, including during individual binary merges.
+% lax end
 % lax end
 % lax end
 % lax end

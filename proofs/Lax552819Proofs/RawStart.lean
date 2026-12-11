@@ -33,7 +33,7 @@ private theorem target_raw (x : X) (b : Fin l) (g : Fin (groups m)) (p : Place P
   | coordinate y i => dsimp only [role] at h;split_ifs at h
   | spare => simp [role] at h
 
-private theorem bit_raw (x : X) (b : Fin l) (g : Fin (groups m)) (p : Place P X m) (i : Fin m)
+theorem bit_raw (x : X) (b : Fin l) (g : Fin (groups m)) (p : Place P X m) (i : Fin m)
     (h : role d (.raw x b g) p=.source i) : p=.coordinate x i := by
   classical
   cases p with
@@ -85,7 +85,7 @@ theorem can (q : ℕ) (dis : Separate d) (pick : X→Fin l) :
         exact .inr le_rfl
     · exact (Nat.not_lt_zero _ never).elim
 
-private theorem owner (pick : X→Fin l) (p : Place P X m) (f : Family E X l m)
+theorem owner (pick : X→Fin l) (p : Place P X m) (f : Family E X l m)
     (h : f∈incident (system d q) (sweepCut initial (batch d pick) q q) p) :
     ∃ x g, f=.raw x (pick x) g ∧
       ((∃i,p=.coordinate x i) ∨ ∃i,p=.signal (d.source x (pick x) i)) := by
@@ -128,7 +128,7 @@ theorem incidence_bound (pick : X→Fin l) (dis : Separate d) (p : Place P X m) 
     exact (Finset.card_le_card sub).trans (Finset.card_image_le.trans (by simp))
   · rw [Finset.not_nonempty_iff_eq_empty.mp occupied];simp
 
-private theorem singleton_start (q : ℕ) : parts (color (q:=q) (system d q) initial)=singletonPartition _ := by
+theorem singleton_start (q : ℕ) : parts (color (q:=q) (system d q) initial)=singletonPartition _ := by
   classical
   have injective : Function.Injective (color (q:=q) (system d q) initial) := by
     intro x y eq

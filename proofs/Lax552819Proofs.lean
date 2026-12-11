@@ -1,6 +1,7 @@
 import Lax552819Proofs.BankCoarse
 import Lax552819Proofs.BankModel
 import Lax552819Proofs.BankNetwork
+import Lax552819Proofs.BankRegions
 import Lax552819Proofs.BankSweep
 import Lax552819Proofs.CanonicalConversion
 import Lax552819Proofs.CertificateWriter
@@ -59,6 +60,7 @@ import Lax552819Proofs.Padding
 import Lax552819Proofs.PortActivation
 import Lax552819Proofs.PortAssembly
 import Lax552819Proofs.PortCatalog
+import Lax552819Proofs.PortCatalogTime
 import Lax552819Proofs.PortCircuit
 import Lax552819Proofs.PortCoarse
 import Lax552819Proofs.PortCore
@@ -67,6 +69,7 @@ import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.PortForward
 import Lax552819Proofs.PortIncidence
 import Lax552819Proofs.PortIndex
+import Lax552819Proofs.PortLocal
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
 import Lax552819Proofs.PortPhysical
@@ -77,8 +80,10 @@ import Lax552819Proofs.PortSize
 import Lax552819Proofs.PortTrees
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
+import Lax552819Proofs.RawRegions
 import Lax552819Proofs.RawStart
 import Lax552819Proofs.RedBalls
+import Lax552819Proofs.RedSupport
 import Lax552819Proofs.Restriction
 import Lax552819Proofs.RoutedPaths
 import Lax552819Proofs.SATGrid

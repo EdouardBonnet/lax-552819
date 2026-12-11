@@ -38,16 +38,18 @@ private theorem unique {Q : Blocks V} (part : Partition Q) {C D : Finset V} (hC 
 
 /--
 ---
-conclusion: Lax552819.ContractionStages.interpolate_union
+conclusion: Lax552819.ContractionStages.tracked
 ---
-Choose an unfinished block, giving priority to the unique partially assembled block. Merge it with another block of the same coarse part. This strictly reduces the number of parts. Every red neighbor of an intermediate block belongs to the fine mixed contacts of its coarse part, its coarse mixed contacts, or the one growing part.
+During a binary coarsening, give priority to the single partially assembled block. Every intermediate partition refines the destination, and each block belongs to the starting or destination partition except for that one growing block. Any property proved under these conditions holds throughout the same bounded-width binary chain.
 -/
-theorem interpolate_union (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
+theorem tracked (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
     (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) :
-    Relation.ReflTransGen (Step G d) P Q := by
+    ∀ extra : Blocks V→Prop,(∀ S,Partition S → Refines S Q → (∃E,∀B∈S,B∈P ∨ B∈Q ∨ B=E) → extra S) →
+      Relation.ReflTransGen (fun S T=>Step G d S T ∧ extra T) P Q := by
+  intro extra mark
   classical
   let rec finish (S : Blocks V) (part : Partition S) (refineS : Refines S Q)
-      (ex : ∃ E, ∀ B ∈ S, B ∈ P ∨ B ∈ Q ∨ B=E) : Relation.ReflTransGen (Step G d) S Q := by
+      (ex : ∃ E, ∀ B ∈ S, B ∈ P ∨ B ∈ Q ∨ B=E) : Relation.ReflTransGen (fun S T=>Step G d S T ∧ extra T) S Q := by
     by_cases done : S ⊆ Q
     · have rev : Q ⊆ S := by
         intro C hC
@@ -101,11 +103,23 @@ theorem interpolate_union (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : P
         have b := Finset.card_erase_add_one (Finset.mem_erase.mpr ⟨ne.symm,hB⟩ : B∈S.erase A)
         have c := Finset.card_insert_le (A∪B) ((S.erase A).erase B)
         dsimp [T]; omega
-      exact (Relation.ReflTransGen.single ⟨⟨A,hA,B,hB,ne,rfl⟩,stage_bound G P Q T budget nextRef nextEx⟩).trans
-        (finish T (Lax228581Proofs.Main.isPartitionFamily_merge part hA hB ne) nextRef nextEx)
+      have nextPart:=Lax228581Proofs.Main.isPartitionFamily_merge part hA hB ne
+      exact (Relation.ReflTransGen.single ⟨⟨⟨A,hA,B,hB,ne,rfl⟩,stage_bound G P Q T budget nextRef nextEx⟩,
+        mark T nextPart nextRef nextEx⟩).trans (finish T nextPart nextRef nextEx)
     termination_by S.card
   exact finish P hp refineP ⟨∅,fun B h => Or.inl h⟩
 
+/--
+---
+conclusion: Lax552819.ContractionStages.interpolate_union
+---
+Choose an unfinished block, giving priority to the unique partially assembled block. Merge it with another block of the same coarse part. This strictly reduces the number of parts. Every red neighbor of an intermediate block belongs to the fine mixed contacts of its coarse part, its coarse mixed contacts, or the one growing part.
+-/
+theorem interpolate_union (G : SimpleGraph V) (P Q : Blocks V) (d : ℕ) (hp : Partition P) (hq : Partition Q)
+    (refineP : Refines P Q) (budget : ∀ C ∈ Q, (mixed G C P ∪ mixed G C Q).ncard + 1 ≤ d) :
+    Relation.ReflTransGen (Step G d) P Q := by
+  have run:=tracked G P Q d hp hq refineP budget (fun _=>True) (fun _ _ _ _=>trivial)
+  exact Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _ run
 
 /--
 ---
