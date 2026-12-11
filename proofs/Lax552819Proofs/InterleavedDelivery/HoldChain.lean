@@ -179,19 +179,20 @@ theorem represents {K : Type} [DecidableEq K] (key : V→K) (ok:uniform held (pa
       refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨x,Finset.mem_filter.mpr ⟨Finset.mem_univ _,by simp [eq]⟩,?_⟩)
       ext y;simp [bag,FrozenSweep.cell,eq]
 
-theorem protect {P Q : Blocks V} (b e d : ℕ) (pP:Partition P) (pQ:Partition Q) (uQ:uniform held Q)
+theorem protectAcross {P Q : Blocks V} (b e d : ℕ) (pP:Partition P) (pQ:Partition Q) (uQ:uniform held Q)
+    (agree:∀x y,held x=none → held y=none → (H.Adj x y ↔ G.Adj x y))
     (boundary : ∀C∈P,free held C → ∃Z:Finset I,Z.card≤e ∧
-      ∀x∈C,∀y i,G.Adj x y → held y=some i → i∈Z)
+      ∀x∈C,∀y i,H.Adj x y → held y=some i → i∈Z)
     (cells : ∀i,∃M:Finset (Finset V),M.card≤d ∧
-      ∀x y,held x=some i → G.Adj x y → ∀C∈keep held P,y∈C → C∈M)
-    (retained : ∀x y i,held x=none → held y=some i → G.Adj x y → ∀C∈P,x∈C → C∈Q)
+      ∀x y,held x=some i → H.Adj x y → ∀C∈keep held P,y∈C → C∈M)
+    (retained : ∀x y i,held x=none → held y=some i → H.Adj x y → ∀C∈P,x∈C → C∈Q)
     (run : Relation.ReflTransGen (Step G b) P Q) :
-    Relation.ReflTransGen (Step G (max (b+e) d)) (keep held P) (keep held Q):=by
+    Relation.ReflTransGen (Step H (max (b+e) d)) (keep held P) (keep held Q):=by
   classical
   have uP:=earlier held uQ (allRef G b run)
-  apply lift held G G b e d pP uQ (fun _ _ _ _=>Iff.rfl) _ _ run
+  apply lift held H G b e d pP uQ agree _ _ run
   · intro C hC active
-    by_cases touch:∃x∈C,∃y i,G.Adj x y ∧ held y=some i
+    by_cases touch:∃x∈C,∃y i,H.Adj x y ∧ held y=some i
     · obtain ⟨x,hx,y,i,adj,hy⟩:=touch
       obtain ⟨D,hD,dx⟩:=pP.2.2 x
       obtain rfl:=uniqueBlock pQ (retained x y i (active x hx) hy adj D hD dx) hC dx hx
@@ -199,9 +200,9 @@ theorem protect {P Q : Blocks V} (b e d : ℕ) (pP:Partition P) (pQ:Partition Q)
     · exact ⟨∅,Nat.zero_le _,fun x hx y i adj hy=>(touch ⟨x,hx,y,i,adj,hy⟩).elim⟩
   · intro S pS lo hi i
     obtain ⟨M,cap,covers⟩:=cells i
-    have sub : mixed G (FrozenSweep.cell held i) (keep held S)⊆(M:Set (Finset V)):=by
+    have sub : mixed H (FrozenSweep.cell held i) (keep held S)⊆(M:Set (Finset V)):=by
       rintro C ⟨now,bad⟩
-      obtain ⟨x,hx,y,hy,adj⟩:=ContractionStages.touches G bad
+      obtain ⟨x,hx,y,hy,adj⟩:=ContractionStages.touches H bad
       have own:held x=some i:=(Finset.mem_filter.mp hx).2
       apply covers x y own adj C _ hy
       rcases Finset.mem_union.mp now with active|frozen
@@ -213,5 +214,15 @@ theorem protect {P Q : Blocks V} (b e d : ℕ) (pP:Partition P) (pQ:Partition Q)
         exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hD,freeC⟩)
       · exact Finset.mem_union_right _ frozen
     exact ((Set.ncard_le_ncard sub).trans_eq (Set.ncard_coe_finset _)).trans cap
+
+theorem protect {P Q : Blocks V} (b e d : ℕ) (pP:Partition P) (pQ:Partition Q) (uQ:uniform held Q)
+    (boundary : ∀C∈P,free held C → ∃Z:Finset I,Z.card≤e ∧
+      ∀x∈C,∀y i,G.Adj x y → held y=some i → i∈Z)
+    (cells : ∀i,∃M:Finset (Finset V),M.card≤d ∧
+      ∀x y,held x=some i → G.Adj x y → ∀C∈keep held P,y∈C → C∈M)
+    (retained : ∀x y i,held x=none → held y=some i → G.Adj x y → ∀C∈P,x∈C → C∈Q)
+    (run : Relation.ReflTransGen (Step G b) P Q) :
+    Relation.ReflTransGen (Step G (max (b+e) d)) (keep held P) (keep held Q):=
+  protectAcross held G G b e d pP pQ uQ (fun _ _ _ _=>Iff.rfl) boundary cells retained run
 
 end Lax552819Proofs.HoldChain

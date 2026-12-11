@@ -186,16 +186,18 @@ private theorem present (n : Name S X J E m l d) (u : Fin q) (k : Link E J d) (g
 noncomputable def combined (q : ℕ) := SiteCompression.pack (bankZone p hm q wires) ∘ fine p hm cut wires q
 
 include bounded hq in
-theorem collapse (ready : ∀k,enabled wires k=true → ∀n,
+theorem collapseIn (G:SimpleGraph (Points (net p hm d) q))
+    (contained:G≤(BankNetwork.graph (system (net p hm d) q) q)) (ready : ∀k,enabled wires k=true → ∀n,
       ((∃i,(net p hm d).input k i=n) ∨ ∃i,(net p hm d).target k i=n) → q≤cut.take (.signal n))
-    (priorRun : Relation.ReflTransGen (Step (BankNetwork.graph (system (net p hm d) q) q) (m+67))
+    (priorRun : Relation.ReflTransGen (Step G (m+67))
       (singletonPartition _) (parts (fine p hm cut wires q))) :
-    Relation.ReflTransGen (Step (BankNetwork.graph (system (net p hm d) q) q) (m+74))
+    Relation.ReflTransGen (Step G (m+74))
       (parts (fine p hm cut wires q)) (parts (combined p hm cut wires q)):=by
   classical
   apply SiteCompression.compress _ (fine p hm cut wires q) (bankZone p hm q wires)
     (contacts p hm cut wires hq) (affected p hm bounded)
   · intro x y k own adj
+    have adj:=contained adj
     cases x with
     | port z u=>rw [portFree p hm cut wires z u] at own;contradiction
     | bank f j w=>
@@ -206,6 +208,7 @@ theorem collapse (ready : ∀k,enabled wires k=true → ∀n,
         obtain ⟨n,rfl,whereAt⟩:=fromPort p hm adj.symm
         exact ⟨portFree p hm cut wires _ _,hit p hm cut wires hq k on n u (ready k on n whereAt) whereAt⟩
   · intro x y k _ adj own
+    have adj:=contained adj
     cases y with
     | port z u=>rw [portFree p hm cut wires z u] at own;contradiction
     | bank f j w=>
@@ -218,9 +221,18 @@ theorem collapse (ready : ∀k,enabled wires k=true → ∀n,
   · intro k;have:=cost p hm cut wires hq k;omega
   · intro x _
     have low:=endDegree _ priorRun (bag (fine p hm cut wires q) x) (Finset.mem_image_of_mem _ (Finset.mem_univ x))
-    have base:=mass (G:=BankNetwork.graph (system (net p hm d) q) q) (C:=bag (fine p hm cut wires q) x) (P:=parts (fine p hm cut wires q))
+    have base:=mass (G:=G) (C:=bag (fine p hm cut wires q) x) (P:=parts (fine p hm cut wires q))
     have extra:=few p hm bounded (fine p hm cut wires q x)
     omega
+
+include bounded hq in
+theorem collapse (ready : ∀k,enabled wires k=true → ∀n,
+      ((∃i,(net p hm d).input k i=n) ∨ ∃i,(net p hm d).target k i=n) → q≤cut.take (.signal n))
+    (priorRun : Relation.ReflTransGen (Step (BankNetwork.graph (system (net p hm d) q) q) (m+67))
+      (singletonPartition _) (parts (fine p hm cut wires q))) :
+    Relation.ReflTransGen (Step (BankNetwork.graph (system (net p hm d) q) q) (m+74))
+      (parts (fine p hm cut wires q)) (parts (combined p hm cut wires q)):=
+  collapseIn p hm cut wires hq bounded _ (fun _ _ h=>h) ready priorRun
 
 open Lax552819.PortForward
 private theorem projected (p : Plan S X J E m l) (hm : 0<m) (k : Link E J d)

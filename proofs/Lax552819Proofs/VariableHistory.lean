@@ -18,7 +18,7 @@ local notation "sys" => system (net (plan c ix) hm d) q
 local notation "reduced" => RawHistory.remaining (net (plan c ix) hm d) q past
 local notation "hold" => frozen (q:=q) c ix hm past wires
 
-private theorem agree (x y:V c ix hm d q) (free:hold x=none) (free':hold y=none) :
+theorem agree (x y:V c ix hm d q) (free:hold x=none) (free':hold y=none) :
     (BankNetwork.graph sys q).Adj x y ↔ (BankNetwork.graph reduced q).Adj x y:=by
   have freeBank (z:V c ix hm d q) (off:hold z=none) (f:F c n d) (j:Fin q) (w:Bits m):
       z≠.bank f j w ∨ RawHistory.silent past f=false:=by
@@ -40,7 +40,7 @@ private theorem sameHold (x y:V c ix hm d q) (eq:color (q:=q) reduced A x=color 
     | bank=>contradiction
     | port n j=>obtain rfl:p=n:=(Key.port.inj eq).1;rfl
 
-private theorem uniform : HoldChain.uniform hold (parts (color (q:=q) reduced A)):=by
+theorem uniform : HoldChain.uniform hold (parts (color (q:=q) reduced A)):=by
   intro C yes x hx y hy
   obtain ⟨u,_,rfl⟩:=Finset.mem_image.mp yes
   simp only [bag,Finset.mem_filter,Finset.mem_univ,true_and] at hx hy
@@ -68,7 +68,7 @@ private theorem fullAt (B:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n
   have ok:bag (color (q:=q) reduced B) (.port p u)=BankNetwork.full (q:=q) sys p:=BankNetwork.complete (q:=q) reduced B p full u
   exact ok ▸ Finset.mem_image_of_mem _ (Finset.mem_univ _)
 
-private theorem boxAt (B:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n) m l d) (mon:∀p,A.take p≤B.take p)
+theorem boxAt (B:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n) m l d) (mon:∀p,A.take p≤B.take p)
     (S:Blocks (V c ix hm d q)) (part:Partition S)
     (lo:Refines (parts (color (q:=q) reduced A)) S) (hi:Refines S (parts (color (q:=q) reduced B))) (C:Finset (V c ix hm d q))
     (mem:C∈HoldChain.keep hold S) (y:V c ix hm d q) (yx:y∈C) (z:Mark c n d) (atY:pointTo c ix hm past wires z y)
@@ -92,7 +92,7 @@ private theorem boxAt (B:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n)
       exact Finset.disjoint_left.mp (part.2.1 stable inside ne) touch yx
     · change portCell c past wires p=some _ at bad;rw [free] at bad;contradiction
 
-private theorem retype {U K L:Type} {F₁ F₂:Fintype U} {D₁ D₂:DecidableEq U} {K₁ K₂:DecidableEq K} {L₁ L₂:DecidableEq L}
+theorem retype {U K L:Type} {F₁ F₂:Fintype U} {D₁ D₂:DecidableEq U} {K₁ K₂:DecidableEq K} {L₁ L₂:DecidableEq L}
     (G:SimpleGraph U) (b:ℕ) (f:U→K) (g:U→L)
     (run:Relation.ReflTransGen (@Step U D₁ G b) (@parts U K F₁ D₁ K₁ f) (@parts U L F₁ D₁ L₁ g)) :
     Relation.ReflTransGen (@Step U D₂ G b) (@parts U K F₂ D₂ K₂ f) (@parts U L F₂ D₂ L₂ g):=by

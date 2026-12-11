@@ -120,6 +120,9 @@ import Lax552819Proofs.TupleCycles
 import Lax552819Proofs.TwinWriter
 import Lax552819Proofs.UnionMerge
 import Lax552819Proofs.UnionTwin
+import Lax552819Proofs.VariableDelivery.Packing
+import Lax552819Proofs.VariableDelivery.Transport
+import Lax552819Proofs.VariableDelivery
 import Lax552819Proofs.VariableEnds
 import Lax552819Proofs.VariableHistory.Geometry
 import Lax552819Proofs.VariableHistory.Masked

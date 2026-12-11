@@ -45,7 +45,7 @@ def encode (w : Finset E) (k : BaseKey p hm d q) : Link E J d ⊕ (Row E d ⊕ B
   | some (.inr i)=>.inl i
   | none=>.inr (.inr k)
 
-private theorem encoded (w : Finset E) (v:Points (net p hm d) q) :
+theorem encoded (w : Finset E) (v:Points (net p hm d) q) :
     combined p hm cut w q v=encode p hm w (BankNetwork.color _ cut v):=by
   cases v with
   | port n u=>cases n with
@@ -78,7 +78,7 @@ theorem newUniform (old new : Finset E) : HoldChain.uniform (zone (q:=q) p hm ol
   rw [encoded p hm cut new x,encoded p hm cut new y] at eq
   rw [colorTag p hm cut old x,colorTag p hm cut old y,←factor,←factor,eq]
 
-private theorem seenUnion (a b : Finset E) (z : Held E J d) :
+theorem seenUnion (a b : Finset E) (z : Held E J d) :
     selected (a∪b) z=(selected a z || selected b z):=by
   cases z with
   | inl z=>simp [selected]
@@ -122,7 +122,7 @@ theorem after (old new : Finset E) :
   exact ⟨fun eq=>(both y).1.symm.trans ((congrArg _ eq).trans (both x).1),
     fun eq=>(both y).2.symm.trans ((congrArg _ eq).trans (both x).2)⟩
 
-private theorem onRow (w : Finset E) {e : E} {j : Fin (d+1)} {k : Link E J d} (h:(e,j)∈rows k) :
+theorem onRow (w : Finset E) {e : E} {j : Fin (d+1)} {k : Link E J d} (h:(e,j)∈rows k) :
     enabled w k=true ↔ e∈w:=by
   rcases touching k (e,j) h with rfl|rfl
   · induction j using Fin.cases with
@@ -132,7 +132,7 @@ private theorem onRow (w : Finset E) {e : E} {j : Fin (d+1)} {k : Link E J d} (h
     | last=>simp [outgoing,enabled]
     | cast i=>simp [outgoing,enabled]
 
-private theorem classified {e : E} {j : Fin (d+1)} {i : Fin m} {u : Fin q} {f : Family (Link E J d) X l m} {b : Fin q} {a : Bits m}
+theorem classified {e : E} {j : Fin (d+1)} {i : Fin m} {u : Fin q} {f : Family (Link E J d) X l m} {b : Fin q} {a : Bits m}
     (adj:(BankNetwork.graph (system (net p hm d) q) q).Adj (.port (.signal (.relay e j i)) u) (.bank f b a)) :
     ∃k g,f=.ordinary k g ∧ (e,j)∈rows k:=by
   have h:=(BankNetwork.incidence _ _ _ _ _ _).mp adj

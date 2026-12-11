@@ -83,28 +83,21 @@ noncomputable def keyAt (p : Plan S X J E m l) (hm : 0<m) (q : ℕ) (chosen : Fi
   SiteCompression.pack (SiteCompression.zoneAt (q:=q) (system (net p hm d) q) (atRow chosen)) ∘
     BankNetwork.color (system (net p hm d) q) cut
 
-theorem compressCap (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
-    (cut : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) cut cut (fun _=>false))
-    (capacity : ∀place,4*(incident (system (net p hm d) q) cut place).card+1≤m+65) (chosen : Finset (Row E d))
+theorem compactSignals (W:System (Position S X J E m l d) (Family (Link E J d) X l m) m)
+    (allowed:∀f n,W.role f n≠.absent → role (net p hm d) f n≠.absent)
+    (cut:NetworkCut S X J E m l d) (chosen:Finset (Row E d))
     (ready : ∀z∈chosen,∀k:Link E J d,k=incoming z ∨ k=outgoing z →
-      ∀g:Fin (groups m),q≤cut.group (.ordinary k g)) :
-    Relation.ReflTransGen (Step ((PortPhysical.graph (net p hm d) num).edges.comap ((equiv (net p hm d)).trans num)) (m+67))
-      (parts (BankNetwork.color (system (net p hm d) q) cut)) (parts (keyAt p hm q chosen cut)) := by
+      ∀g:Fin (groups m),q≤cut.group (.ordinary k g))
+    (bound:∀v,(mixed (BankNetwork.graph W q) (bag (BankNetwork.color W cut) v) (parts (BankNetwork.color W cut))).ncard+1≤m+65) :
+    Relation.ReflTransGen (Step (BankNetwork.graph W q) (m+67)) (parts (BankNetwork.color W cut))
+      (parts (SiteCompression.pack (SiteCompression.zoneAt (q:=q) W (atRow chosen)) ∘ BankNetwork.color W cut)):=by
   classical
-  let D:=net p hm d
-  let W:=system D q
   let pair (z : Row E d):Finset (Link E J d):={incoming z,outgoing z}
   let supply (z : Row E d):Finset (Family (Link E J d) X l m):=((pair z) ×ˢ (Finset.univ : Finset (Fin (groups m)))).image
     fun a=>Family.ordinary a.1 a.2
   let sites : Family (Link E J d) X l m→Finset (Row E d)
     | .ordinary k _=>rows k
     | .raw ..=>∅
-  have bound (v : Points D q) : (mixed (BankNetwork.graph W q) (bag (BankNetwork.color W cut) v) (parts (BankNetwork.color W cut))).ncard+1≤m+65:=by
-    have general:=BankNetwork.mixedBudget (q:=q) W cut cut (fun _=>false) win (m+65) capacity (fun f=>by
-      have h:=Lax552819.BankModel.source_size D q f;have t:=Lax552819.BankModel.target_size D q f
-      change (sources W f).card+2*(targets W f).card+1≤m+65
-      change (sources W f).card≤m at h;change (targets W f).card≤32 at t;omega)
-    simpa only [Set.union_self] using general (bag (BankNetwork.color W cut) v) (Finset.mem_image_of_mem _ (Finset.mem_univ v))
   have all:=SiteCompression.signals (q:=q) W cut (atRow chosen) supply sites (2*groups m) 2 (m+65) (by
     intro place z own f nz
     obtain ⟨i,eq,hz⟩ : ∃i:Fin m,place=Place.signal (Name.relay z.1 z.2 i) ∧ z∈chosen:=by
@@ -119,7 +112,7 @@ theorem compressCap (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l)
           · next yes => obtain rfl:=Option.some.inj own;exact ⟨i,rfl,yes⟩
           · contradiction
     subst place
-    obtain ⟨k,g,rfl,adj⟩:=ends p hm nz
+    obtain ⟨k,g,rfl,adj⟩:=ends p hm (allowed _ _ nz)
     have which:=touching k z adj
     refine ⟨Finset.mem_image.mpr ⟨(k,g),Finset.mem_product.mpr ⟨?_,Finset.mem_univ _⟩,rfl⟩,ready z hz k which g,adj⟩
     rcases which with rfl|rfl <;> simp [pair]) (by
@@ -135,10 +128,28 @@ theorem compressCap (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l)
       cases k with
       | enter | leave | formula=>simp [sites,rows]
       | next _ _=>exact (Finset.card_insert_le ..).trans (by simp)) bound
-  rw [Lax552819.BankModel.numbered]
   refine Relation.ReflTransGen.mono (fun A B step=>⟨step.1,fun c hc=>(step.2 c hc).trans ?_⟩) _ _ all
   unfold groups
   omega
+
+theorem compressCap (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
+    (cut : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) cut cut (fun _=>false))
+    (capacity : ∀place,4*(incident (system (net p hm d) q) cut place).card+1≤m+65) (chosen : Finset (Row E d))
+    (ready : ∀z∈chosen,∀k:Link E J d,k=incoming z ∨ k=outgoing z →
+      ∀g:Fin (groups m),q≤cut.group (.ordinary k g)) :
+    Relation.ReflTransGen (Step ((PortPhysical.graph (net p hm d) num).edges.comap ((equiv (net p hm d)).trans num)) (m+67))
+      (parts (BankNetwork.color (system (net p hm d) q) cut)) (parts (keyAt p hm q chosen cut)) := by
+  classical
+  let D:=net p hm d
+  let W:=system D q
+  have bound (v : Points D q) : (mixed (BankNetwork.graph W q) (bag (BankNetwork.color W cut) v) (parts (BankNetwork.color W cut))).ncard+1≤m+65:=by
+    have general:=BankNetwork.mixedBudget (q:=q) W cut cut (fun _=>false) win (m+65) capacity (fun f=>by
+      have h:=Lax552819.BankModel.source_size D q f;have t:=Lax552819.BankModel.target_size D q f
+      change (sources W f).card+2*(targets W f).card+1≤m+65
+      change (sources W f).card≤m at h;change (targets W f).card≤32 at t;omega)
+    simpa only [Set.union_self] using general (bag (BankNetwork.color W cut) v) (Finset.mem_image_of_mem _ (Finset.mem_univ v))
+  rw [Lax552819.BankModel.numbered]
+  exact compactSignals p hm W (fun _ _ h=>h) cut chosen ready bound
 
 theorem compress (bounded : Bounded p) (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N)
     (cut : NetworkCut S X J E m l d) (win : Window (system (net p hm d) q) cut cut (fun _=>false))
