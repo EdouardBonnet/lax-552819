@@ -10,7 +10,7 @@ open Lax552819Proofs.ForestOrder Lax552819Proofs.PortCatalogTime Lax552819Proofs
 open Lax552819Proofs.TableWriter Lax552819Proofs.CertificateConversion.Checks
 open Lax253009Proofs.PCPFoundation Lax253009Proofs.PCPFoundation.Complexity Lax253009Proofs.RegisteredBridge
 open Lax434930.PolynomialTime Lax429075.Encoding Lax552819.Algorithms
-variable {X : Type} {enc : X→Word} {games : X→Game} {m A L : ℕ} (hm : 0<m)
+variable {X : Type} {enc : X→Word} {games : X→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m)
   (hl : ∀x,(games x).leftAlphabet≤A) (hr : ∀x,(games x).rightAlphabet≤A) (hg : Writes enc (fun x=>(games x).bits))
 noncomputable def orderAt (x : X):=assemblyOrder hm (hl x) (hr x) L
 
@@ -71,7 +71,7 @@ conclusion: Lax552819.PortNumber.coarse
 ---
 The chosen relay count dominates the number of positions used by the path contraction. Apply the unconditional contraction theorem to this concrete numbering.
 -/
-theorem coarse {g : Game} {m A : ℕ} (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
+theorem coarse {g : Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
     Widths.optimum .twin (PortSchedules.output hm (layout hm hl hr r)) ≤32*m*2^m := by
   apply PortCore.all_games
   have h:=PortCore.relay_bound g m A hl hr
@@ -84,7 +84,7 @@ conclusion: Lax552819.PortNumber.order_time
 ---
 Read the gate and leaf flags of the indexed instructions and count the two filtered sets. Compute the sizes of all vertex types by adding disjoint cases and multiplying independent indices. A polynomial-time compatibility test selects this total or the constant size of the negative graph.
 -/
-theorem order_time {games : Word→Game} {m A : ℕ} (hm : 3≤m) (hl : ∀x,(games x).leftAlphabet≤A)
+theorem order_time {games : Word→Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (r : ℕ) (hg : Poly id Game.bits games) :
     Poly id encodeNat (fun x=>(PortSchedules.output hm (layout hm (hl x) (hr x) r)).n) := by
   classical

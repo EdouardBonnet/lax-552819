@@ -32,7 +32,13 @@ noncomputable def packed {n : ℕ} (shape : Fin n→S) (mark : C→S) :
   (Equiv.subtypeEquiv (pairCode n C) (q:=fun j=>j∈denseSet shape mark) (fun a=>by simp [denseSet])).trans
     (atRank (denseSet shape mark)).toEquiv.symm
 
-variable {g : Game} {m A L : ℕ} (hm : 0<m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A)
+class Catalogues (m A : ℕ) where
+  get {g : Game} (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (t : Test g m) (L : ℕ) :
+    Book t (describe t hl hr) L (solutions (describe t hl hr)).card (atomEquiv t hl hr L)
+
+axiom catalogues_exist (m A : ℕ) : Nonempty (Catalogues m A)
+
+variable {g : Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A)
 abbrev RootTag (m A L : ℕ) := (s : Shape m A)×Forest s L
 abbrev NodeTag (m A L : ℕ) := (s : Shape m A)×LocalSites s L
 
@@ -44,7 +50,7 @@ noncomputable def initialKeys (D : (t : Test g m)→Type) (B : Shape m A→Type)
   ((Equiv.sigmaCongrRight loc).trans (pairTag (fun t=>describe t hl hr) B)).trans
     (Equiv.subtypeEquiv (Equiv.prodCongr (order g m hm) (Equiv.refl _)) (fun a=>by simp [testShape]))
 
-noncomputable def book (t : Test g m) (L : ℕ) := (catalogue t hl hr L).some
+noncomputable def book (t : Test g m) (L : ℕ) := Catalogues.get hl hr t L
 
 noncomputable def rootKeys (L : ℕ) := initialKeys hm hl hr (Retained g m L) (fun s=>Forest s L) (fun t=>(book hl hr t L).tree)
 
@@ -81,12 +87,12 @@ def atomField {V : Type} (o : Order g m L) : Op m (Global g L) V→ℕ
 
 open Lax434930.PolynomialTime Lax429075.Encoding Algorithms
 
-axiom root_time {games : Word→Game} {m A L : ℕ} (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
+axiom root_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (hg : Poly id Game.bits games)
     (j : ∀x,Fin (nroot (games x) m L)) (hj : Poly id PortRead.unary fun x=>(j x).val) :
     Poly id encodeNat (fun x=>((program (assemblyOrder hm (hl x) (hr x) L)).root (j x)).val)
 
-axiom instruction_time {games : Word→Game} {m A L : ℕ} (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
+axiom instruction_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (hg : Poly id Game.bits games)
     (j : ∀x,Fin (nsite (games x) m L)) (hj : Poly id PortRead.unary fun x=>(j x).val) :
     let o x:=assemblyOrder hm (hl x) (hr x) L

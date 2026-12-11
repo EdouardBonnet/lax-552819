@@ -229,9 +229,11 @@ Each field of the record can be read in polynomial time. The endpoint number of 
 % lax end
 
 % lax begin Lax552819.ForestOrder
+% lax begin Lax552819Proofs.ForestOrder.catalogues_exist
 % lax begin Lax552819Proofs.ForestOrder.root_time
 % lax begin Lax552819Proofs.ForestOrder.instruction_time
-For an explicit order, pair each test index with each entry in the fixed catalogue and retain the pairs whose shapes agree. Prefix counts rank and unrank these pairs. At a root, the catalogue returns its vertex. At an internal vertex it returns the index of each child. At a leaf it specifies a test edge whose left endpoint is the required variable. Read that endpoint and combine its index with the function table and the selected value to obtain the global atom index. Each operation takes polynomial time for fixed parameters.
+Choose the tree and vertex bijections from the local catalogue for each test. For an explicit order, pair each test index with each entry in the fixed catalogue and retain the pairs whose shapes agree. Prefix counts rank and unrank these pairs. At a root, the catalogue returns its vertex. At an internal vertex it returns the index of each child. At a leaf it specifies a test edge whose left endpoint is the required variable. Read that endpoint and combine its index with the function table and the selected value to obtain the global atom index. Each operation takes polynomial time for fixed parameters.
+% lax end
 % lax end
 % lax end
 % lax end

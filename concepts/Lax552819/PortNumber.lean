@@ -85,7 +85,7 @@ noncomputable def outputNumber {g : Game} {m L : ℕ} (o : Order g m L) (d q : �
   let s:=signals a (nsite g m L) (nroot g m L) (natom g L)
   physical (names s var j w m (L+1) d) var (links j w d) m q (L+1)
 
-noncomputable def layout {g : Game} {m A : ℕ} (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
+noncomputable def layout {g : Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
     PortSchedules.Layout g m :=
   let o:=assemblyOrder (by omega : 0<m) hl hr (PortConstruction.labelBound m)
   let d:=PortCore.relayCount m A r g.leftSize g.rightSize g.edgeCount
@@ -94,10 +94,10 @@ noncomputable def layout {g : Game} {m A : ℕ} (hm : 3≤m) (hl : g.leftAlphabe
 
 open Lax434930.PolynomialTime Lax429075.Encoding Algorithms
 
-axiom coarse {g : Game} {m A : ℕ} (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
+axiom coarse {g : Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A) (r : ℕ) :
     Widths.optimum .twin (PortSchedules.output hm (layout hm hl hr r)) ≤32*m*2^m
 
-axiom order_time {games : Word→Game} {m A : ℕ} (hm : 3≤m) (hl : ∀x,(games x).leftAlphabet≤A)
+axiom order_time {games : Word→Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (r : ℕ) (hg : Poly id Game.bits games) :
     Poly id encodeNat (fun x=>(PortSchedules.output hm (layout hm (hl x) (hr x) r)).n)
 

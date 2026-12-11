@@ -6,6 +6,15 @@ set_option synthInstance.maxSize 2048
 namespace Lax552819Proofs.ForestOrder
 open Lax552819 Lax552819.ForestOrder PortIndex PortLocal PortAssembly ProjectionGames Directory
 variable {S C : Type} [Fintype C] [DecidableEq S]
+/--
+---
+conclusion: Lax552819.ForestOrder.catalogues_exist
+---
+For each game, test and label bound, take the address bijections supplied by the local catalogue theorem. These choices form a collection for the fixed test size and alphabet bound.
+-/
+theorem catalogues_exist (m A : ℕ) : Nonempty (Catalogues m A) :=
+  ⟨⟨fun hl hr t L=>(Lax552819.PortLocal.catalogue t hl hr L).some⟩⟩
+
 theorem packed_address {n : ℕ} (shape : Fin n→S) (mark : C→S)
     (a : {a : Fin n×C // shape a.1=mark a.2}) :
     (atRank (denseSet shape mark) ((packed shape mark) a)).val=pairCode n C a.val := by
@@ -19,7 +28,7 @@ theorem packed_rank {n : ℕ} (shape : Fin n→S) (mark : C→S)
   rw [←packed_address shape mark a]
   exact Directory.rank _ _
 
-variable {g : Game} {m A L : ℕ} (hm : 0<m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A)
+variable {g : Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : g.leftAlphabet≤A) (hr : g.rightAlphabet≤A)
 noncomputable def rootSite (i : Root g m L) : Site g m L := ⟨i,PortTrees.root (height i.1) i.2.val⟩
 
 noncomputable def localRoot (z : RootTag m A L) : NodeTag m A L :=
@@ -233,7 +242,7 @@ theorem encodePair (hi : Counts enc (fun x=>(a x).val.1.val))
 
 omit sc
 
-variable {X : Type} {games : X→Game} {enc : X→Word} {m A L : ℕ} (hm : 0<m)
+variable {X : Type} {games : X→Game} {enc : X→Word} {m A L : ℕ} [Catalogues m A] (hm : 0<m)
     (hl : ∀x,(games x).leftAlphabet≤A) (hr : ∀x,(games x).rightAlphabet≤A)
     (hg : Writes enc (fun x=>(games x).bits))
 
@@ -318,7 +327,7 @@ conclusion: Lax552819.ForestOrder.root_time
 ---
 Decode the root rank into a test and a member of its finite local catalogue. Replace that member with its root vertex, then count the retained vertex addresses before the resulting pair. The local catalogue bijection preserves the actual root of the numbered program.
 -/
-theorem root_time {games : Word→Game} {m A L : ℕ} (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
+theorem root_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (hg : Poly id Game.bits games)
     (j : ∀x,Fin (nroot (games x) m L)) (hj : Poly id PortRead.unary fun x=>(j x).val) :
     Poly id encodeNat (fun x=>((program (assemblyOrder hm (hl x) (hr x) L)).root (j x)).val) := by
@@ -333,7 +342,7 @@ conclusion: Lax552819.ForestOrder.instruction_time
 ---
 Decode the site rank. The local catalogue gives its instruction type and each child. At a leaf, locate an incident test edge whose endpoint has the required local rank. Read its actual left endpoint, then combine its index, the finite function table and the selected value in mixed radix to obtain the global literal address.
 -/
-theorem instruction_time {games : Word→Game} {m A L : ℕ} (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
+theorem instruction_time {games : Word→Game} {m A L : ℕ} [Catalogues m A] (hm : 0<m) (hl : ∀x,(games x).leftAlphabet≤A)
     (hr : ∀x,(games x).rightAlphabet≤A) (hg : Poly id Game.bits games)
     (j : ∀x,Fin (nsite (games x) m L)) (hj : Poly id PortRead.unary fun x=>(j x).val) :
     let o x:=assemblyOrder hm (hl x) (hr x) L
