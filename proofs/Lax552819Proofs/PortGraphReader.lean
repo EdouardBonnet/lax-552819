@@ -11,7 +11,7 @@ private theorem outputOfPossible {g : Game} {m : ℕ} (hm : 3≤m) (s : PortSche
     PortSchedules.output hm s=PortAssembly.output s.order (by omega) s.length (2^m) s.numbering :=
   if_pos yes
 
-private theorem graphOfGame {games : Word→Game} {m A L : ℕ} [Catalogues m A] (pos : 0<m)
+theorem graphOfGame {games : Word→Game} {m A L : ℕ} [Catalogues m A] (pos : 0<m)
     (hl : ∀x,(games x).leftAlphabet≤A) (hr : ∀x,(games x).rightAlphabet≤A) (d : Word→ℕ) (q : ℕ) (x : Word) :
     let D:=gameData pos hl hr (L:=L) d
     let o:=orderAt pos hl hr (L:=L) x
@@ -20,7 +20,7 @@ private theorem graphOfGame {games : Word→Game} {m A L : ℕ} [Catalogues m A]
   dsimp only [Data.model,Data.num,gameData,Data.port,Data.vars,Data.atom,Data.link,Data.wire,Data.gate,Data.sig,
     outputNumber,PortAssembly.output]
 
-private theorem chosenGraph {games : Word→Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m)
+theorem chosenGraph {games : Word→Game} {m A : ℕ} [Catalogues m A] (hm : 3≤m)
     (hl : ∀x,(games x).leftAlphabet≤A) (hr : ∀x,(games x).rightAlphabet≤A) (r : ℕ) (x : Word) (yes : Possible (games x) m) :
     let pos:=Nat.lt_of_lt_of_le (by decide : 0<3) hm
     let L:=PortConstruction.labelBound m

@@ -184,6 +184,19 @@ private theorem port_contact {v w : VertexName S X J E m l d q} {s : Ports (Site
     cases w <;> contradiction
   | bank | raw => contradiction
 
+noncomputable def physicalBounds (bounded : Bounded p) :
+    BankCoarse.Bounds ((PortPhysical.graph (net p hm d) num).edges.comap num)
+      (label (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (d:=d) (q:=q)) (2*m*q+q+m+7*m+l) := by
+  classical
+  refine ⟨bankNeighbors p hm q,portBanks p hm bounded,?_,?_,?_,?_⟩
+  · intro b;exact (bank_size p hm b).trans (by omega)
+  · intro s;exact (port_size p hm bounded s).trans (by omega)
+  · intro v w b eq h
+    exact bank_contact p hm eq ((Lax552819Proofs.PortPhysical.numbered (net p hm d) num v w).mp h).2
+  · intro v w s eq h
+    exact port_contact p hm bounded eq ((Lax552819Proofs.PortPhysical.numbered (net p hm d) num v w).mp h).2
+
+
 /--
 ---
 conclusion: Lax552819.PortCoarse.physical
@@ -194,15 +207,7 @@ theorem physical (bounded : Bounded p) :
     Relation.ReflTransGen (Step ((PortPhysical.graph (net p hm d) num).edges.comap num)
       (2*(2*m*q+q+m+7*m+l)+1)) (singletonPartition _)
       (parts (label (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (d:=d) (q:=q))) := by
-  classical
-  apply Lax552819.BankCoarse.coalesce
-  refine ⟨bankNeighbors p hm q,portBanks p hm bounded,?_,?_,?_,?_⟩
-  · intro b;exact (bank_size p hm b).trans (by omega)
-  · intro s;exact (port_size p hm bounded s).trans (by omega)
-  · intro v w b eq h
-    exact bank_contact p hm eq ((Lax552819Proofs.PortPhysical.numbered (net p hm d) num v w).mp h).2
-  · intro v w s eq h
-    exact port_contact p hm bounded eq ((Lax552819Proofs.PortPhysical.numbered (net p hm d) num v w).mp h).2
+  exact Lax552819.BankCoarse.coalesce _ _ (physicalBounds p hm num bounded)
 
 
 variable {g : ProjectionGames.Game}

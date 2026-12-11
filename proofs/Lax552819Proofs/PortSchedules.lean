@@ -1,3 +1,5 @@
+import Lax552819.PortClock
+import Lax552819.PortPositive
 import Lax552819.PortSchedules
 import Lax552819.CertificateConversion
 import Lax552819Proofs.UnionTwin
@@ -58,6 +60,34 @@ private theorem coarse_cap {m c d : ℕ} (r : ℕ) (hm : 0<m) (hc : c≤m) (boun
        _ ≤ (2^(4*m))^r*2 := by omega
        _ = 2^((4*m)*r+1) := by rw [pow_succ,←pow_mul]
        _ ≤ _ := Nat.pow_le_pow_right (by decide) (by nlinarith)
+
+/--
+---
+conclusion: Lax552819.PortSchedules.contractions
+---
+Use the verified polynomial-time coarse family for every game. On a perfect game the sharp sequence is on exactly the same numbered graph. Taking the maximum of the two absolute constants gives the common width parameter.
+-/
+theorem contractions : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a : ℕ, 0<a ∧
+    ∀ m ≥ m₀, ∀ hm : 3≤m, ∀ (games : Word→Game) (alphabet : ℕ), Algorithms.Poly id Game.bits games →
+    (∀x,(games x).leftAlphabet≤alphabet ∧ (games x).rightAlphabet≤alphabet) →
+    ∃ (layout : ∀ x,Layout (games x) m) (s : Contractions games m r c a), ∀ x,s.family.graph x=output hm (layout x) := by
+  obtain ⟨c,m₀,_,positive⟩:=Lax552819.PortPositive.perfect
+  refine ⟨max 32 c,m₀,by omega,?_⟩
+  intro r hr
+  obtain ⟨a,ha,make⟩:=positive r hr
+  refine ⟨a,ha,?_⟩
+  intro m hm hm₃ games A writer limits
+  obtain ⟨cat⟩:=ForestOrder.catalogues_exist m A
+  let : ForestOrder.Catalogues m A:=cat
+  let left x:=(limits x).1
+  let right x:=(limits x).2
+  let layout x:=PortNumber.layout hm₃ (left x) (right x) r
+  obtain ⟨f,graph,coarse⟩:=Lax552819.PortClock.coarse_family hm₃ left right r writer
+  refine ⟨layout,⟨f,fun x=>(coarse x).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (le_max_left ..))),?_⟩,graph⟩
+  intro x yes
+  rw [graph x]
+  obtain ⟨d,s,bound,balls⟩:=make m hm hm₃ A (games x) (left x) (right x) yes
+  exact ⟨d,s,bound.trans (Nat.add_le_add_left (le_max_right ..) _),balls⟩
 
 /--
 ---

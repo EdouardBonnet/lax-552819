@@ -83,6 +83,56 @@ private theorem whole_last {Z} (hz : Z∈parts label) (w : V) (hw : w∈Z) (b : 
   rw [←member.mp hw,eq]
 
 include bd in
+theorem firstBudget : ∀C∈parts (first label),
+    (mixed G C (singletonPartition V)).ncard+(mixed G C (parts (first label))).ncard+1≤2*d+1 := by
+  classical
+  have hp:=Lax552819Proofs.GridStrips.partition_parts (first label)
+  intro C hC
+  obtain ⟨v,rfl⟩:=class_parts _ hC
+  cases e : label v with
+  | inl b =>
+    simp only [first,e,bank_same]
+    have left := bank_mixed G label bd b _ Lax228581Proofs.Main.isPartitionFamily_singletonPartition
+    have right := bank_mixed G label bd b _ hp
+    omega
+  | inr p =>
+    have single : first label v=.inr v := by simp [first,e]
+    rw [single,port_single label v p e]
+    have left : mixed G {v} (singletonPartition V)=∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro Z ⟨hz,bad⟩
+      obtain ⟨w,_,rfl⟩:=Finset.mem_image.mp hz
+      by_cases edge : G.Adj v w
+      · exact bad (.inl (by simpa using edge))
+      · exact bad (.inr (by simpa using edge))
+    have right:=port_mixed G label bd (C:={v}) (p:=p) (by simpa using e) _ (fun Z h=>whole_first label h)
+    rw [left,Set.ncard_empty];omega
+
+include bd in
+theorem secondBudget : ∀C∈parts label,
+    (mixed G C (parts (first label))).ncard+(mixed G C (parts label)).ncard+1≤2*d+1 := by
+  classical
+  have hp:=Lax552819Proofs.GridStrips.partition_parts (first label)
+  have hq:=Lax552819Proofs.GridStrips.partition_parts label
+  intro C hC
+  obtain ⟨v,rfl⟩:=class_parts _ hC
+  cases e : label v with
+  | inl b =>
+    have left:=bank_mixed G label bd b _ hp
+    have right:=bank_mixed G label bd b _ hq
+    omega
+  | inr p =>
+    have incl (v : V) (h : v∈block label (.inr p)) := member.mp h
+    have left:=port_mixed G label bd incl _ (fun Z h=>whole_first label h)
+    have right:=port_mixed G label bd incl _ (fun Z h=>whole_last label h)
+    omega
+
+theorem first_refines {x y : V} (h : first label x=first label y) : label x=label y := by
+  cases ex : label x <;> cases ey : label y <;> simp [first,ex,ey] at h
+  · exact congrArg Sum.inl h
+  · subst y;exact ex.symm.trans ey
+
+include bd in
 /--
 ---
 conclusion: Lax552819.BankCoarse.coalesce
@@ -99,44 +149,10 @@ theorem coalesce : Relation.ReflTransGen (Step G (2*d+1)) (singletonPartition V)
       obtain ⟨v,_,rfl⟩:=Finset.mem_image.mp hC
       obtain ⟨Z,hZ,hv⟩:=hp.2.2 v
       exact ⟨Z,hZ,Finset.singleton_subset_iff.mpr hv⟩
-    · intro C hC
-      obtain ⟨v,rfl⟩:=class_parts _ hC
-      cases e : label v with
-      | inl b =>
-        simp only [first,e,bank_same]
-        have left := bank_mixed G label bd b _ Lax228581Proofs.Main.isPartitionFamily_singletonPartition
-        have right := bank_mixed G label bd b _ hp
-        omega
-      | inr p =>
-        have single : first label v=.inr v := by simp [first,e]
-        rw [single,port_single label v p e]
-        have left : mixed G {v} (singletonPartition V)=∅ := by
-          apply Set.eq_empty_iff_forall_notMem.mpr
-          intro Z ⟨hz,bad⟩
-          obtain ⟨w,_,rfl⟩:=Finset.mem_image.mp hz
-          by_cases edge : G.Adj v w
-          · exact bad (.inl (by simpa using edge))
-          · exact bad (.inr (by simpa using edge))
-        have right:=port_mixed G label bd (C:={v}) (p:=p) (by simpa using e) _ (fun Z h=>whole_first label h)
-        rw [left,Set.ncard_empty];omega
+    · exact firstBudget G label bd
   apply fromSingles.trans
   apply ContractionStages.interpolate G _ _ _ hp hq
-  · apply mono_parts_key
-    intro x y h
-    cases ex : label x <;> cases ey : label y <;> simp [first,ex,ey] at h
-    · exact congrArg Sum.inl h
-    · subst y;exact ex.symm.trans ey
-  · intro C hC
-    obtain ⟨v,rfl⟩:=class_parts _ hC
-    cases e : label v with
-    | inl b =>
-      have left:=bank_mixed G label bd b _ hp
-      have right:=bank_mixed G label bd b _ hq
-      omega
-    | inr p =>
-      have incl (v : V) (h : v∈block label (.inr p)) := member.mp h
-      have left:=port_mixed G label bd incl _ (fun Z h=>whole_first label h)
-      have right:=port_mixed G label bd incl _ (fun Z h=>whole_last label h)
-      omega
+  · exact mono_parts_key (first label) label (fun _ _ h=>first_refines label h)
+  · exact secondBudget G label bd
 
 end Lax552819Proofs.BankCoarse

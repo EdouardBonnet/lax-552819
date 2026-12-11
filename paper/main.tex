@@ -38,7 +38,7 @@ All graphs in the theorem statements are finite, simple, undirected, and nonempt
 
 % lax begin Lax552819.TheoremA
 \begin{theorem}[gap in the true optimum]
-\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. The remaining input gives the sharper contraction on satisfying games and a polynomial-time writer for the unconditional certificate. See Sections 2 through 6.}
+\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. Lean writes the unconditional certificate in polynomial time. The remaining input gives the sharper contraction on satisfying games. See Sections 2 through 6.}
 There are positive absolute constants \(a,b\) and an integer \(k_0\) such that the following holds for every integer \(k\ge k_0\). For either choice \(p=\operatorname{tww}\) or \(p=\operatorname{mw}_1\), it is NP-hard to distinguish
 \[
                  p(G)=k
@@ -55,7 +55,7 @@ Sections 3--6 prove the theorem.
 
 % lax begin Lax552819.TheoremB
 \begin{theorem}[other finite radii]
-\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The open Lean dependency asks for the global port contraction and its polynomial-time writer. Lean verifies the conversion to a radius-r certificate.}
+\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The open Lean dependency asks for the satisfying contraction with linear red-ball size at each fixed radius. Lean verifies the conversion to a radius-r certificate.}
 For every fixed positive integer \(r\) there are \(c_r>0\) and \(k_r\) such that for every fixed integer \(k\ge k_r\) it is NP-hard to distinguish
 \[
                  \operatorname{mw}_r(G)\le k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean verifies a full contraction of width at most $32m2^m$. Its polynomial-time writer and the sharper contraction and red-ball bounds on satisfying inputs remain open. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean writes the entire graph and a full contraction of width at most $32m2^m$ in polynomial time. The sharper contraction on satisfying inputs must still be verified through the release and cleanup, together with its red-ball bound. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -277,7 +277,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortSchedules.contractions. The numbered graph, the contraction through the collector and all guards, and soundness are verified. The remaining statement asks for a polynomially written coarse contraction and a satisfying contraction with the global red-degree and red-ball bounds.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortPositive.perfect. The numbered graph and its unconditional certificate have verified polynomial-time writers. The satisfying contraction reaches the collector and all guards. Its release, cleanup and full red-ball bound remain open.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -549,6 +549,15 @@ A schedule may contain a round that leaves the partition unchanged, for example 
 % lax end
 % lax end
 
+% lax begin Lax552819.PortClock
+% lax begin Lax552819Proofs.PortClock.coarse_family
+% lax begin Lax552819Proofs.PortClock.available
+For the complete coarse certificate, a vertex number determines its bank, signal or coordinate block. Two passes first collect individual banks and then collect all blocks with the same destination. Further ticks route each wire along the core and fold the resulting path to one block. At every tick the input word, vertex number and tick determine a block label in polynomial time. The resulting transducer writes the binary sequence on the very same numbered graph as the decoder. Its width is at most $32m2^m$ on every input, including the fixed output for an impossible test.
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.PortPositive
 \textbf{Balls at finite radius.} For every fixed \(r\ge1\), every radius-\(r\) red ball of the satisfying sequence has \(O_r(m)\) blocks. Here are the details needed in addition to the preceding degree checks.
 
 \begin{enumerate}
@@ -557,8 +566,11 @@ A schedule may contain a round that leaves the partition unchanged, for example 
 \item During restoration of exterior paths, each core piece and its merger subtree attach by one root edge to the upper binary tree. A ball meets \(O_r(1)\) pieces in the absence of unabsorbed paths. A formula piece and its subtree together contain \(O(m)\) vertices. In a variable piece with its merger subtree the combined block is the only possible vertex of unbounded support degree, of degree \(O(m)\). This remains true when coalescing the coordinates and pruning the tree. Each core part has at most two tree contacts. A ball that encounters the exceptional vertex lies within radius \(2r\) of it, which contains \(O_r(m)\) vertices. Mergers between pieces start only after all individual pieces are contracted. Previously absorbed paths use only tree edges and private contacts. A still-long path contributes \(O(r)\) visible interior vertices per reachable end and at most three such paths end at a vertex. No traversal can reach its opposite end. The single path being shortened or absorbed adds at most \(O(r)\) of its own vertices to a ball and can lead into the old graph at at most two attachment points. Adding the two old radius-\(r\) balls preserves the bound. Finally, restriction only deletes red edges.
 
 \end{enumerate}
+% lax end
+% lax begin Lax552819Proofs.PortSchedules.contractions
 % lax begin Lax552819Proofs.PortSchedules.construct
-The verified decoding implication supplies the soundness field of the port reduction. The global contraction statement supplies the remaining upper bounds and the polynomially written contraction.
+The polynomial-time coarse writer and the sharp contraction on a perfect input use the same numbering. Taking the maximum of their absolute constants gives a common width parameter. The decoding implication supplies the soundness field of the reduction.
+% lax end
 % lax end
 % lax begin Lax552819Proofs.PortSchedules.build
 The common binary conversion supplies both merge-width certificate writers. If the coarse red degree is at most $cm2^m$ with $m\ge c$, its radius-$r$ construction width is at most $2^{(4r+1)m}$. On a perfect labeling the red-ball bound $a_r m$ gives construction width at most $a_r m+1$.

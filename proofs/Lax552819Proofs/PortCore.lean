@@ -44,7 +44,7 @@ private def unpath (e : E) (j : Fin (2*d+3)) : Block S X J E m l d :=
   if odd : j.val%2=1 then .inr (.site (.inr (e,⟨j.val/2,by omega⟩))) else
     .inl (.inl (.next e ⟨(j.val-2)/2,by omega⟩))
 
-private theorem distinct (f : Core S X J m l→ℕ) (inj : Function.Injective f) :
+theorem distinct (f : Core S X J m l→ℕ) (inj : Function.Injective f) :
     Function.Injective (place (E:=E) (d:=d) f) := by
   classical
   let _ : Nonempty (Core S X J m l):=⟨.spare⟩
@@ -139,9 +139,28 @@ theorem column_eq : column m l=3*l+m+2 := by
   simp only [Fintype.card_sum,Fintype.card_fin,Fintype.card_unit]
   omega
 
+def slotCode : Slot m l→ℕ
+  | .main=>0
+  | .rawPort b=>1+b.val
+  | .rawBank b=>1+l+b.val
+  | .guard b=>1+2*l+b.val
+  | .gate=>1+3*l
+  | .pin i=>2+3*l+i.val
+
+theorem slot_injective : Function.Injective (slotCode (m:=m) (l:=l)) := by
+  intro a b eq
+  cases a <;> cases b <;> simp [slotCode] at eq ⊢ <;> first | exact Fin.ext (by omega) | omega
+
+class LaneOrder (X : Type) [Fintype X] (l v f n : ℕ) where
+  rank : Lane (Signal X l v f n) X ≃ Fin (numLanes X l v f n)
+
+variable [ord : LaneOrder X l v f n]
+
 noncomputable def lane (c : Program X m l v f) (z : CoreOf c n) : ℕ :=
-  (Fintype.equivFin _ (address c z).1).val
-noncomputable def offset (c : Program X m l v f) (z : CoreOf c n) : Fin (column m l) := Fintype.equivFin _ (address c z).2
+  (ord.rank (address c z).1).val
+noncomputable def offset (c : Program X m l v f) (z : CoreOf c n) : Fin (column m l) := ⟨slotCode (address c z).2,by
+  rw [column_eq]
+  cases (address c z).2 <;> simp only [slotCode] <;> omega⟩
 noncomputable def number (c : Program X m l v f) (z : CoreOf c n) := lane c z * column m l + (offset c z).val
 
 omit [DecidableEq X] in
@@ -156,11 +175,11 @@ theorem number_inj (c : Program X m l v f) : Function.Injective (number (n:=n) c
   have lanes : lane c a=lane c b := by rw [←division c a,←division c b,eq]
   have inner:(offset c a).val=(offset c b).val:= by simpa only [number,lanes,Nat.add_right_inj] using eq
   apply address_inj c
-  exact Prod.ext ((Fintype.equivFin _).injective (Fin.ext lanes)) ((Fintype.equivFin _).injective (Fin.ext inner))
+  exact Prod.ext (ord.rank.injective (Fin.ext lanes)) (slot_injective inner)
 
 omit [DecidableEq X] in
 theorem room (c : Program X m l v f) (z : CoreOf c n) : number c z<length X l v f n m := by
-  have h:lane c z+1≤numLanes X l v f n:=(Fintype.equivFin _ (address c z).1).isLt
+  have h:lane c z+1≤numLanes X l v f n:=(ord.rank (address c z).1).isLt
   have scaled:=Nat.mul_le_mul_right (column m l) h
   rw [Nat.add_mul,Nat.one_mul] at scaled
   have last:=(offset c z).isLt
@@ -228,7 +247,7 @@ omit [DecidableEq X] in
 private theorem com (a b : CoreOf c n) (same : (address c a).1=(address c b).1) :
     number c a/column m l=number c b/column m l := by
   rw [division,division]
-  exact congrArg (fun z=> (Fintype.equivFin _ z).val) same
+  exact congrArg (fun z=>(ord.rank z).val) same
 
 private theorem input (e : Link (Wire c n) (Gate c) d) (i : Fin m) :
     con (wires c ix d long) (fun z=>z/column m l)
@@ -254,7 +273,7 @@ private theorem output (e : Link (Wire c n) (Gate c) d) (i : Fin ((net (plan c i
     exact .inr ⟨rfl,rfl⟩
   | formula j => exact com c _ _ rfl
 
-private theorem arc (u z : PortProgram.V c n d q) (hit : relation (net (plan c ix) hm d) u z) :
+theorem arc (u z : PortProgram.V c n d q) (hit : relation (net (plan c ix) hm d) u z) :
     con (wires c ix d long) (fun z=>z/column m l) (code c q u) (code c q z) := by
   cases u with
   | bank e g j w =>
@@ -274,7 +293,7 @@ private theorem arc (u z : PortProgram.V c n d q) (hit : relation (net (plan c i
     | raw | bank | spare => contradiction
   | state | coordinate | spare => contradiction
 
-private theorem reverse {Z : Type} {len : ℕ} (r : Routes Z len) (piece : ℕ→ℕ) (a b : Named Z len) (h : con r piece a b) :
+theorem reverse {Z : Type} {len : ℕ} (r : Routes Z len) (piece : ℕ→ℕ) (a b : Named Z len) (h : con r piece a b) :
     con r piece b a := by
   cases a with
   | core => cases b with
@@ -285,6 +304,7 @@ private theorem reverse {Z : Type} {len : ℕ} (r : Routes Z len) (piece : ℕ�
     | path => exact ⟨h.1.symm,h.2.2,h.2.1⟩
 
 
+omit ord in
 /--
 ---
 conclusion: Lax552819.PortCore.finish
@@ -296,6 +316,7 @@ theorem finish (long : length X l v f n m≤2*d+2) (edges : PortParents.TreeEdge
       (max (column m l+4+3) 6)) (parts (PortCoarse.label (S:=Signal X l v f n) (X:=X)
         (J:=Gate c) (E:=Wire c n) (m:=m) (l:=l) (d:=d) (q:=q))) Q ∧ Q.card≤1 := by
   classical
+  let : LaneOrder X l v f n:=⟨Fintype.equivFin _⟩
   let G := (PortPhysical.graph (net (plan c ix) hm d) num).edges.comap num
   let piece:=fun z=>z/column m l
   have adj (x y : PortProgram.V c n d q) (edge : G.Adj x y) :

@@ -7,9 +7,9 @@ type: lemma
 ---
 For a possible family of tests, choose the orders of the formula addresses
 and a length for the relay paths in the explicit graph. An impossible
-test gives the fixed negative output. It remains to construct the
-polynomial-time certificates and bound the widths of the positive
-schedules on these graphs.
+test gives the fixed negative output. The explicit polynomial-time certificate handles every game.
+On perfectly labeled games the sharper sequence supplies both red-degree
+and finite-radius ball bounds.
 -/
 
 set_option synthInstance.maxSize 1024
