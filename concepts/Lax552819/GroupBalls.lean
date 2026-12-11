@@ -16,8 +16,7 @@ def ordinary (K : SimpleGraph I) (major : I→Prop) : SimpleGraph I where
   symm:=⟨fun _ _ h=>⟨h.1.symm,h.2.2,h.2.1⟩⟩
   loopless:=⟨fun _ h=>K.irrefl h.1⟩
 
-variable [Fintype I] [DecidableEq I] [DecidableEq U]
-axiom linear (H : SimpleGraph U) (K : SimpleGraph I) (tag : U→I) (cell : I→Finset U) (major : I→Prop)
+axiom linear {U I : Type} [Fintype I] [DecidableEq I] [DecidableEq U] (H : SimpleGraph U) (K : SimpleGraph I) (tag : U→I) (cell : I→Finset U) (major : I→Prop)
     (step : ∀x y,H.Adj x y → (tag x=tag y ∨ K.Adj (tag x) (tag y)) ∧ y∈cell (tag y))
     (r m D A T B : ℕ) (hm : 0<m)
     (apart : ∀h k,major h → major k → k∈ball K h (2*r) → h=k)

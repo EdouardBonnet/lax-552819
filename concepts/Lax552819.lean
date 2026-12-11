@@ -81,3 +81,4 @@ import Lax552819.TheoremC
 import Lax552819.TimedWriter
 import Lax552819.TupleCycles
 import Lax552819.Widths
+import Lax552819.WireBanks

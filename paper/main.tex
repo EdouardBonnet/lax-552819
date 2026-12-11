@@ -453,8 +453,14 @@ When a path is ready, its internal signal ports may be merged with each other on
 % lax begin Lax552819.RelayCompression
 % lax begin Lax552819Proofs.RelayCompression.live
 % lax begin Lax552819Proofs.RelayCompression.perfect
-At the end of the forward pass, Lean contracts the $m$ ports at every internal relay of every wire whose two ends are ready. A relay touches just its preceding and following links, and each operated bank group contributes at most 2 blocks. A bank can gain at most 2 new signal blocks. The resulting width is at most $m+67$. This single partition compresses the relays on every private guard wire and every selected raw wire. A finite-radius proof also needs control of the intermediate partitions as the arms are delivered.
+At the end of the forward pass, Lean contracts the $m$ ports at every internal relay of every wire whose two ends are ready. A relay touches just its preceding and following links, and each operated bank group contributes at most 2 blocks. A bank can gain at most 2 new signal blocks. The resulting width is at most $m+67$. This single partition compresses the relays on every private guard wire and every selected raw wire.
 % lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.WireBanks
+% lax begin Lax552819Proofs.WireBanks.perfect
+With these relay signals compressed, the banks of an end link meet at most $m$ ready terminal ports and 1 relay block. The banks of a middle link meet at most 2 relay blocks. Combining the banks of all delivered links gives a common binary prefix of width at most $m+74$. Each internal relay signal and each link of a delivered wire now occupies 1 block. To obtain the finite-radius bound, the corresponding compressions have to be interleaved with delivery.
 % lax end
 % lax end
 
