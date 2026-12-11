@@ -3,7 +3,7 @@ import Lax552819Proofs.GridFinish
 import Lax228581Proofs.Main
 import Mathlib.Tactic
 
-set_option synthInstance.maxSize 256
+set_option synthInstance.maxSize 1024
 namespace Lax552819Proofs.GridSchedule
 
 open Lax552819.Widths Lax552819.GridPhysical Lax552819.GridInstance Lax552819.GridNormal Lax552819.GridReduction
@@ -55,11 +55,35 @@ private theorem finish_cost (t n m : ℕ) (nle : n≤6*2^t) (mle : m≤8*2^t) :
   change _ ≤ (128*S+8)*allowance t
   nlinarith
 
+private theorem forward_cost (t n m : ℕ) (ht : 0<t) (hn : n≤6*2^t) (hm : m≤8*2^t) :
+    let H := height t
+    let K := 4*(24*t)
+    2*(Lax552819.GridGateStates.gateBudget H n m K (4^t)+H*K^8+8*K+3*H)+1 ≤ 256*allowance t := by
+  intro H K
+  have xh : 2^t≤H := Nat.pow_le_pow_left (by decide) _
+  have h0 : 0<H := by dsimp [H,height];positivity
+  have k0 : 0<K := by dsimp [K];omega
+  have k8 : K≤K^8 := by simpa only [pow_one] using Nat.pow_le_pow_right k0 (by decide : 1≤8)
+  have square : 2^t*(4^t)^2=H := by
+    dsimp [H,height]; rw [pow_two,←Nat.mul_pow,←Nat.mul_pow]
+  have px : m*(4^t)^2≤8*H := calc
+    _ ≤ (8*2^t)*(4^t)^2 := Nat.mul_le_mul_right _ hm
+    _ = _ := by rw [Nat.mul_assoc,square]
+  have total : 2*H+3*n+m+10≤38*H := by omega
+  have ord := Nat.mul_le_mul total k8
+  have cls := Nat.mul_le_mul px k8
+  have less := Nat.mul_le_mul h0 k8
+  have a1 : H+H*K^8 ≤ allowance t := by
+    have eq : K=codeLength t := by unfold codeLength;dsimp [K];omega
+    rw [eq];unfold allowance;exact Nat.le_add_right _ _
+  unfold Lax552819.GridGateStates.gateBudget
+  nlinarith [Nat.mul_le_mul_left 256 a1]
+
 /--
 ---
 conclusion: Lax552819.SATGrid.satisfying
 ---
-Read an assignment of the normalized formula. Start with its chosen strips and segment parts. The middle prefix leads to the coarse coordinate keys. Fold the remaining base digits and finish by arbitrary merges of the label blocks. Their number and the cost of the fold fit the dyadic allowance because the normalized dimensions are linear in $2^t$. Relabel the sequence by the same numbering as the graph writer.
+Read an assignment of the normalized formula. Start with its chosen strips and segment parts. Group the selected gates up to the output and marker leaves. The remaining middle prefix leads to the coarse coordinate keys. Fold the remaining base digits and finish by arbitrary merges of the label blocks. Their number and the cost of the fold fit the dyadic allowance because the normalized dimensions are linear in $2^t$. Relabel the sequence by the same numbering as the graph writer.
 -/
 theorem satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ : 0<t₀, ∀ x : Word,
     x ∈ SAT →
@@ -67,7 +91,7 @@ theorem satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ 
     optimum .twin (output A t₀ h₀ x) ≤ c*(32^t+32^t*(codeLength t)^8+(4^t)^2*codeLength t) := by
   classical
   obtain ⟨c,middle⟩ := Lax552819.SATGrid.middle
-  let cap := max c (128*Fintype.card Lax552819.GridLate.Shape+8)
+  let cap := max c (128*Fintype.card Lax552819.GridLate.Shape+256)
   refine ⟨cap,?_⟩
   intro A hA t₀ h₀ x yes t
   have ht : 0<t := h₀.trans_le (le_max_left ..)
@@ -80,19 +104,21 @@ theorem satisfying : ∃ c : ℕ, ∀ A : ℕ, 0<A → ∀ t₀ : ℕ, ∀ h₀ 
   let G := native (q:=64^t) hH hk C F
   let d := cap*allowance t
   have allowanceH : height t ≤ allowance t := by unfold height allowance; omega
-  have eight : 8≤cap := (by omega : 8≤128*Fintype.card Lax552819.GridLate.Shape+8).trans (le_max_right ..)
+  have eight : 8≤cap := (by omega : 8≤128*Fintype.card Lax552819.GridLate.Shape+256).trans (le_max_right ..)
   have cap1 : 6*height t+1 ≤ d := calc
     _ ≤ 8*height t := by omega
     _ ≤ d := Nat.mul_le_mul eight allowanceH
   have cap2 : c*allowance t≤d := Nat.mul_le_mul_right _ (le_max_left ..)
   have cap3 : 2*Lax552819.GridLate.cost (height t) (nvars x) (nclauses x)+1 ≤ d :=
-    (finish_cost t _ _ hn hm).trans (Nat.mul_le_mul_right _ (le_max_right ..))
+    (finish_cost t _ _ hn hm).trans (Nat.mul_le_mul_right _ ((by omega : 128*Fintype.card Lax552819.GridLate.Shape+8 ≤ 128*Fintype.card Lax552819.GridLate.Shape+256).trans (le_max_right ..)))
   have first := bigger cap1 (Lax552819.GridBundles.initial assn hH hk C F)
-  have centre := bigger cap2 (middle t ht _ _ hn hm F (Lax552819.GridNormal.distinct x) assn sat)
+  choose skip witness using sat
+  have ok (z) := (witness z).symm
+  have fwCap := (forward_cost t _ _ ht hn hm).trans (Nat.mul_le_mul_right _ ((by omega : 256≤128*Fintype.card Lax552819.GridLate.Shape+256).trans (le_max_right c _)))
+  have forward := bigger fwCap (Lax552819.GridGateWorld.forward hH hk C F assn skip ok)
+  have centre := bigger cap2 (middle t ht _ _ hn hm F (Lax552819.GridNormal.distinct x) assn skip ok)
   have late := bigger cap3 (Lax552819.GridLate.fold hH hk C F)
-  have code : 4*(24*t)=codeLength t := by unfold codeLength; omega
-  rw [code] at first
-  have full := (first.trans centre).trans late
+  have full := ((first.trans forward).trans centre).trans late
   let last := parts (@Lax552819.GridLate.tag (height t) (64^t) (nvars x) (nclauses x))
   have num : last.card ≤ Lax552819.GridLate.cost (height t) (nvars x) (nclauses x) := by
     have count := countKeys (@Lax552819.GridLate.tag (height t) (64^t) (nvars x) (nclauses x))

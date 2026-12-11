@@ -11,12 +11,12 @@ open Lax552819.GridPhysical Lax552819.GridStrips Lax552819.GridCircuit Lax552819
 open Lax552819.ContractionStages Lax552819Proofs.GridStrips Lax228581.TwinWidth
 
 variable {H q n m k p : ℕ} (a : Fin n → Bool)
-private def Bundle (K : ℕ) (A : Finset (V H q n m)) := ∃ (x : Fin n) (b : Bool) (i : Fin (side H)) (z : Fin H) (t : ℕ), b=a x ∧
+def Bundle (K : ℕ) (A : Finset (V H q n m)) := ∃ (x : Fin n) (b : Bool) (i : Fin (side H)) (z : Fin H) (t : ℕ), b=a x ∧
   ∀ v∈A, ∃ r : Fin (groups H), v=.segment x b i r ∧ largeGroup r=z ∧ r.val%(K^8)=t
 
-private def Core (K : ℕ) (A : Finset (V H q n m)) := (∃ v, isCell v=false ∧ A={v}) ∨ Bundle a K A
+def Core (K : ℕ) (A : Finset (V H q n m)) := (∃ v, isCell v=false ∧ A={v}) ∨ Bundle a K A
 
-private def Classes (K : ℕ) (A : Finset (V H q n m)) :=
+def Classes (K : ℕ) (A : Finset (V H q n m)) :=
   (∃ x b i r, A ⊆ line x b i r) ∨ Core a K A
 
 private theorem oldClass (K : ℕ) (A : Finset (V H q n m)) (inside : A ∈ parts (color a)) : Classes a K A := by
@@ -54,7 +54,7 @@ private theorem pack_right {K : ℕ} {v : V H q n m} {x b i z t} (h : grouped a 
     · simp [grouped,color,pack,good] at h
   | _ => simp [grouped,color,pack] at h
 
-private theorem newClass (K : ℕ) (A : Finset (V H q n m)) (inside : A∈parts (grouped (H:=H) (q:=q) (m:=m) a K)) : Classes a K A := by
+theorem newClass (K : ℕ) (A : Finset (V H q n m)) (inside : A∈parts (grouped (H:=H) (q:=q) (m:=m) a K)) : Classes a K A := by
   obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp inside
   cases h : grouped a K v with
   | inl c =>
@@ -67,7 +67,7 @@ private theorem newClass (K : ℕ) (A : Finset (V H q n m)) (inside : A∈parts 
     obtain ⟨x,b,i,z,t⟩:=s
     exact .inr (.inr ⟨x,b,i,z,t,(pack_right a h).1,fun v hv => (pack_right a ((Finset.mem_filter.mp hv).2.trans h)).2⟩)
 
-private theorem line_cell {x : Fin n} {b i r} {v : V H q n m} (h : v ∈ line x b i r) : isCell v=true := by
+theorem line_cell {x : Fin n} {b i r} {v : V H q n m} (h : v ∈ line x b i r) : isCell v=true := by
   obtain ⟨u,_,rfl⟩ := Finset.mem_image.mp h; cases b <;> rfl
 
 variable (pH : 0<H) (hk : 0<k) (C : Tables k p q) (F : Formula n m)
@@ -84,7 +84,7 @@ private theorem twinCore (x : Fin n) (b : Bool) (i : Fin (side H)) (r s : Fin (g
   | state g u => cases g <;> simp [relation,code]
   | _ => simp [relation]
 
-private theorem coreFacts (A : Finset (V H q n m)) (core : Core a (4*k) A) :
+theorem coreFacts (A : Finset (V H q n m)) (core : Core a (4*k) A) :
     (∀ u∈A, isCell u=false) ∧ (∀ u∈A, ∀ v∈A, ∀ z, isCell z=false →
         ((native pH hk C F).Adj u z ↔ (native pH hk C F).Adj v z)) := by
   rcases core with ⟨u,nc,rfl⟩|⟨x,b,i,B,t,_,all⟩
@@ -120,7 +120,7 @@ private theorem same_strip (x : Fin n) (b : Bool) (i : Fin (side H)) (r : Fin (g
       simp [color,anchor,←chosen,intervalOf]
   | _ => contradiction
 
-private theorem budget {X : Type} [DecidableEq X] (f : StripKey H q n m → X)
+theorem budget {X : Type} [DecidableEq X] (f : StripKey H q n m → X)
     (cl : ∀ B∈parts (fun v => f (color a v)), Classes a (4*k) B) (A : Finset (V H q n m)) (ac : Classes a (4*k) A) :
     (mixed (native pH hk C F) A (parts (fun v => f (color a v)))).ncard ≤ 3*H := by
   classical

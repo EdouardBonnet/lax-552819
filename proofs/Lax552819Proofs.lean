@@ -1,4 +1,5 @@
 import Lax552819Proofs.Complexity
+import Lax552819Proofs.ContractionInterfaces
 import Lax552819Proofs.ContractionStages
 import Lax552819Proofs.Conversion
 import Lax552819Proofs.ExactGap
@@ -16,6 +17,8 @@ import Lax552819Proofs.GridCounting
 import Lax552819Proofs.GridEdgeTime
 import Lax552819Proofs.GridEdges
 import Lax552819Proofs.GridFinish
+import Lax552819Proofs.GridGateStates
+import Lax552819Proofs.GridGateWorld
 import Lax552819Proofs.GridInstance
 import Lax552819Proofs.GridLate
 import Lax552819Proofs.GridLayout
