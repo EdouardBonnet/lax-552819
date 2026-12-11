@@ -9,6 +9,7 @@ import Lax552819Proofs.Complexity
 import Lax552819Proofs.ContractionInterfaces
 import Lax552819Proofs.ContractionStages
 import Lax552819Proofs.Conversion
+import Lax552819Proofs.Directory
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
 import Lax552819Proofs.FiniteRadius
@@ -65,10 +66,12 @@ import Lax552819Proofs.PortEvents
 import Lax552819Proofs.PortFormulas
 import Lax552819Proofs.PortForward
 import Lax552819Proofs.PortIncidence
+import Lax552819Proofs.PortIndex
 import Lax552819Proofs.PortParents
 import Lax552819Proofs.PortPaths
 import Lax552819Proofs.PortPhysical
 import Lax552819Proofs.PortProgram
+import Lax552819Proofs.PortRead
 import Lax552819Proofs.PortSchedules
 import Lax552819Proofs.PortSize
 import Lax552819Proofs.PortTrees
@@ -80,6 +83,7 @@ import Lax552819Proofs.Restriction
 import Lax552819Proofs.RoutedPaths
 import Lax552819Proofs.SATGrid
 import Lax552819Proofs.TableWriter
+import Lax552819Proofs.TimedWriter
 import Lax552819Proofs.TupleCycles
 import Lax552819Proofs.TwinWriter
 import Lax552819Proofs.UnionMerge

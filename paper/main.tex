@@ -168,6 +168,34 @@ The encoded game starts with 5 unary integers giving its dimensions. If the left
 % lax end
 % lax end
 
+% lax begin Lax552819.PortRead
+% lax begin Lax552819Proofs.PortRead.edges_time
+% lax begin Lax552819Proofs.PortRead.possible_iff
+% lax begin Lax552819Proofs.PortRead.possible_time
+For a list of $m$ distinct edges at one right vertex, a compatible tuple is the same as a list of $m$ left labels for which equal left endpoints get equal labels and all $m$ projections coincide. For fixed $m$, polynomially many lists suffice to decide whether every test is possible. Each comparison reads endpoints or projection entries from the input.
+% lax end
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.Directory
+% lax begin Lax552819.PortIndex
+% lax begin Lax552819Proofs.Directory.rank
+% lax begin Lax552819Proofs.Directory.unrank
+% lax begin Lax552819Proofs.PortIndex.position
+% lax begin Lax552819Proofs.PortIndex.coordinate
+% lax begin Lax552819Proofs.PortIndex.size_time
+% lax begin Lax552819Proofs.PortIndex.edge_time
+To number the tests, encode their increasing lists of $m$ edges in base $|E|$. The rank of an occupied position is the number of earlier occupied positions. Conversely, the number of prefixes whose counts are at most the given rank recovers that position. These scans write both the total number of tests and any specified edge of a test in polynomial time.
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+% lax end
+
 Fix a sufficiently large integer \(m\). Put
 \[
  q=2^m,\qquad D=2^{m-2},\qquad \ell=m-1,\qquad L=m(D+1),\qquad B=\ell L .
@@ -411,6 +439,18 @@ Order the core in consecutive pieces, one per variable or signal, with a separat
 % lax end
 % lax end
 % lax end
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819Proofs.PortRead.relays_time
+For fixed parameters, the relay count above is itself writable in polynomial time. The transducer reads the two vertex-set sizes and the number of edges and evaluates the stated polynomial.
+% lax end
+
+% lax begin Lax552819.TimedWriter
+% lax begin Lax552819Proofs.TimedWriter.extract
+% lax begin Lax552819Proofs.TimedWriter.compile
+A schedule may contain a round that leaves the partition unchanged, for example when its class is already the only class at a position. For a schedule with polynomial-time flags and equivalence matrices, skip these rounds, write the number of actual mergers, and emit the initial matrix followed by the matrix of each retained round. Lean proves that this is a polynomial-time writer for the binary certificate and that it preserves the red-degree bound.
 % lax end
 % lax end
 % lax end
