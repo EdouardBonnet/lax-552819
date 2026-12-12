@@ -15,7 +15,8 @@ local notation "sys" => system (net (plan c ix) hm d) q
 variable (past:Finset (Atom X l)) (wires:Finset (Wire c n))
 variable (A:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n) m l d)
 
-structure Round (c:Program X m l v f) (ix:Atom X l≃Fin n) (hm:0<m) (d q:ℕ) (past:Finset (Atom X l)) where
+structure History (c:Program X m l v f) (ix:Atom X l≃Fin n) (hm:0<m) (d q:ℕ) (past:Finset (Atom X l))
+    (step:Blocks (VariableHistory.V c ix hm d q)→Blocks (VariableHistory.V c ix hm d q)→Prop) where
   wires:Finset (Wire c n)
   t:Times (P c n d) (F c n d) m
   K:ℕ
@@ -27,8 +28,11 @@ structure Round (c:Program X m l v f) (ix:Atom X l≃Fin n) (hm:0<m) (d q:ℕ) (
   guards:∀x b,q≤(atTime t q K).take (.signal (.guard x b))
   active:∀x b g,0<(atTime t q K).group (.raw x b g) → (x,b)∈past
   pins:∀g i,t.port (.signal (.pin g i))<K → Routes.child g i∈wires
-  chain:Relation.ReflTransGen (Step (BankNetwork.graph (system (net (plan c ix) hm d) q) q) (m+88)) (singletonPartition _)
+  chain:Relation.ReflTransGen step (singletonPartition _)
     (parts (key c ix hm past wires (atTime t q K)))
+
+abbrev Round (c:Program X m l v f) (ix:Atom X l≃Fin n) (hm:0<m) (d q:ℕ) (past:Finset (Atom X l)):=
+  History c ix hm d q past (Step (BankNetwork.graph (system (net (plan c ix) hm d) q) q) (m+88))
 
 theorem emptyBag:
     parts (locked (plan c ix) hm wires q A)=parts (key (q:=q) c ix hm ∅ wires A):=by

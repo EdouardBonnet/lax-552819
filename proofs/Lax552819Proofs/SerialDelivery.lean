@@ -154,9 +154,12 @@ theorem distinct_ends (e f : E) (diff : p.stop e≠p.stop f) :
 variable {q N : ℕ}
 variable [DecidableEq E] [DecidableEq J] [DecidableEq S] [DecidableEq X]
 variable [Fintype S] [Fintype X] [Fintype E] [Fintype J]
-theorem execute (hm : 2≤m) (hq : 0<q) (bounded : Bounded p)
-    (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N) (pick : X→Fin l) :
-    Execution p (by omega) num pick:=by
+def Startup (hm:0<m) (z:Delivery p hm d q pick):Prop:=
+  (∀x i,z.schedule.port (.coordinate x i)=0) ∧
+  (∀s,0<z.schedule.port (.signal s)) ∧ ∀f,0<z.schedule.bank f
+
+theorem timetable (hm:2≤m) (hq:0<q) (bounded:Bounded p) (pick:X→Fin l):
+    ∃z:Delivery p (by omega) d q pick,Startup p pick (by omega) z:=by
   classical
   let sn:=Fintype.equivFin (Sink S X J m l)
   let en:=Fintype.equivFin E
@@ -211,7 +214,22 @@ theorem execute (hm : 2≤m) (hq : 0<q) (bounded : Bounded p)
     beforeFinish:=afterWire p a sn en
     separated:=no_overlap p a sn en
     destinations:=distinct_ends p a sn en }
-  exact ⟨z,Lax552819.PortIncidence.scheduled p bounded (by omega) hq num t M ord pick sel⟩
+  have pos:0<M:=by dsimp only [M,cutoff,T,PortForward.horizon];positivity
+  have positive (s:Site S X J E m l d):0<b.time s:=by
+    cases s with
+    | inl dest=>change 0<(if _ then finishAt p a sn dest else M);split <;> first | exact pos | exact Nat.succ_pos _
+    | inr path=>obtain ⟨e,j⟩:=path;change 0<(if _ then enterAt p a sn en e j else M);split <;> first | exact pos | exact Nat.add_pos_right _ (Nat.succ_pos _)
+  refine ⟨z,fun _ _=>rfl,fun s=>positive (site s),?_⟩
+  intro f
+  cases f with
+  | raw x b g=>exact positive (Full (p.rawOut x b))
+  | ordinary l g=>exact positive (target p l)
+
+theorem execute (hm : 2≤m) (hq : 0<q) (bounded : Bounded p)
+    (num : PortPaths.V (S:=S) (X:=X) (J:=J) (E:=E) (m:=m) (l:=l) (q:=q) d≃Fin N) (pick : X→Fin l) :
+    Execution p (by omega) num pick:=by
+  obtain ⟨z,_⟩:=timetable (d:=d) p hm hq bounded pick
+  exact ⟨z,Lax552819.PortIncidence.scheduled p bounded (by omega) hq num z.schedule z.cutoff z.ordered pick z.selected⟩
 
 section Forest
 open PortAssembly ProjectionGames

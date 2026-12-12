@@ -28,9 +28,10 @@ theorem insertRound (perm:X→Fin l≃Fin l) (F:Finset (Fin l)) (b:Fin l):
     · intro e;simpa using congrArg (perm a.1).symm e
   simp only [eq,or_comm]
 
-theorem enumerate (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (first:Fin l) (pick:X→Fin l)
-    (init:Nonempty (Round c ix hm d q (nextLabels ∅ pick))):
-    Nonempty (Round c ix hm d q Finset.univ):=by
+theorem allLabels (test:Finset (Atom X l)→Prop) (first:Fin l) (pick:X→Fin l)
+    (init:test (nextLabels ∅ pick))
+    (extend:∀past,test past→∀choose:X→Fin l,(∀x,(x,choose x)∉past)→test (nextLabels past choose)):
+    test Finset.univ:=by
   classical
   let perm (x:X):Fin l≃Fin l:=Equiv.swap first (pick x)
   have initial:prefixSet perm {first}=nextLabels ∅ pick:=by
@@ -38,7 +39,7 @@ theorem enumerate (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (first:Fi
     have empty:prefixSet perm ∅=∅:=by ext;simp [prefixSet]
     have choose:(fun x=>perm x first)=pick:=funext (fun x=>Equiv.swap_apply_left first (pick x))
     rw [empty,choose]
-  have all (F:Finset (Fin l)):Nonempty (Round c ix hm d q (prefixSet perm (F∪{first}))) :=by
+  have all (F:Finset (Fin l)):test (prefixSet perm (F∪{first})) :=by
     induction F using Finset.induction_on with
     | empty=>simpa only [Finset.empty_union,initial] using init
     | insert b F hb ih=>
@@ -46,11 +47,17 @@ theorem enumerate (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (first:Fi
       by_cases old:b∈F∪{first}
       · rwa [Finset.insert_eq_of_mem old]
       · rw [insertRound]
-        exact append c ix hm _ hq bd room ih.some (fun x=>perm x b) (fun x=>by simpa [prefixSet] using old)
+        exact extend _ ih (fun x=>perm x b) (fun x=>by simpa [prefixSet] using old)
   have full:prefixSet perm Finset.univ=Finset.univ:=by ext;simp [prefixSet]
   have result:=all Finset.univ
   have cover:(Finset.univ:Finset (Fin l))∪{first}=Finset.univ:=by ext;simp
   rwa [cover,full] at result
+
+theorem enumerate (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (first:Fin l) (pick:X→Fin l)
+    (init:Nonempty (Round c ix hm d q (nextLabels ∅ pick))):
+    Nonempty (Round c ix hm d q Finset.univ):=
+  allLabels (fun past=>Nonempty (Round c ix hm d q past)) first pick init
+    (fun past ih choose fresh=>append c ix hm past hq bd room ih.some choose fresh)
 
 theorem complete (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (pick:X→Fin l)
     (clock:CompletionWindows.Timed (plan c ix) hm d q) (r:Round c ix hm d q Finset.univ):

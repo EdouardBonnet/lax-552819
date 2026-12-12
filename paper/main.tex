@@ -55,7 +55,7 @@ Sections 3--6 prove the theorem.
 
 % lax begin Lax552819.TheoremB
 \begin{theorem}[other finite radii]
-\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. The open Lean dependency asks for the satisfying contraction with linear red-ball size at each fixed radius. Lean verifies the conversion to a radius-r certificate.}
+\proofnote{Theorem B}{The NO bound holds already at radius 1. Taking the maximum over smaller optima handles a nonmonotone approximation ratio. On a perfect game, a single contraction has red degree at most m+88 and every radius-r red ball has at most a(r) times m blocks. Converting this contraction to a construction sequence proves the YES bound.}
 For every fixed positive integer \(r\) there are \(c_r>0\) and \(k_r\) such that for every fixed integer \(k\ge k_r\) it is NP-hard to distinguish
 \[
                  \operatorname{mw}_r(G)\le k
@@ -277,7 +277,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortPositive.perfect. The numbered graph and its unconditional certificate have verified polynomial-time writers. Lean verifies the full contraction at red degree m+88. The open input for B asks for a satisfying sequence with a linear bound on red balls at the chosen finite radius.}
+\proofnote{The port graph}{The numbered graph and its unconditional certificate have verified polynomial-time writers. On a perfect game the same numbering carries a contraction of red degree at most m+88, with linearly many blocks in every ball of fixed radius. See the proof of Lax552819.PortPositive.perfect in the section on finite-radius balls.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -748,6 +748,11 @@ At every binary step of a threshold sweep, the variable and wire groups contain 
 While a ready wire is being compressed, each current block lies in a unique block of the compressed partition. A red edge between different enclosing blocks stays red after compression. A current block that equals its enclosing block therefore contributes to the preceding count. At a newly compressed position the remaining blocks inject into at most $m$ ready relay labels or $2m$ grouped bank labels. Previously compressed positions still have at most 1 block each. It follows that every step has red balls of size at most $\bigl(1+161\sum_{j=0}^r23^j\bigr)m$.
 % lax end
 % lax end
+% lax begin Lax552819.RouteRadius
+% lax begin Lax552819Proofs.RouteRadius.route
+When a selected label joins its variable, the new hub contains at most 1 earlier hub, 1 guard, $m$ raw ports and $2m$ bank labels. An entry contains at most 1 earlier entry and $m$ ports. Only these groups gain blocks when one passes from the gathered partition back to an intermediate merger. Next absorb the raw and guard paths in order. On the path being absorbed, only 1 edge joins the absorbed prefix to the remaining suffix. The other local paths therefore keep their previous contacts. Each group has at most $26m$ red-incident blocks during absorption and at most $32m$ during gathering. Every previously compressed exterior position contributes at most 1 block. The same radius coefficient $1+161\sum_{j=0}^r23^j$ applies throughout the round.
+% lax end
+% lax end
 % lax begin Lax552819.RestorationBalls
 % lax begin Lax552819Proofs.RestorationBalls.allBalls
 Lean verifies the path count in item 3 for every center. Suppose the core balls contain at most $N$ vertices, each core vertex has at most $e$ incident ends, and the added paths have more than $r$ interior vertices. A ball in the resulting support contains at most $2N(1+er)+2r+1$ vertices. The term $2r+1$ allows for a center inside a path.
@@ -778,14 +783,17 @@ After all forward connections have arrived, every intermediate partition until t
 % lax end
 % lax begin Lax552819.EarlyRadius
 % lax begin Lax552819Proofs.RadiusNumber.conclude
-The prefix and the path restoration meet at exactly the partition into core blocks and wire interiors. Take the larger of their radius coefficients and concatenate the binary steps. The numbering maps every red walk to a walk of the same length and preserves the number of blocks in each ball. It therefore suffices to prove the prefix bound on the physical vertices.
+The prefix and the path restoration meet at exactly the partition into core blocks and wire interiors. Take the larger of their radius coefficients and concatenate the binary steps. The numbering maps every red walk to a walk of the same length and preserves the number of blocks in each ball. The prefix estimate on the physical vertices therefore also holds on the numbered graph.
 % lax end
 % lax end
 % lax begin Lax552819.GroupBalls
 % lax begin Lax552819Proofs.GroupBalls.linear
-Lean verifies the counting argument in items 1 and 2 under explicit hypotheses on the group graph. If ordinary groups have degree at most $D$, put $s_r=\sum_{j=0}^r D^j$. Suppose an ordinary group has at most $A m$ blocks. At a formula node assume at most $m$ arms have at most $T$ blocks in each nearby ordinary group, and at most $B$ further arms use the bound $A m$. Formula nodes must have pairwise distance greater than $2r$. Projecting walks to the group graph now bounds every red ball by $(1+(A+T+BA)s_r)m$. The threshold sweeps and the cleanup after the final delivery satisfy this bound with the constants given above. The wire-compression bound also covers the mergers between the delivery ticks. The remaining application must account for the mergers that join each label to its variable and absorb its two local paths.
+Lean verifies the counting argument in items 1 and 2 under explicit hypotheses on the group graph. If ordinary groups have degree at most $D$, put $s_r=\sum_{j=0}^r D^j$. Suppose an ordinary group has at most $A m$ blocks. At a formula node assume at most $m$ arms have at most $T$ blocks in each nearby ordinary group, and at most $B$ further arms use the bound $A m$. Formula nodes must have pairwise distance greater than $2r$. Projecting walks to the group graph now bounds every red ball by $(1+(A+T+BA)s_r)m$. The sweep, wire-compression, variable-routing and cleanup estimates above give these hypotheses at every stage before path restoration.
 % lax end
 % lax end
+% lax end
+% lax begin Lax552819Proofs.PortPositive.perfect
+Start with the label chosen by the perfect solution at each variable. After the first forward delivery, route those labels and permute the remaining label orders separately at each variable. Each successive round releases and routes one new label per variable while preserving all earlier routes. The last forward delivery, the cleanup and the path restoration continue from the exact final partition of the preceding phase. Taking the maximum of their radius coefficients gives $a_r$ independent of $m$ and the game. The resulting single binary sequence has red degree at most $m+88$ and every radius-$r$ red ball has at most $a_rm$ blocks, from the singleton partition to the last block.
 % lax end
 % lax begin Lax552819Proofs.PortSchedules.contractions
 % lax begin Lax552819Proofs.PortSchedules.construct

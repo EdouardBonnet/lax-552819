@@ -51,13 +51,7 @@ theorem liftCap {U:Type} [DecidableEq U] {G:SimpleGraph U} {P Q:Blocks U} {a b:�
     (run:Relation.ReflTransGen (Step G a) P Q):Relation.ReflTransGen (Step G b) P Q:=
   Relation.ReflTransGen.mono (fun _ _ s=>⟨s.1,fun B hB=>(s.2 B hB).trans le⟩) _ _ run
 
-/--
----
-conclusion: Lax552819.VariableJoin.route
----
-After the new raw paths are delivered, their output and entry ports can be grouped, followed by their raw banks. An old variable block can meet only its coordinates and its first path position. Joining it to the new raw bank, output and private guard adds at most 2 possible neighbors to the bound for gathering a single label. The resulting partition is the starting partition for absorbing the new paths. Concatenate the binary sequences, retaining every previous route.
--/
-theorem routeLabels (past:Finset (Atom X l)) (wires:Finset (Wire c n)) (bd:Bounded (plan c ix)) (pick:X→Fin l)
+theorem gather (past:Finset (Atom X l)) (wires:Finset (Wire c n)) (bd:Bounded (plan c ix)) (pick:X→Fin l)
     (t:Times (P c n d) (F c n d) m) (K:ℕ) (ord:Ordered sys t q K)
     (fresh:∀x:X,(x,pick x)∉past) (active:Active past pick (atTime t q K)) (room:2*l≤2*d+2)
     (done:Prepared c (nextLabels past pick) wires) (ready:Needs (plan c ix) hm wires q (atTime t q K))
@@ -66,7 +60,7 @@ theorem routeLabels (past:Finset (Atom X l)) (wires:Finset (Wire c n)) (bd:Bound
     (guards:∀x,q≤(atTime t q K).take (.signal (.guard x (pick x)))):
     Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+88))
       (parts (key (q:=q) c ix hm past wires (atTime t q K)))
-      (parts (key c ix hm (nextLabels past pick) wires (atTime t q K))):=by
+      (parts (pendingKey c ix hm past wires pick (atTime t q K))):=by
   classical
   let A:=atTime t q K
   let H:=BankNetwork.graph sys q
@@ -88,14 +82,34 @@ theorem routeLabels (past:Finset (Atom X l)) (wires:Finset (Wire c n)) (bd:Bound
   have w₂:=finalBound H (m+85) s₂ (fun B h=>(w₁ B h).trans (by omega))
   have s₃:=nextHub c ix hm past wires pick A fresh room old ready held coords guards (red bank _ w₂)
   rw [joinedParts c ix hm past wires pick A fresh] at s₃
+  exact VariableHistory.retype H (m+88) start (pendingKey c ix hm past wires pick A)
+    (((liftCap (by omega) s₁).trans (liftCap (by omega) s₂)).trans s₃)
+
+/--
+---
+conclusion: Lax552819.VariableJoin.route
+---
+After the new raw paths are delivered, their output and entry ports can be grouped, followed by their raw banks. An old variable block can meet only its coordinates and its first path position. Joining it to the new raw bank, output and private guard adds at most 2 possible neighbors to the bound for gathering a single label. The resulting partition is the starting partition for absorbing the new paths. Concatenate the binary sequences, retaining every previous route.
+-/
+theorem routeLabels (past:Finset (Atom X l)) (wires:Finset (Wire c n)) (bd:Bounded (plan c ix)) (pick:X→Fin l)
+    (t:Times (P c n d) (F c n d) m) (K:ℕ) (ord:Ordered sys t q K)
+    (fresh:∀x:X,(x,pick x)∉past) (active:Active past pick (atTime t q K)) (room:2*l≤2*d+2)
+    (done:Prepared c (nextLabels past pick) wires) (ready:Needs (plan c ix) hm wires q (atTime t q K))
+    (coords:∀x i,1≤(atTime t q K).take (.coordinate x i))
+    (banks:∀x g,q≤(atTime t q K).group (.raw x (pick x) g))
+    (guards:∀x,q≤(atTime t q K).take (.signal (.guard x (pick x)))):
+    Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+88))
+      (parts (key (q:=q) c ix hm past wires (atTime t q K)))
+      (parts (key c ix hm (nextLabels past pick) wires (atTime t q K))):=by
+  classical
+  let A:=atTime t q K
+  let H:=BankNetwork.graph sys q
+  have start:=gather c ix hm past wires bd pick t K ord fresh active room done ready coords banks guards
   have current:Active (nextLabels past pick) pick A:=by
     intro x b g positive
     rcases active x b g positive with h|e
     · exact .inl (Finset.mem_union_left _ h)
     · exact .inr e
   have finish:=Lax552819.VariableSpine.absorb c ix hm past wires bd pick t K ord current room done ready coords
-  have run:Relation.ReflTransGen (Step H (m+88)) (parts start) (parts (key (q:=q) c ix hm (nextLabels past pick) wires A)):=
-    ((liftCap (by omega) s₁).trans (liftCap (by omega) s₂)).trans (s₃.trans (liftCap (by omega) (VariableHistory.retype H _ _ _ finish)))
-  exact VariableHistory.retype H _ _ _ run
-
+  exact start.trans (liftCap (by omega) (VariableHistory.retype H _ _ _ finish))
 end Lax552819Proofs.VariableJoin
