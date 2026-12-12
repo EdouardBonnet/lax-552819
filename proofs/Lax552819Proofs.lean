@@ -128,6 +128,11 @@ import Lax552819Proofs.VariableHistory.Geometry
 import Lax552819Proofs.VariableHistory.Masked
 import Lax552819Proofs.VariableHistory
 import Lax552819Proofs.VariableHubs
+import Lax552819Proofs.VariableJoin.Groups
+import Lax552819Proofs.VariableJoin.Hubs
+import Lax552819Proofs.VariableJoin.Palette
+import Lax552819Proofs.VariableJoin.Partitions
+import Lax552819Proofs.VariableJoin
 import Lax552819Proofs.VariableSpine.Contacts
 import Lax552819Proofs.VariableSpine.Endpoints
 import Lax552819Proofs.VariableSpine.Positions

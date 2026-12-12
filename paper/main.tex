@@ -528,6 +528,12 @@ Applying this to the next chosen label at every variable gives a single sequence
 % lax end
 % lax end
 
+% lax begin Lax552819.VariableJoin
+% lax begin Lax552819Proofs.VariableJoin.routeLabels
+With earlier labels already routed, group the new $S_b$ and $J_b$ ports and then the new raw banks. The old variable block meets only its coordinates and position 0. Its union with the new raw bank, $S_b$ and $H_b$ can therefore be formed at width at most $m+88$. The resulting partition keeps every earlier route and supplies the exact near ends used in the following absorption.
+% lax end
+% lax end
+
 % lax begin Lax552819.VariableSpine
 % lax begin Lax552819Proofs.VariableSpine.absorb
 Once the new raw bank, output and private guard have joined their variable's near block and its entry ports form one block, the two compressed paths can be absorbed in full. At each merger, move one internal block to its assigned position. A position has at most $m+3$ final contacts and can also see the next unabsorbed block on the current path. A variable's near block sees its $m$ coordinates, the root position, and at most 2 pending path ends. The physical binary sequence has width at most $m+70$ and ends at the routed partition for the enlarged label set.

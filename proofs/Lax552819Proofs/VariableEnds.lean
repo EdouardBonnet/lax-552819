@@ -281,7 +281,7 @@ private theorem keys {x:X} {b:Fin l} (sel:b=pick x)
     have lt:=u.isLt.trans_le (guards x)
     simp [locked,heldLabel,zone,BankNetwork.color,localColor,SiteCompression.pack,portOwner,lt]
 
-private theorem rawChecks (coords:∀x i,1≤cut.take (.coordinate x i)) (guards:∀x,q≤cut.take (.signal (.guard x (pick x))))
+theorem rawChecks (coords:∀x i,1≤cut.take (.coordinate x i)) (guards:∀x,q≤cut.take (.signal (.guard x (pick x))))
     (u v:Points (net (plan c ix) hm d) q) (a:Atom X l) (own:rawOf c ix hm pick (joined u)=some a) (edge:(BankNetwork.graph W q).Adj u v) :
     rawOf c ix hm pick (joined v)=none ∧ (joined v∈rawSupport c ix hm a ∧ a∈incident c ix hm pick (joined v)):=by
   classical
