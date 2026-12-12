@@ -738,6 +738,11 @@ A last bank incident with a formula pin targets that pin. Once its port has open
 If the wire interiors have more than $2r+1$ positions, distinct formula groups are farther than $2r$ apart whenever they are isolated in the core with the interiors deleted. Remove the formula groups. From the last position of a completed input, an ordinary walk of length at most $r$ stays within the final $r+1$ positions of that input. A constant bound on the number of blocks at each such position therefore suffices in the group count below.
 % lax end
 % lax end
+% lax begin Lax552819.SweepRadius
+% lax begin Lax552819Proofs.SweepRadius.interval
+At every binary step of a threshold sweep, the variable and wire groups contain at most $25m$ blocks incident with red edges. A position of a previously compressed exterior wire contains at most 1. An ordinary group has at most 19 neighbors on local paths and at most 4 exterior ends. To see an unfinished child from its formula, a red edge must reach the last bank of that child, and that bank must target its private pin. The serial deadlines allow at most 1 such child per formula. Substituting these counts gives the bound $\bigl(1+126\sum_{j=0}^r23^j\bigr)m$ throughout the sweep.
+% lax end
+% lax end
 % lax begin Lax552819.RestorationBalls
 % lax begin Lax552819Proofs.RestorationBalls.allBalls
 Lean verifies the path count in item 3 for every center. Suppose the core balls contain at most $N$ vertices, each core vertex has at most $e$ incident ends, and the added paths have more than $r$ interior vertices. A ball in the resulting support contains at most $2N(1+er)+2r+1$ vertices. The term $2r+1$ allows for a center inside a path.
@@ -773,7 +778,7 @@ The prefix and the path restoration meet at exactly the partition into core bloc
 % lax end
 % lax begin Lax552819.GroupBalls
 % lax begin Lax552819Proofs.GroupBalls.linear
-Lean verifies the counting argument in items 1 and 2 under explicit hypotheses on the group graph. If ordinary groups have degree at most $D$, put $s_r=\sum_{j=0}^r D^j$. Suppose an ordinary group has at most $A m$ blocks. At a formula node assume at most $m$ arms have at most $T$ blocks in each nearby ordinary group, and at most $B$ further arms use the bound $A m$. Formula nodes must have pairwise distance greater than $2r$. Projecting walks to the group graph now bounds every red ball by $(1+(A+T+BA)s_r)m$. Establishing these hypotheses throughout the satisfying schedule is part of the open application.
+Lean verifies the counting argument in items 1 and 2 under explicit hypotheses on the group graph. If ordinary groups have degree at most $D$, put $s_r=\sum_{j=0}^r D^j$. Suppose an ordinary group has at most $A m$ blocks. At a formula node assume at most $m$ arms have at most $T$ blocks in each nearby ordinary group, and at most $B$ further arms use the bound $A m$. Formula nodes must have pairwise distance greater than $2r$. Projecting walks to the group graph now bounds every red ball by $(1+(A+T+BA)s_r)m$. The threshold sweeps and the cleanup after the final delivery satisfy this bound with the constants given above. The remaining application must also bound the intermediate partitions when ready rows, banks and variable paths are merged.
 % lax end
 % lax end
 % lax end

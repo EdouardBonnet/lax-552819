@@ -177,3 +177,15 @@ import Lax552819Proofs.ReadyBalls.Radius
 import Lax552819Proofs.ReadyBalls.Shape
 import Lax552819Proofs.ReadyBalls.Sites
 import Lax552819Proofs.SweepTrace.Window
+import Lax552819Proofs.SweepRadius
+import Lax552819Proofs.SweepTrace.Balls
+import Lax552819Proofs.SweepTrace.Cells
+import Lax552819Proofs.SweepTrace.Clocks
+import Lax552819Proofs.SweepTrace.Cross
+import Lax552819Proofs.SweepTrace.Edges
+import Lax552819Proofs.SweepTrace.Map
+import Lax552819Proofs.SweepTrace.Mass
+import Lax552819Proofs.SweepTrace.Pins
+import Lax552819Proofs.SweepTrace.Slots
+import Lax552819Proofs.SweepTrace.Support
+import Lax552819Proofs.SweepTrace.Thin
