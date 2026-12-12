@@ -74,6 +74,7 @@ import Lax552819.PortTrees
 import Lax552819.PortWindows
 import Lax552819.Precedence
 import Lax552819.ProjectionGames
+import Lax552819.RadiusFinish
 import Lax552819.RawRegions
 import Lax552819.RawRoutes
 import Lax552819.RawStart

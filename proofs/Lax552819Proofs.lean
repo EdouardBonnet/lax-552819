@@ -106,6 +106,12 @@ import Lax552819Proofs.PortWindows.Frozen
 import Lax552819Proofs.PortWindows
 import Lax552819Proofs.Precedence
 import Lax552819Proofs.ProjectionGames
+import Lax552819Proofs.RadiusFinish.Counts
+import Lax552819Proofs.RadiusFinish.Fold
+import Lax552819Proofs.RadiusFinish.Labels
+import Lax552819Proofs.RadiusFinish.Painting
+import Lax552819Proofs.RadiusFinish.Sequence
+import Lax552819Proofs.RadiusFinish
 import Lax552819Proofs.RawRegions
 import Lax552819Proofs.RawRoutes
 import Lax552819Proofs.RawStart

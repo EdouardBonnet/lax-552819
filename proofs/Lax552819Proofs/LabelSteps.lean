@@ -34,15 +34,13 @@ private theorem join_bag (a b : K) (v : V) :
     · simp [changeKey,ua,nea,neb,Ne.symm nea,Ne.symm neb]
     · simp [changeKey,ua,nea]
 
-/--
----
-conclusion: Lax552819.LabelSteps.move
----
-Test whether either color class is empty. With two nonempty distinct classes the new partition replaces exactly these classes by their union.
--/
-theorem move (G : SimpleGraph V) (a b : K) (d : ℕ)
+abbrev Checked {V:Type} [DecidableEq V] (G:SimpleGraph V) (d:ℕ) (test:Blocks V→Prop):Blocks V→Blocks V→Prop:=
+  Relation.ReflTransGen (fun S T=>Step G d S T ∧ test T)
+
+theorem moveChecked (G : SimpleGraph V) (a b : K) (d : ℕ)
+    (test : Blocks V→Prop) (mark : test (parts (changeKey a b ∘ key)))
     (checked : ∀Z∈parts (changeKey a b ∘ key),redDegree G (parts (changeKey a b ∘ key)) Z≤d) :
-    Relation.ReflTransGen (Step G d) (parts key) (parts (changeKey a b ∘ key)) := by
+    Checked G d test (parts key) (parts (changeKey a b ∘ key)) := by
   classical
   by_cases same : a=b
   · subst b;have eq : changeKey a a ∘ key=key := by funext x;by_cases h : key x=a <;> simp [changeKey,h]
@@ -60,7 +58,7 @@ theorem move (G : SimpleGraph V) (a b : K) (d : ℕ)
       have ax := in_parts key x hx
       have bx := in_parts key y hy
       apply Relation.ReflTransGen.single
-      refine ⟨⟨A,ax,B,bx,neq,?_⟩,checked⟩
+      refine ⟨⟨⟨A,ax,B,bx,neq,?_⟩,checked⟩,mark⟩
       ext Z
       constructor
       · intro h
@@ -95,6 +93,18 @@ theorem move (G : SimpleGraph V) (a b : K) (d : ℕ)
       funext x
       simp [changeKey,show key x≠a from fun h=>left ⟨x,h⟩]
     rw [eq]
+
+/--
+---
+conclusion: Lax552819.LabelSteps.move
+---
+Test whether either color class is empty. With two nonempty distinct classes the new partition replaces exactly these classes by their union.
+-/
+theorem move (G : SimpleGraph V) (a b : K) (d : ℕ)
+    (checked : ∀Z∈parts (changeKey a b ∘ key),redDegree G (parts (changeKey a b ∘ key)) Z≤d) :
+    Relation.ReflTransGen (Step G d) (parts key) (parts (changeKey a b ∘ key)) := by
+  exact Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _
+    (moveChecked key G a b d (fun _=>True) trivial checked)
 
 /--
 ---

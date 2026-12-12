@@ -700,6 +700,13 @@ Lean verifies the path count in item 3 for every center. Suppose the core balls 
 The one path currently being shortened can have any length. If the balls in the preceding support have size at most $N'$, adding this path gives the bound $6N'+6r+1$. This follows by counting the old balls at its 2 attachment points and the visible interval of the path. Both estimates preserve linear dependence on $m$ at each fixed radius.
 % lax end
 % lax end
+% lax begin Lax552819.RadiusFinish
+% lax begin Lax552819Proofs.RadiusLabels.finish
+% lax begin Lax552819Proofs.RadiusFinish.numbered
+The numbered construction also admits a direct count throughout path restoration. If the bandwidth is $D$, every red walk of length $r$ stays in an interval of at most $2rD+1$ position numbers. At each number it can meet a core block and a spine block. On an exterior path it can reach only an interval of length at most $2r+1$ around a reachable end, around its starting vertex, or around the single cut of the path being absorbed. Each position has at most 4 path ends. During the final mergers subtract the lengths of the two folded prefixes from their respective position numbers. The resulting two rows still have bandwidth $D$. Since $D\le4m$, the same binary mergers satisfy the bound $\big((8r+1)(2+4(2r+1))+2(2r+1)\big)m$ all the way to the last block.
+% lax end
+% lax end
+% lax end
 % lax begin Lax552819.GroupBalls
 % lax begin Lax552819Proofs.GroupBalls.linear
 Lean verifies the counting argument in items 1 and 2 under explicit hypotheses on the group graph. If ordinary groups have degree at most $D$, put $s_r=\sum_{j=0}^r D^j$. Suppose an ordinary group has at most $A m$ blocks. At a formula node assume at most $m$ arms have at most $T$ blocks in each nearby ordinary group, and at most $B$ further arms use the bound $A m$. Formula nodes must have pairwise distance greater than $2r$. Projecting walks to the group graph now bounds every red ball by $(1+(A+T+BA)s_r)m$. Establishing these hypotheses throughout the satisfying schedule is part of the open application.

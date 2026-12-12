@@ -11,9 +11,10 @@ variable (space:2*Lax552819.PortCore.length X l v f n m≤2*d+2)
 local notation "chart" => tag (d:=d) c ∘ label (q:=q) c ix hm
 local notation "R" => pathMap (d:=d) c ix space
 local notation "W" => system (net (plan c ix) hm d) q
-include space in
-theorem closed (edges:PortParents.TreeEdges c) (room:2*l≤2*d+2) (initial:Compact c ix hm d q):
-    ∃Q,Relation.ReflTransGen (Step (BankNetwork.graph W q) (m+88)) (singletonPartition _) Q ∧ Q.card≤1:=by
+theorem inlets (edges:PortParents.TreeEdges c):
+    ∃ends:ℕ→Finset (Wire c n×Fin (len d)),(∀i,(ends i).card≤4) ∧
+      ∀i e j,(i=(pathMap c ix space).first e ∧ j.val=0) ∨ (i=(pathMap c ix space).last e ∧ j.val+1=len d) →
+        (e,j)∈ends i:=by
   classical
   let first:=fun e:Wire c n=>number c (signalLoc c ((plan c ix).start e))
   let last:=fun e:Wire c n=>number c (sinkLoc c ((plan c ix).stop e))
@@ -34,7 +35,14 @@ theorem closed (edges:PortParents.TreeEdges c) (room:2*l≤2*d+2) (initial:Compa
       exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨e,Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩,rfl⟩)
     · obtain rfl:j=Fin.last (2*d+2):=Fin.ext (by dsimp [len] at h;change j.val=2*d+2;omega)
       exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨e,Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩,rfl⟩)
-  obtain ⟨Q,tail,one⟩:=Lax552819.BandwidthPaths.finish R (span m) 4 (fun i=>low i∪high i) small incident
+  exact ⟨fun i=>low i∪high i,small,incident⟩
+
+include space in
+theorem closed (edges:PortParents.TreeEdges c) (room:2*l≤2*d+2) (initial:Compact c ix hm d q):
+    ∃Q,Relation.ReflTransGen (Step (BankNetwork.graph W q) (m+88)) (singletonPartition _) Q ∧ Q.card≤1:=by
+  classical
+  obtain ⟨ends,small,incident⟩:=inlets c ix space edges
+  obtain ⟨Q,tail,one⟩:=Lax552819.BandwidthPaths.finish R (span m) 4 ends small incident
       (BankNetwork.graph W q) chart (fun x y h _=>physical c ix hm space room x y h)
   have width:max (2*span m+1+4+3) 6≤m+88:=by dsimp [span];omega
   have final:Relation.ReflTransGen (Step (BankNetwork.graph W q) (m+88)) (parts chart) Q:=by
@@ -66,6 +74,17 @@ theorem possible {g:Game} {m:ℕ} (yes:Perfect g):Possible g m:=by
     exact good.trans (congrArg right (t.property.2 e he))
   exact ⟨row,by simpa [PortCircuit.tuples] using wins⟩
 
+theorem layoutSpace {g:Game} {m a:ℕ} [Catalogues m a] (hm:3≤m) (hl:g.leftAlphabet≤a) (hr:g.rightAlphabet≤a) (r:ℕ):
+    2*Lax552819.PortCore.relayLength g m≤2*(PortNumber.layout hm hl hr r).length+2:=by
+  let s:=PortNumber.layout hm hl hr r
+  have bound:=Lax552819.PortCore.relay_bound g m a hl hr
+  have enough:Lax552819.PortCore.relayLength g m≤s.length:=by
+    dsimp only [s,PortNumber.layout,Lax552819.PortCore.relayCount]
+    dsimp only at bound
+    omega
+  have space:2*Lax552819.PortCore.relayLength g m≤2*s.length+2:=by omega
+  exact space
+
 /--
 ---
 conclusion: Lax552819.SharpCore.canonical
@@ -77,12 +96,7 @@ theorem canonical {g:Game} {m a:ℕ} [Catalogues m a] (hm:3≤m) (hl:g.leftAlpha
     Nonempty (PartitionSequence (PortSchedules.output hm (PortNumber.layout hm hl hr r)).edges (m+88)):=by
   let s:=PortNumber.layout hm hl hr r
   have room:=VariableRounds.layoutRoom hm hl hr r
-  have bound:=Lax552819.PortCore.relay_bound g m a hl hr
-  have enough:Lax552819.PortCore.relayLength g m≤s.length:=by
-    dsimp only [s,PortNumber.layout,Lax552819.PortCore.relayCount]
-    dsimp only at bound
-    omega
-  have space:2*Lax552819.PortCore.relayLength g m≤2*s.length+2:=by omega
+  have space:=layoutSpace hm hl hr r
   have positive:0<m:=by omega
   let D:=net (plan (program s.order) s.order.atoms) positive s.length
   let G:=(PortAssembly.output s.order positive s.length (2^m) s.numbering).edges

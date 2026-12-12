@@ -187,9 +187,10 @@ private theorem equal_palette {T U : Type} [DecidableEq T] [DecidableEq U]
   simp [bag,h]
 
 variable [Fintype E]
-theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : SimpleGraph V) (tag : V→Named E L)
+theorem restoreChecked (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : SimpleGraph V) (tag : V→Named E L)
+    (test:Blocks V→Prop) (mark:∀F now k,test (parts (paint r F now k ∘ tag)))
     (edge : ∀ x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
-    Relation.ReflTransGen (Step G (max (M+emax) 6)) (parts tag) (parts (arrived r ∘ tag)) := by
+    LabelSteps.Checked G (max (M+emax) 6) test (parts tag) (parts (arrived r ∘ tag)) := by
   classical
   let width:=max (M+emax) 6
   let key (F : Finset E) (now : Option E) (k : ℕ) := paint r F now k ∘ tag
@@ -202,11 +203,11 @@ theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : Simp
     intro x y eq adj ne
     have diff:tag x≠tag y:=fun h=>ne ((congrArg (paint r F now k) h.symm).trans eq)
     exact cover _ _ eq (edge x y adj diff)
-  have all (F : Finset E) : Relation.ReflTransGen (Step G width) (parts (key ∅ none 0)) (parts (key F none 0)) := by
+  have all (F : Finset E) : LabelSteps.Checked G width test (parts (key ∅ none 0)) (parts (key F none 0)) := by
     induction F using Finset.induction_on with
     | empty => exact .refl
     | insert e F off ih =>
-      have segment (k : ℕ) (hk : k≤L) : Relation.ReflTransGen (Step G width)
+      have segment (k : ℕ) (hk : k≤L) : LabelSteps.Checked G width test
           (parts (key F (some e) 0)) (parts (key F (some e) k)) := by
         induction k with
         | zero => exact .refl
@@ -217,9 +218,9 @@ theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : Simp
             congrArg (fun h=>h ∘ tag) (next r F e off j)
           apply (ih' (by omega)).trans
           rw [step]
-          apply Lax552819.LabelSteps.move
-          rw [←step]
-          exact degree _ _ _
+          apply LabelSteps.moveChecked
+          · rw [←step];exact mark _ _ _
+          · rw [←step];exact degree _ _ _
       have span :=segment L le_rfl
       simpa only [key,start,stop] using ih.trans (by simpa only [key,start,stop] using span)
   have before : (parts tag)=parts (key ∅ none 0) := by
@@ -232,6 +233,12 @@ theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : Simp
   exact all Finset.univ
 
 
+
+theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀ x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
+    Relation.ReflTransGen (Step G (max (M+emax) 6)) (parts tag) (parts (arrived r ∘ tag)) := by
+  exact Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _
+    (restoreChecked r rel bd G tag (fun _=>True) (fun _ _ _=>trivial) edge)
 
 /--
 ---
@@ -417,19 +424,35 @@ theorem spineMove (a b : ℕ) : collapse (E:=E) (L:=L) a (b+1) =
       · subst j;simp [collapse,changeKey,shrink]
       · simp [collapse,changeKey,shrink,old,meet,show ¬j≤b+1 by omega]
 
-theorem finishWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
+theorem recordLast (G:SimpleGraph V) (d:ℕ) (test:Blocks V→Prop) (mark:∀T,T.card≤1→test T)
+    {P Q:Blocks V} (two:P.card≤2) (chain:Relation.ReflTransGen (Step G d) P Q):
+    LabelSteps.Checked G d test P Q ∧ Q.card≤2:=by
+  induction chain with
+  | refl=>exact ⟨.refl,two⟩
+  | @tail A B prev step ih=>
+    obtain ⟨i,hi,j,hj,ne,eq⟩:=step.1
+    have e₁:=Finset.card_erase_add_one hi
+    have e₂:=Finset.card_erase_add_one (Finset.mem_erase.mpr ⟨Ne.symm ne,hj⟩:j∈A.erase i)
+    have e₃:=Finset.card_insert_le (i∪j) ((A.erase i).erase j)
+    have tiny:B.card≤1:=by rw [eq];have last:=ih.2;omega
+    exact ⟨ih.1.tail ⟨step,mark B tiny⟩,by omega⟩
+
+theorem finishChecked (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
     (front:∀a x y,rel x y → ¬y≤a → y∈bd.members (if shrink a x=0 then a else shrink a x)) (G : SimpleGraph V) (tag : V→Named E L)
+    (test:Blocks V→Prop) (painted:∀F now k,test (parts (paint r F now k ∘ tag)))
+    (folded:∀a b,near a b → test (parts (collapse a b ∘ arrived r ∘ tag)))
+    (tiny:∀T,T.card≤1→test T)
     (edge : ∀x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
-    ∃Q,Relation.ReflTransGen (Step G (max (M+emax+3) 6)) (parts tag) Q ∧ Q.card≤1 := by
+    ∃Q,LabelSteps.Checked G (max (M+emax+3) 6) test (parts tag) Q ∧ Q.card≤1 := by
   classical
   let w:=max (M+emax+3) 6
   let code:=arrived r ∘ tag
   let f (a b : ℕ) := collapse a b ∘ code
   have larger : max (M+emax) 6≤w := by dsimp [w];omega
-  have first : Relation.ReflTransGen (Step G w) (parts tag) (parts code) := by
-    apply Relation.ReflTransGen.mono ?_ _ _ (restoreWithin r rel bd G tag edge)
-    rintro _ _ ⟨merge,deg⟩
-    exact ⟨merge,fun x h=>(deg x h).trans larger⟩
+  have first : LabelSteps.Checked G w test (parts tag) (parts code) := by
+    apply Relation.ReflTransGen.mono ?_ _ _ (restoreChecked r rel bd G tag test painted edge)
+    rintro _ _ ⟨⟨merge,deg⟩,mark⟩
+    exact ⟨⟨merge,fun x h=>(deg x h).trans larger⟩,mark⟩
   have bounded (a b : ℕ) (close : near a b) (A) (hA : A∈parts (f a b)) : redDegree G (parts (f a b)) A≤w := by
     apply Lax552819.LabelSteps.degree (f a b) G A hA
     intro v
@@ -440,16 +463,20 @@ theorem finishWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
     exact cover _ _ core (connectedWithin r rel _ _ (edge _ _ adj ne))
   have id0:f 0 0=code := by
     funext x;cases eq:code x <;> simp [f,eq,collapse,shrink] <;> omega
-  have run (k : ℕ) : Relation.ReflTransGen (Step G w) (parts code) (parts (f k k)) := by
+  have run (k : ℕ) : LabelSteps.Checked G w test (parts code) (parts (f k k)) := by
     induction k with
     | zero => rw [id0]
     | succ k ih =>
       have stage : f (k+1) k=changeKey (.core (k+1)) (.core 0) ∘ f k k := congrArg (fun h=>h ∘ code) (coreMove k k)
       have stage2 : f (k+1) (k+1)=changeKey (.spine (k+1)) (.spine 0) ∘ f (k+1) k := congrArg (fun h=>h ∘ code) (spineMove (k+1) k)
-      have left : Relation.ReflTransGen (Step G w) (parts (f k k)) (parts (f (k+1) k)) := by
-        rw [stage];apply Lax552819.LabelSteps.move;rw [←stage];exact bounded _ _ (by unfold near;omega)
+      have left : LabelSteps.Checked G w test (parts (f k k)) (parts (f (k+1) k)) := by
+        rw [stage];apply LabelSteps.moveChecked
+        · rw [←stage];exact folded _ _ (by unfold near;omega)
+        · rw [←stage];exact bounded _ _ (by unfold near;omega)
       apply (ih.trans left).trans
-      rw [stage2];apply Lax552819.LabelSteps.move;rw [←stage2];exact bounded _ _ (by unfold near;omega)
+      rw [stage2];apply LabelSteps.moveChecked
+      · rw [←stage2];exact folded _ _ (by unfold near;omega)
+      · rw [←stage2];exact bounded _ _ (by unfold near;omega)
   let loc (x : V) := match code x with
     | .core i | .spine i => i
     | .path .. => 0
@@ -475,8 +502,16 @@ theorem finishWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
       · rw [show bag (f k k) v=B from congrArg (LabelSteps.fiber (f k k)) e];simp
     exact (Finset.card_le_card inc).trans (Finset.card_le_two)
   obtain ⟨Q,rest,hQ⟩:= Lax552819Proofs.GridFinish.drain G w (parts (f k k)) (few.trans (by dsimp [w];omega))
-  exact ⟨Q,((first.trans (run k)).trans rest),hQ⟩
+  exact ⟨Q,((first.trans (run k)).trans (recordLast G w test tiny few rest).1),hQ⟩
 
+
+theorem finishWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
+    (front:∀a x y,rel x y → ¬y≤a → y∈bd.members (if shrink a x=0 then a else shrink a x)) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
+    ∃Q,Relation.ReflTransGen (Step G (max (M+emax+3) 6)) (parts tag) Q ∧ Q.card≤1 := by
+  obtain ⟨Q,run,one⟩:=finishChecked r rel bd front G tag (fun _=>True) (fun _ _ _=>trivial)
+    (fun _ _ _=>trivial) (fun _ _=>trivial) edge
+  exact ⟨Q,Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _ run,one⟩
 
 /--
 ---
