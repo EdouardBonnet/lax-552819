@@ -113,14 +113,16 @@ theorem staticBound {S : Blocks V} (b e d : ℕ)
         ⊆mixed H (FrozenSweep.cell held i) (keep held S):=fun _ h=>⟨h.1,h.2.2⟩
     exact ((Set.ncard_le_ncard sub).trans (permanent i)).trans (le_max_right ..)
 
-theorem lift {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held Q)
+theorem liftChecked {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held Q)
     (agree:∀x y,held x=none → held y=none → (H.Adj x y ↔ G.Adj x y))
     (boundary : ∀C∈Q,free held C → ∃Z:Finset I,Z.card≤e ∧
       ∀x∈C,∀y i,H.Adj x y → held y=some i → i∈Z)
     (permanent : ∀S,Partition S → Refines P S → Refines S Q → ∀i,
       (mixed H (FrozenSweep.cell held i) (keep held S)).ncard≤d)
-    (run : Relation.ReflTransGen (Step G b) P Q) :
-    Relation.ReflTransGen (Step H (max (b+e) d)) (keep held P) (keep held Q):=by
+    (fromTest toTest:Blocks V→Prop)
+    (check:∀S,Partition S→Refines P S→Refines S Q→fromTest S→toTest (keep held S))
+    (run : Relation.ReflTransGen (fun S T=>Step G b S T ∧ fromTest T) P Q) :
+    Relation.ReflTransGen (fun S T=>Step H (max (b+e) d) S T ∧ toTest T) (keep held P) (keep held Q):=by
   classical
   have bounded {S : Blocks V} (pS:Partition S) (lo:Refines P S) (hi:Refines S Q)
       (old:∀A∈S,redDegree G S A≤b) (A : Finset V) (ha:A∈keep held S) : redDegree H (keep held S) A≤max (b+e) d:=by
@@ -131,20 +133,33 @@ theorem lift {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held 
     have fC:free held C:=fun y hy=>(hQ C hC y hy x (sub hx)).trans (fa x hx)
     obtain ⟨Z,cap,edges⟩:=boundary C hC fC
     exact ⟨Z,cap,fun u hu=>edges u (sub hu)⟩
-  have travel {A B : Blocks V} (path:Relation.ReflTransGen (Step G b) A B) (pA:Partition A) (start:Refines P A) (stop:Refines B Q) :
-      Relation.ReflTransGen (Step H (max (b+e) d)) (keep held A) (keep held B) ∧ Partition B:=by
+  have travel {A B : Blocks V} (path:Relation.ReflTransGen (fun S T=>Step G b S T ∧ fromTest T) A B) (pA:Partition A) (start:Refines P A) (stop:Refines B Q) :
+      Relation.ReflTransGen (fun S T=>Step H (max (b+e) d) S T ∧ toTest T) (keep held A) (keep held B) ∧ Partition B:=by
     induction path with
     | refl=>exact ⟨.refl,pA⟩
     | tail prev last ih=>
-      have refine:=mergeRef last.1
+      have refine:=mergeRef last.1.1
       obtain ⟨preparedRun,pS⟩:=ih (follows refine stop)
-      obtain ⟨a,ha,c,hc,ne,eq⟩:=last.1
+      obtain ⟨a,ha,c,hc,ne,eq⟩:=last.1.1
       have pB:=eq ▸ Lax228581Proofs.Main.isPartitionFamily_merge pS ha hc ne
       refine ⟨?_,pB⟩
-      rcases move held pS (earlier held hQ stop) last.1 with skip|merge
+      rcases move held pS (earlier held hQ stop) last.1.1 with skip|merge
       · exact skip ▸ preparedRun
-      · exact preparedRun.tail ⟨merge,bounded pB (follows (follows start (allRef G b prev)) refine) stop last.2⟩
+      · have lo:=follows (follows start (allRef G b (Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _ prev))) refine
+        exact preparedRun.tail ⟨⟨merge,bounded pB lo stop last.1.2⟩,check _ pB lo stop last.2⟩
   exact (travel run part (fun C h=>⟨C,h,fun _ h=>h⟩) (fun C h=>⟨C,h,fun _ h=>h⟩)).1
+
+theorem lift {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held Q)
+    (agree:∀x y,held x=none → held y=none → (H.Adj x y ↔ G.Adj x y))
+    (boundary : ∀C∈Q,free held C → ∃Z:Finset I,Z.card≤e ∧
+      ∀x∈C,∀y i,H.Adj x y → held y=some i → i∈Z)
+    (permanent : ∀S,Partition S → Refines P S → Refines S Q → ∀i,
+      (mixed H (FrozenSweep.cell held i) (keep held S)).ncard≤d)
+    (run : Relation.ReflTransGen (Step G b) P Q) :
+    Relation.ReflTransGen (Step H (max (b+e) d)) (keep held P) (keep held Q):=by
+  have marked:=liftChecked held H G b e d part hQ agree boundary permanent (fun _=>True) (fun _=>True)
+    (fun _ _ _ _ _=>trivial) (Relation.ReflTransGen.mono (fun _ _ h=>⟨h,trivial⟩) _ _ run)
+  exact Relation.ReflTransGen.mono (fun _ _ h=>h.1) _ _ marked
 
 private theorem uniqueBlock {S : Blocks V} (part:Partition S) {C D : Finset V} (hc:C∈S) (hd:D∈S) {x:V} (cx:x∈C) (dx:x∈D) : C=D:=by
   by_contra ne

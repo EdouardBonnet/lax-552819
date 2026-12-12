@@ -107,3 +107,5 @@ import Lax552819.VariableSpine
 import Lax552819.Widths
 import Lax552819.WindowGroups
 import Lax552819.WireBanks
+import Lax552819.ReadyBalls
+import Lax552819.SweepTrace

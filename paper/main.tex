@@ -753,6 +753,19 @@ The numbered construction also admits a direct count throughout path restoration
 % lax end
 % lax end
 % lax end
+% lax begin Lax552819.SweepTrace
+% lax begin Lax552819Proofs.SweepTrace.interval
+The two threshold interpolations at each tick preserve the exact lower and upper cuts around each binary merger. A previously routed part stays fixed. Among the remaining blocks, at most 1 belongs to neither endpoint partition. Both cuts lie between the clock values at the start and end of that tick.
+% lax end
+% lax begin Lax552819Proofs.SweepTrace.formulaParts
+Along any such interval with the earlier paths held in place, at most $18m$ red-incident parts meet a given formula at each merger. At most 1 part meets each previously compressed relay row or link.
+% lax end
+% lax end
+% lax begin Lax552819.ReadyBalls
+% lax begin Lax552819Proofs.ReadyBalls.cleanup
+After all forward connections have arrived, every intermediate partition until the core is ready coarsens the delivered partition and refines the core partition. At most $4m$ distinct delivered labels lie in each signal, formula or variable group. Each exterior wire position has 1 label. On a variable path, neighboring positions have indices differing by at most 1. Each index has at most 4 types of parts, giving at most 12 neighbors within the variable. At most 4 exterior ends meet an ordinary group. At a formula the completed input arms have 1 part per position. Its own group and at most 2 outgoing arms account for the remaining contacts. Projecting red walks gives the bound $\bigl(1+17\sum_{j=0}^r16^j\bigr)m$ at every binary merger of the ready signals, formula banks and variable coordinates.
+% lax end
+% lax end
 % lax begin Lax552819.EarlyRadius
 % lax begin Lax552819Proofs.RadiusNumber.conclude
 The prefix and the path restoration meet at exactly the partition into core blocks and wire interiors. Take the larger of their radius coefficients and concatenate the binary steps. The numbering maps every red walk to a walk of the same length and preserves the number of blocks in each ball. It therefore suffices to prove the prefix bound on the physical vertices.

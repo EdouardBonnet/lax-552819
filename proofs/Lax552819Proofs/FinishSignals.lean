@@ -75,11 +75,12 @@ theorem finalParts (hq:0<q) (ports:∀s,A.take s=q) (banks:∀f,A.group f=q):
   intro u _;ext y
   simp only [bag,Finset.mem_filter,Finset.mem_univ,true_and,visible c ix hm A hq ports banks,(inject (q:=q) c ix hm).eq_iff]
 
-theorem fromRounds (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (hq:0<q) (pick:X→Fin l)
-    (all:Lax552819.VariableRounds.AllReady c ix hm d q):
-    Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+88)) (singletonPartition _) (parts (label (d:=d) (q:=q) c ix hm)):=by
+theorem finishReady (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (hq:0<q) (pick:X→Fin l)
+    (t:Times (P c n d) (F c n d) m) (K:ℕ) (ord:Ordered sys t q K)
+    (ports:∀p,(atTime t q K).take p=q) (banks:∀f,(atTime t q K).group f=q):
+    Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+88))
+      (parts (key (q:=q) c ix hm Finset.univ Finset.univ (atTime t q K))) (parts (label (d:=d) (q:=q) c ix hm)):=by
   classical
-  obtain ⟨t,K,ord,ports,banks,run⟩:=all
   let A:=atTime t q K
   let H:=BankNetwork.graph sys q
   let initial:=key (q:=q) c ix hm Finset.univ Finset.univ A
@@ -95,12 +96,20 @@ theorem fromRounds (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (hq:0<q) (pick:X�
   have w₂:=VariableJoin.finalBound H (m+76) s₂ (fun b h=>(w₁ b h).trans (by omega))
   have s₃:=groupCoordinates c ix hm A room hq ports w₂
   rw [finalParts c ix hm A hq ports banks] at s₃
-  have begin:Relation.ReflTransGen (Step H (m+88)) (singletonPartition _) (parts initial):=VariableEnds.changeInstances H _ initial run
-  exact (((begin.trans (VariableJoin.liftCap (by omega) s₁)).trans (VariableJoin.liftCap (by omega) s₂)).trans
-    (VariableJoin.liftCap (by omega) s₃))
+  exact ((VariableJoin.liftCap (by omega:m+73≤m+88) s₁).trans (VariableJoin.liftCap (by omega) s₂)).trans
+    (VariableJoin.liftCap (by omega) s₃)
 
-
-
+theorem fromRounds (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (hq:0<q) (pick:X→Fin l)
+    (all:Lax552819.VariableRounds.AllReady c ix hm d q):
+    Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+88)) (singletonPartition _) (parts (label (d:=d) (q:=q) c ix hm)):=by
+  classical
+  obtain ⟨t,K,ord,ports,banks,run⟩:=all
+  let A:=atTime t q K
+  let H:=BankNetwork.graph sys q
+  let initial:=key (q:=q) c ix hm Finset.univ Finset.univ A
+  have start:Relation.ReflTransGen (Step H (m+88)) (singletonPartition _) (parts initial):=
+    VariableEnds.changeInstances H _ initial run
+  exact start.trans (finishReady c ix hm bd room hq pick t K ord ports banks)
 
 end Network
 

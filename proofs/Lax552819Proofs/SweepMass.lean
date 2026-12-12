@@ -116,7 +116,7 @@ theorem keeps (S:Blocks (V c ix hm d q)):
   ext D
   simp only [retaining,HoldChain.keep,HoldChain.allHeld,HoldChain.free,Finset.mem_union,Finset.mem_filter]
 
-private theorem sameParts {U K:Type} {F₁ F₂:Fintype U} {D₁ D₂:DecidableEq U} {K₁ K₂:DecidableEq K}
+theorem sameParts {U K:Type} {F₁ F₂:Fintype U} {D₁ D₂:DecidableEq U} {K₁ K₂:DecidableEq K}
     (f g:U→K) (eq:f=g):@parts U K F₁ D₁ K₁ f=@parts U K F₂ D₂ K₂ g:=by
   obtain rfl:F₁=F₂:=Subsingleton.elim _ _
   obtain rfl:D₁=D₂:=Subsingleton.elim _ _

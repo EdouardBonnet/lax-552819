@@ -167,3 +167,5 @@ import Lax552819Proofs.VariableSpine
 import Lax552819Proofs.Widths
 import Lax552819Proofs.WindowGroups
 import Lax552819Proofs.WireBanks
+import Lax552819Proofs.ReadyBalls
+import Lax552819Proofs.SweepTrace
