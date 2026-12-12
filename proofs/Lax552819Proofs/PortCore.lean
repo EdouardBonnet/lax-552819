@@ -198,7 +198,7 @@ noncomputable def wires (d : ℕ) (long : length X l v f n m≤2*d+2) : Routes (
     change number c _+1≤_ ∧ number c _+1≤_
     omega)
 
-private theorem small_fiber {A B : Type} [Fintype A] [DecidableEq B] (map : A→B) (f : B→ℕ)
+theorem small_fiber {A B : Type} [Fintype A] [DecidableEq B] (map : A→B) (f : B→ℕ)
     (inj : Function.Injective f) (limit : ∀z,(Finset.univ.filter (fun a=>map a=z)).card≤2) (k : ℕ) :
     (Finset.univ.filter (fun a=>f (map a)=k)).card≤2 := by
   classical

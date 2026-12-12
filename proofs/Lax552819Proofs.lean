@@ -119,6 +119,12 @@ import Lax552819Proofs.RoutedPaths
 import Lax552819Proofs.RoutedTimetable
 import Lax552819Proofs.SATGrid
 import Lax552819Proofs.SerialDelivery
+import Lax552819Proofs.SharpBase
+import Lax552819Proofs.SharpCore.Chart
+import Lax552819Proofs.SharpCore.Edges
+import Lax552819Proofs.SharpCore.Index
+import Lax552819Proofs.SharpCore.Physical
+import Lax552819Proofs.SharpCore
 import Lax552819Proofs.TableWriter
 import Lax552819Proofs.TimedWriter
 import Lax552819Proofs.TupleCycles

@@ -89,6 +89,40 @@ theorem contractions : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a : �
   obtain ⟨d,s,bound,balls⟩:=make m hm hm₃ A (games x) (left x) (right x) yes
   exact ⟨d,s,bound.trans (Nat.add_le_add_left (le_max_right ..) _),balls⟩
 
+/-- Convert a contraction family at the specified radius on exactly the same graphs. -/
+theorem convertAt {games : Word→Game} {m r c a : ℕ} (hm₃ : 3≤m) (hc : c≤m) (z : Contractions games m r c a) :
+    ∃ s : Schedules games m r (c+2) (a+1) (4*r+1), ∀x,s.twin.graph x=z.family.graph x := by
+  obtain ⟨one,same,converted⟩:=Lax552819.CertificateConversion.family z.family
+  let many : Algorithms.Family (.merge r) := {
+    graph := one.graph
+    sequence := one.sequence
+    writeGraph := one.writeGraph
+    writeSequence := one.writeSequence
+    writeQuery := one.writeQuery }
+  let cap (x : Word) := contractionWidth (z.family.sequence x).2
+  have grow (x : Word) : cap x+2 ≤ (c+2)*m*2^m := by
+    have coarse : cap x≤c*m*2^m := z.coarse x
+    have extra : 1≤m*2^m := Nat.mul_pos (by omega) (Nat.two_pow_pos _)
+    rw [Nat.add_mul,Nat.add_mul,Nat.mul_assoc 2];omega
+  have balls (x : Word) (k : ℕ) : RedBallBound (z.family.sequence x).2 k (∑ j ∈ Finset.range (k+1),(cap x)^j) :=
+    Widths.degree_balls (tighten (z.family.sequence x).2) k
+  refine ⟨⟨z.family,one,many,same,same,fun x=>(Nat.le_add_right _ _).trans (grow x),?_,?_,?_,?_⟩,fun _=>rfl⟩
+  · intro x
+    have low := converted x 1 _ (balls x 1)
+    apply le_trans _ (grow x)
+    change constructionWidth 1 (one.sequence x).val ≤cap x+2
+    simp [Finset.sum_range_succ] at low
+    omega
+  · intro x
+    exact (converted x r _ (balls x r)).trans (coarse_cap r (by omega) hc (z.coarse x))
+  · intro x yes
+    obtain ⟨d,s,dx,_⟩:=z.perfect x yes
+    exact (Widths.optimum_le_width _ .twin ⟨d,s⟩).trans ((measure s).trans (by omega))
+  · intro x yes
+    obtain ⟨_,s,_,balls⟩:=z.perfect x yes
+    obtain ⟨h,low⟩:=Widths.binary_radius s balls
+    exact (Widths.optimum_le_width _ (.merge r) h).trans (low.trans (by rw [Nat.add_mul];simp;omega))
+
 /--
 ---
 conclusion: Lax552819.PortSchedules.build
@@ -106,36 +140,8 @@ theorem build : ∃ c m₀ : ℕ, 0<c ∧ ∀ r : ℕ, 0<r → ∃ a b : ℕ, 0<
   refine ⟨a+1,4*r+1,by omega,by omega,?_⟩
   intro m hm hm₃ games alphabet poly sizes
   obtain ⟨layout,z,output_eq⟩:=make m ((le_max_right ..).trans hm) hm₃ games alphabet poly sizes
-  obtain ⟨one,same,converted⟩:=Lax552819.CertificateConversion.family z.family
-  let many : Algorithms.Family (.merge r) := {
-    graph := one.graph
-    sequence := one.sequence
-    writeGraph := one.writeGraph
-    writeSequence := one.writeSequence
-    writeQuery := one.writeQuery }
-  let cap (x : Word) := contractionWidth (z.family.sequence x).2
-  have grow (x : Word) : cap x+2 ≤ (c+2)*m*2^m := by
-    have coarse : cap x≤c*m*2^m := z.coarse x
-    have extra : 1≤m*2^m := Nat.mul_pos (by omega) (Nat.two_pow_pos _)
-    rw [Nat.add_mul,Nat.add_mul,Nat.mul_assoc 2];omega
-  have balls (x : Word) (k : ℕ) : RedBallBound (z.family.sequence x).2 k (∑ j ∈ Finset.range (k+1),(cap x)^j) :=
-    Widths.degree_balls (tighten (z.family.sequence x).2) k
-  refine ⟨layout,⟨z.family,one,many,same,same,fun x=>(Nat.le_add_right _ _).trans (grow x),?_,?_,?_,?_⟩,output_eq⟩
-  · intro x
-    have low := converted x 1 _ (balls x 1)
-    apply le_trans _ (grow x)
-    change constructionWidth 1 (one.sequence x).val ≤cap x+2
-    simp [Finset.sum_range_succ] at low
-    omega
-  · intro x
-    exact (converted x r _ (balls x r)).trans (coarse_cap r (by omega) ((le_max_left ..).trans hm) (z.coarse x))
-  · intro x yes
-    obtain ⟨d,s,dx,_⟩:=z.perfect x yes
-    exact (Widths.optimum_le_width _ .twin ⟨d,s⟩).trans ((measure s).trans (by omega))
-  · intro x yes
-    obtain ⟨_,s,_,balls⟩:=z.perfect x yes
-    obtain ⟨h,low⟩:=Widths.binary_radius s balls
-    exact (Widths.optimum_le_width _ (.merge r) h).trans (low.trans (by rw [Nat.add_mul];simp;omega))
+  obtain ⟨s,same⟩:=convertAt hm₃ ((le_max_left ..).trans hm) z
+  exact ⟨layout,s,fun x=>(same x).trans (output_eq x)⟩
 
 /--
 ---

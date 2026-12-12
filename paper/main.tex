@@ -38,7 +38,7 @@ All graphs in the theorem statements are finite, simple, undirected, and nonempt
 
 % lax begin Lax552819.TheoremA
 \begin{theorem}[gap in the true optimum]
-\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. Lean writes the unconditional certificate in polynomial time. The remaining input gives the sharper contraction on satisfying games. See Sections 2 through 6.}
+\proofnote{Theorem A}{The proof uses a dyadic threshold and padding to put every YES instance on the exact optimum slice. Lean proves fixed-soundness projection games, width conversion and exact-width padding. Lean writes the unconditional certificate in polynomial time. The complete contraction on satisfying games has red degree at most m+88 on the numbered graph. This closes both assertions of Theorem A. See Sections 2 through 6.}
 There are positive absolute constants \(a,b\) and an integer \(k_0\) such that the following holds for every integer \(k\ge k_0\). For either choice \(p=\operatorname{tww}\) or \(p=\operatorname{mw}_1\), it is NP-hard to distinguish
 \[
                  p(G)=k
@@ -84,7 +84,7 @@ The exponent \(1/36\) is a supremum of the exponents obtained by that choice.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean writes the entire graph and a full contraction of width at most $32m2^m$ in polynomial time. The sharper contraction on satisfying inputs must still be verified through the release and cleanup, together with its red-ball bound. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
+\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean writes the entire graph and a full contraction of width at most $32m2^m$ in polynomial time. For satisfying inputs Lean also verifies a full contraction from singletons to 1 block of red degree at most $m+88$. This proves the reduction at radius 1. The remaining assertion for B bounds the balls at larger fixed radii throughout a satisfying sequence. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}. Section 7 uses the graph from \cite{ordernotes} and optimizes its parameters.
 
 \section{Finite definitions and complexity conventions}
 
@@ -277,7 +277,7 @@ Among the labelings in the finite product of all \(C_x,C_y\), the fraction satis
 A port is an independent set of \(q\) states numbered \(1,\ldots,q\). A signal consists of either \(m\) ports or one port. All vertex sets introduced in the construction are disjoint unless explicitly identified. Every pair whose adjacency is unspecified is a nonedge. For a vertex set with named states, a sequence \emph{touches} it the first time two of its states share a block. In our explicit upper-bound sequence, a port is \emph{ready} when its \(q\) states have been merged into one block of their own.
 
 % lax begin Lax552819.PortConstruction
-\proofnote{The port graph}{Open Lean statement Lax552819.PortPositive.perfect. The numbered graph and its unconditional certificate have verified polynomial-time writers. The satisfying contraction reaches every guard and operates a second raw label per variable. Releasing all labels, completing the contraction and bounding its red balls remain open.}
+\proofnote{The port graph}{Open Lean statement Lax552819.PortPositive.perfect. The numbered graph and its unconditional certificate have verified polynomial-time writers. Lean verifies the full contraction at red degree m+88. The open input for B asks for a satisfying sequence with a linear bound on red balls at the chosen finite radius.}
 \textbf{The connection.} Its inputs are \(m\) ports \(A_1,\ldots,A_m\), and its target is a signal \(V\). Divide the ports of \(V\) into consecutive groups \(T\) of at most 32 ports. Put \(p=\lceil m/32\rceil\). For each \(T\) and \(j\in[q]\) introduce an independent set \(W_{T,j}\), called a bank, with one state for each word \(w\in\{0,1\}^m\). The state \(w\) is adjacent to every state of \(A_i\) exactly when \(w_i=1\). Every state in \(W_{T,j}\) is adjacent to state \(v\) of every port in \(T\) exactly when \(j\le v\).
 % lax end
 
@@ -564,6 +564,15 @@ If all labels have reached the routed partition, Lean verifies that this timetab
 % lax begin Lax552819.FinishSignals
 % lax begin Lax552819Proofs.FinishSignals.canonical
 On the numbered graph, the full ports of each remaining signal can now be merged. A group of internal formula banks then sees exactly the possible input pins and the grouped output. Each coordinate can join its variable's combined block, whose only other possible contact is position 0. These binary mergers retain the bound $m+88$. The resulting partition has one block for each occupied variable position, core signal, formula pin or bank, and each internal position of an exterior path.
+% lax end
+% lax end
+
+% lax begin Lax552819.SharpCore
+% lax begin Lax552819Proofs.SharpCore.canonical
+In the numbered construction, put a formula bank at position $\lfloor m/2\rfloor$ in its own interval and its output at the next position. Place the $m$ pins on either side. In each variable interval interleave the path positions with the two types of label ends. Each core edge now spans at most $\lceil m/2\rceil+3$ positions, and at most 2 incoming and 2 outgoing exterior paths end at each position. The path restoration and the alternating prefix mergers below finish the numbered graph at red degree at most $m+88$.
+% lax end
+% lax begin Lax552819Proofs.SharpBase.base_construction
+At radius 1 a red ball consists of its center and its red neighbors. The same sharp sequence therefore suffices for both base parameters in Theorem A. The reduction supplies the verified coarse certificate to the approximation algorithm. Its decoding implication and the exact-width padding give the two assertions of Theorem A.
 % lax end
 % lax end
 

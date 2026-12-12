@@ -1,3 +1,4 @@
+import Lax552819.SharpCore
 import Lax552819.PortConstruction
 import Lax552819.ListRounding
 import Lax552819.GateReduction
@@ -47,8 +48,10 @@ incurs an additive 2 in the bound for the other base parameter.
 theorem base : ∃ c m₀ : ℕ, 0 < c ∧ ∀ m ≥ m₀, ∀ q : Base,
     Reduces SAT q.parameter (c*m*2^m) (fun G => optimum q.parameter G ≤ m+c)
       (fun G => 2^(m-2) < optimum q.parameter G + 2) := by
-  obtain ⟨c, m₀, hc, allR⟩ := construct
-  obtain ⟨a, b, _, _, build⟩ := allR 1 (by decide)
+  let c : ℕ := 90
+  let m₀ : ℕ := 88
+  have hc : 0<c := by decide
+  have build := Lax552819.SharpCore.base_construction
   refine ⟨c+2, max 2 m₀, by omega, ?_⟩
   intro m hm q
   obtain ⟨games, f, yes, no⟩ := reduce_games build ((le_max_right ..).trans hm) ((le_max_left ..).trans hm)
