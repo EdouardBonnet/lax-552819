@@ -30,7 +30,7 @@ theorem compress (hq:0<q) (bd:Bounded (plan c ix)) (pick:X→Fin l) (t:Times (P 
   exact attach c ix hm past kept fresh (atTime t q K) bd done room oldReady coords
     (packed c ix hm hq past fresh bd pick t K ord act freshReady banks)
 
-private theorem readyPaths (pick:X→Fin l) (full:PreparedLabel c pick A q):
+theorem readyPaths (pick:X→Fin l) (full:PreparedLabel c pick A q):
     Needs (plan c ix) hm (freshW c pick) q A ∧
     ∀k:Link (Wire c n) (Gate c) d,enabled (freshW c pick) k=true → ∀g,q≤A.group (.ordinary k g):=by
   have belongs {e:Wire c n} (inside:e∈freshW c pick):∃x,e=.raw (x,pick x):=by

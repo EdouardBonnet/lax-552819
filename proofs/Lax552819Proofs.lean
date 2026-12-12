@@ -133,6 +133,8 @@ import Lax552819Proofs.VariableJoin.Hubs
 import Lax552819Proofs.VariableJoin.Palette
 import Lax552819Proofs.VariableJoin.Partitions
 import Lax552819Proofs.VariableJoin
+import Lax552819Proofs.VariableRounds.Round
+import Lax552819Proofs.VariableRounds
 import Lax552819Proofs.VariableSpine.Contacts
 import Lax552819Proofs.VariableSpine.Endpoints
 import Lax552819Proofs.VariableSpine.Positions

@@ -314,7 +314,7 @@ theorem rawBanks (coords:∀x i,1≤cut.take (.coordinate x i)) (guards:∀x,q�
 open Lax552819.RawRoutes Lax552819.InterleavedDelivery
 open Lax552819.SerialDelivery Lax552819.InterleavedDelivery
 
-private theorem finishedBefore (old:X→Fin l) (z:Delivery (plan c ix) hm d q old) (w:Wire c n)
+theorem finishedBefore (old:X→Fin l) (z:Delivery (plan c ix) hm d q old) (w:Wire c n)
     (live:Live (d:=d) (plan c ix) old (.inl ((plan c ix).stop w))) :
     w∈delivered (plan c ix) hm d q old z z.cutoff:=by
   classical

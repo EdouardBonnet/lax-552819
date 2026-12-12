@@ -540,6 +540,15 @@ Once the new raw bank, output and private guard have joined their variable's nea
 % lax end
 % lax end
 
+% lax begin Lax552819.VariableRounds
+% lax begin Lax552819Proofs.VariableRounds.perfect
+The checked sequence starts with the selected label at every variable. Permute the labels at each variable to place its selected label first, then follow these orders in parallel. Each round adds a fresh label to every variable while preserving the earlier routes. After the last round all $U_b$ are ready. The sequence then completes the forward timetable and compresses every remaining external relay row and link bank. Its red degree throughout is at most $m+88$.
+% lax end
+% lax begin Lax552819Proofs.VariableRounds.canonical
+The path length of the explicitly numbered reduction provides at least $2(L+1)$ internal positions. The same prefix therefore applies to the graph used in Theorems A and B.
+% lax end
+% lax end
+
 Complete all remaining forward connections. Now collapse ready signals first, while their incident banks remain grouped. Their number of possible bank neighbors is at most \(3(2p+2)\), with at most constantly many tree contacts. Collapse the internal banks of a formula node after its output has become one block. They have at most \(m\) input neighbors and one output neighbor. Collapse each remaining link's banks. Each exterior connection is now represented by a long ordinary path of signal and bank blocks. Temporarily delete its interior. The remaining trigraph has at most \(n_0\) vertices, in disjoint pieces. A formula node has at most \(m+2\) blocks. A variable is its auxiliary tree with one terminal at each leaf, one combined block at the root, and \(m\) coordinates. Merge its coordinates, absorb them into the combined block, and prune the tree. Other pieces are single signals. Finish each piece before merging pieces. These operations have width \(m+O(1)\).
 
 % lax begin Lax552819.ForwardCompletion
