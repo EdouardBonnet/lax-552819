@@ -169,3 +169,11 @@ import Lax552819Proofs.WindowGroups
 import Lax552819Proofs.WireBanks
 import Lax552819Proofs.ReadyBalls
 import Lax552819Proofs.SweepTrace
+import Lax552819Proofs.ReadyBalls.Between
+import Lax552819Proofs.ReadyBalls.Edges
+import Lax552819Proofs.ReadyBalls.Ends
+import Lax552819Proofs.ReadyBalls.Line
+import Lax552819Proofs.ReadyBalls.Radius
+import Lax552819Proofs.ReadyBalls.Shape
+import Lax552819Proofs.ReadyBalls.Sites
+import Lax552819Proofs.SweepTrace.Window
