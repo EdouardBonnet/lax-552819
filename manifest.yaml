@@ -12,11 +12,6 @@ bibEntries:
       note = {Unpublished draft}
     }
   - |
-    @misc{ordernotes,
-      title = {Hardness of approximating the twin-width of graphs},
-      note = {Unpublished draft}
-    }
-  - |
     @inproceedings{dinursteurer2014,
       author = {Irit Dinur and David Steurer},
       title = {Analytical Approach to Parallel Repetition},
