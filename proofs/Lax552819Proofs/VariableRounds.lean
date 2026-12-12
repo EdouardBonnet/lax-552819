@@ -104,6 +104,20 @@ section Numbered
 open PortAssembly ProjectionGames
 
 open PortNumber ForestOrder PortConstruction in
+theorem layoutRoom {g:Game} {m a:ℕ} [Catalogues m a] (hm:3≤m) (hl:g.leftAlphabet≤a) (hr:g.rightAlphabet≤a) (r:ℕ):
+    2*(labelBound m+1)≤2*(PortNumber.layout hm hl hr r).length+2:=by
+  let s:=PortNumber.layout hm hl hr r
+  let L:=labelBound m
+  let x:=g.leftSize*(L+1)^a
+  let f:=g.rightSize*g.edgeCount^m*PortSize.treeCap m L a
+  let v:=f*(m+1)^PortSize.tupleCap m a
+  let b:=x+PortSize.maxSignals (x*(L+1)) v f
+  have room:2*(L+1)≤2*s.length+2:=by
+    change 2*(L+1)≤2*((b+1)*(3*(L+1)+m+2)+8*r+10)+2
+    rw [Nat.add_mul,Nat.one_mul];omega
+  exact room
+
+open PortNumber ForestOrder PortConstruction in
 /--
 ---
 conclusion: Lax552819.VariableRounds.canonical
@@ -114,14 +128,7 @@ theorem canonical {g:Game} {m a:ℕ} [Catalogues m a] (hm:3≤m) (hl:g.leftAlpha
     let s:=PortNumber.layout hm hl hr r
     AllReady (program s.order) s.order.atoms (by omega) s.length (2^m):=by
   intro s
-  let L:=labelBound m
-  let x:=g.leftSize*(L+1)^a
-  let f:=g.rightSize*g.edgeCount^m*PortSize.treeCap m L a
-  let v:=f*(m+1)^PortSize.tupleCap m a
-  let b:=x+PortSize.maxSignals (x*(L+1)) v f
-  have room:2*(L+1)≤2*s.length+2:=by
-    change 2*(L+1)≤2*((b+1)*(3*(L+1)+m+2)+8*r+10)+2
-    rw [Nat.add_mul,Nat.one_mul];omega
+  have room:=layoutRoom hm hl hr r
   exact perfect s.order (by omega) s.numbering room yes
 
 end Numbered

@@ -1,4 +1,5 @@
 import Lax552819.Algorithms
+import Lax552819.BandwidthPaths
 import Lax552819.BankCoarse
 import Lax552819.BankModel
 import Lax552819.BankNetwork
@@ -7,6 +8,7 @@ import Lax552819.BankSweep
 import Lax552819.CertificateConversion
 import Lax552819.ContractionStages
 import Lax552819.Directory
+import Lax552819.FinishSignals
 import Lax552819.ForestOrder
 import Lax552819.ForwardCompletion
 import Lax552819.GameAccess

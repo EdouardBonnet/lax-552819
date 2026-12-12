@@ -561,6 +561,12 @@ Lean verifies a timetable for the remaining forward connections. Give each formu
 If all labels have reached the routed partition, Lean verifies that this timetable completes every remaining bank and port sweep of the physical graph while keeping the earlier paths in place. The red degree bound during these sweeps is $m+70$.
 % lax end
 
+% lax begin Lax552819.FinishSignals
+% lax begin Lax552819Proofs.FinishSignals.canonical
+On the numbered graph, the full ports of each remaining signal can now be merged. A group of internal formula banks then sees exactly the possible input pins and the grouped output. Each coordinate can join its variable's combined block, whose only other possible contact is position 0. These binary mergers retain the bound $m+88$. The resulting partition has one block for each occupied variable position, core signal, formula pin or bank, and each internal position of an exterior path.
+% lax end
+% lax end
+
 \textbf{Restoring the paths.} Suppose a trigraph on \(N\) vertices has a specified width-\(h\) sequence. Add internally disjoint paths of length at least \(2N+4\) between distinct core vertices, with no other interior neighbors and at most \(e\) path ends at each vertex. The augmented trigraph has a constructible sequence of width at most \(h+e+8\). Add the rooted binary merger tree of the core sequence with red tree edges and a private red edge from each core vertex to its own leaf. For a path \(xy\), shorten its interior until its length equals the length of the route from \(x\) via its leaf and the leaf of \(y\) to \(y\). Absorb its internal blocks into the corresponding tree vertices in route order. Previously absorbed paths use only the tree and the private edges. At a core vertex at most \(e+1\) neighbors are added. Tree vertices have their bounded tree degree, their possible private contact and at most two transient contacts. After all paths are absorbed, perform each prescribed core merger, followed by merging its two associated subtree blocks into their tree parent. The new core block temporarily has at most two tree contacts, then just one. Contract the last edge and restrict the sequence to the original augmented trigraph. This proves the claimed additive bound and gives the algorithm. Apply it here with \(N\le n_0\) and \(e\le3\). All additive constants in this section are absolute, giving an integer \(c_0\) with \(\operatorname{tww}(G)\le m+c_0\).
 
 % lax begin Lax552819Proofs.LabelSteps.move
@@ -570,6 +576,12 @@ For a core ordered by pieces there is also a path restoration that uses a single
 % lax end
 % lax end
 % lax end
+% lax begin Lax552819.BandwidthPaths
+% lax begin Lax552819Proofs.BandwidthPaths.finish
+More generally, suppose the core vertices are ordered so that the endpoints of every core edge differ by at most $B$. Their possible core neighbors then lie in a window of $2B+1$ positions. When a prefix of this order has been contracted, a neighbor outside the prefix lies at most $B$ places beyond its last position. With $e$ exterior path ends per vertex, the same restoration and folding has width at most $\max(2B+e+4,6)$.
+% lax end
+% lax end
+
 % lax begin Lax552819Proofs.RoutedPaths.finish
 If each piece occupies at most $M$ consecutive positions and each core vertex meets at most $e$ path ends, the whole contraction from these parts has width at most $\max(M+e+3,6)$. Alternate merging consecutive core prefixes and position prefixes. An edge from a merged core prefix to an unmerged core vertex stays within the final piece of the prefix. When all positions are absorbed, at most 2 blocks remain.
 % lax end

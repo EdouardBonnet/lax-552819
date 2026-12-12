@@ -1,3 +1,4 @@
+import Lax552819Proofs.BandwidthPaths
 import Lax552819Proofs.BankCoarse
 import Lax552819Proofs.BankModel
 import Lax552819Proofs.BankNetwork
@@ -13,6 +14,10 @@ import Lax552819Proofs.Conversion
 import Lax552819Proofs.Directory
 import Lax552819Proofs.ExactGap
 import Lax552819Proofs.ExactWidthGraphs
+import Lax552819Proofs.FinishSignals.Coordinates
+import Lax552819Proofs.FinishSignals.Formula
+import Lax552819Proofs.FinishSignals.Signals
+import Lax552819Proofs.FinishSignals
 import Lax552819Proofs.FiniteRadius
 import Lax552819Proofs.ForestOrder
 import Lax552819Proofs.ForwardCompletion

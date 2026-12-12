@@ -1,10 +1,10 @@
-import Lax552819.RoutedPaths
+import Lax552819.BandwidthPaths
 import Lax552819Proofs.LabelSteps
 import Lax552819Proofs.GridFinish
 import Mathlib.Tactic
 
 namespace Lax552819Proofs.RoutedPaths
-open Lax552819 Lax552819.RoutedPaths
+open Lax552819 Lax552819.RoutedPaths Lax552819.BandwidthPaths
 open ContractionStages Lax228581.TwinWidth GridStrips LabelSteps
 variable {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq E] {L : ℕ}
 
@@ -47,9 +47,23 @@ private theorem close_set (j : Fin L) : ∃ S : Finset (Fin L),S.card≤3 ∧ �
     S.card≤(Finset.univ : Finset (Fin 3)).card) |>.trans_eq (by simp)
 
 variable (r : Routes E L) (piece : ℕ→ℕ) {M emax : ℕ}
-theorem paint_contacts (bd : CoreBounds r piece M emax) (F : Finset E) (now : Option E) (k : ℕ)
+structure Support (r:Routes E L) (rel:ℕ→ℕ→Prop) (M emax:ℕ) where
+  members:ℕ→Finset ℕ
+  ends:ℕ→Finset (E×Fin L)
+  member_cap:∀i,(members i).card≤M
+  end_cap:∀i,(ends i).card≤emax
+  neighbors:∀i j,rel i j → j∈members i
+  endpoints:∀i e j,(i=r.first e ∧ j.val=0) ∨ (i=r.last e ∧ j.val+1=L) → (e,j)∈ends i
+
+def withPieces (bd:CoreBounds r piece M emax):Support r (fun i j=>piece i=piece j) M emax:=
+  ⟨bd.members,bd.ends,bd.member_cap,bd.end_cap,bd.neighbors,bd.endpoints⟩
+
+private theorem pieceCon (x y:Named E L):con r piece x y ↔ allowed r (fun i j=>piece i=piece j) x y:=by
+  cases x <;> cases y <;> rfl
+
+theorem paintWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (F : Finset E) (now : Option E) (k : ℕ)
     (v : Ink E L) :
-    ∃ T : Finset (Ink E L),T.card≤max (M+emax) 6 ∧ ∀ x y,paint r F now k x=v → con r piece x y →
+    ∃ T : Finset (Ink E L),T.card≤max (M+emax) 6 ∧ ∀ x y,paint r F now k x=v → allowed r rel x y →
       paint r F now k y∈T := by
   classical
   let f:=paint r F now k
@@ -126,6 +140,14 @@ theorem paint_contacts (bd : CoreBounds r piece M emax) (F : Finset E) (now : Op
           exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (nearby i hit)))
 
 
+
+theorem paint_contacts (bd : CoreBounds r piece M emax) (F : Finset E) (now : Option E) (k : ℕ)
+    (v : Ink E L) :
+    ∃ T : Finset (Ink E L),T.card≤max (M+emax) 6 ∧ ∀ x y,paint r F now k x=v → con r piece x y →
+      paint r F now k y∈T := by
+  obtain ⟨S,small,cover⟩:=paintWithin r _ (withPieces r piece bd) F now k v
+  exact ⟨S,small,fun x y h e=>cover x y h ((pieceCon r piece x y).mp e)⟩
+
 theorem next (F : Finset E) (e : E) (off : e∉F) (j : Fin L) :
     paint r F (some e) (j.val+1) = changeKey (Ink.path e j) (.spine (r.position e j)) ∘ paint r F (some e) j.val := by
   funext x
@@ -165,14 +187,8 @@ private theorem equal_palette {T U : Type} [DecidableEq T] [DecidableEq U]
   simp [bag,h]
 
 variable [Fintype E]
-/--
----
-conclusion: Lax552819.RoutedPaths.restore
----
-Absorb the internal vertices of one path in order. Each assigned position can see its adjacent positions, its own core vertex, and the next unabsorbed vertex. A core vertex has only its own piece and path ends as contacts. Each absorption changes one class label.
--/
-theorem restore (bd : CoreBounds r piece M emax) (G : SimpleGraph V) (tag : V→Named E L)
-    (edge : ∀ x y,G.Adj x y → tag x≠tag y → con r piece (tag x) (tag y)) :
+theorem restoreWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀ x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
     Relation.ReflTransGen (Step G (max (M+emax) 6)) (parts tag) (parts (arrived r ∘ tag)) := by
   classical
   let width:=max (M+emax) 6
@@ -181,7 +197,7 @@ theorem restore (bd : CoreBounds r piece M emax) (G : SimpleGraph V) (tag : V→
       redDegree G (parts (key F now k)) A≤width := by
     apply Lax552819.LabelSteps.degree (key F now k) G A ha
     intro v
-    obtain ⟨Z,hZ,cover⟩:=paint_contacts r piece bd F now k v
+    obtain ⟨Z,hZ,cover⟩:=paintWithin r rel bd F now k v
     refine ⟨Z,hZ,?_⟩
     intro x y eq adj ne
     have diff:tag x≠tag y:=fun h=>ne ((congrArg (paint r F now k) h.symm).trans eq)
@@ -216,14 +232,35 @@ theorem restore (bd : CoreBounds r piece M emax) (G : SimpleGraph V) (tag : V→
   exact all Finset.univ
 
 
+
+/--
+---
+conclusion: Lax552819.RoutedPaths.restore
+---
+Absorb the internal vertices of one path in order. Each assigned position can see its adjacent positions, its own core vertex, and the next unabsorbed vertex. A core vertex has only its own piece and path ends as contacts. Each absorption changes one class label.
+-/
+theorem restore (bd : CoreBounds r piece M emax) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀ x y,G.Adj x y → tag x≠tag y → con r piece (tag x) (tag y)) :
+    Relation.ReflTransGen (Step G (max (M+emax) 6)) (parts tag) (parts (arrived r ∘ tag)) := by
+  exact restoreWithin r _ (withPieces r piece bd) G tag (fun x y h ne=>(pieceCon r piece _ _).mp (edge x y h ne))
+
 def flat (piece : ℕ→ℕ) : Ink E L→Ink E L→Prop
   | .core i,.core j => piece i=piece j
   | .spine i,.spine j => near i j
   | .core i,.spine j | .spine i,.core j => i=j
   | _,_ => False
 
-theorem connection (x y : Named E L) (h : con r piece x y) :
-    flat piece (arrived r x) (arrived r y) := by
+def flatWithin (rel:ℕ→ℕ→Prop):Ink E L→Ink E L→Prop
+  | .core i,.core j=>rel i j
+  | .spine i,.spine j=>near i j
+  | .core i,.spine j | .spine i,.core j=>i=j
+  | _,_=>False
+
+private theorem pieceFlat (x y:Ink E L):flat piece x y ↔ flatWithin (fun i j=>piece i=piece j) x y:=by
+  cases x <;> cases y <;> rfl
+
+theorem connectedWithin (rel:ℕ→ℕ→Prop) (x y : Named E L) (h : allowed r rel x y) :
+    flatWithin rel (arrived r x) (arrived r y) := by
   cases x with
   | core i => cases y with
     | core j => exact h
@@ -237,6 +274,11 @@ theorem connection (x y : Named E L) (h : con r piece x y) :
       · exact r.start e i u
       · exact r.finish e i u
     | path f j => obtain ⟨rfl,h⟩:=h;exact r.walk e i j h
+
+
+theorem connection (x y : Named E L) (h : con r piece x y) :
+    flat piece (arrived r x) (arrived r y) := by
+  exact (pieceFlat piece _ _).mpr (connectedWithin r _ x y ((pieceCon r piece _ _).mp h))
 
 def shrink (k x : ℕ) := if x≤k then 0 else x
 def collapse (a b : ℕ) : Ink E L→Ink E L
@@ -272,9 +314,10 @@ private theorem close_after (a x y : ℕ) (close : near x y) (outside : ¬y≤a)
   · have xp:x≠0:=by omega
     simpa [shrink,h,xp] using close
 
-theorem fold_contacts (bd : CoreBounds r piece M emax) (mono : Monotone piece)
+theorem foldWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
+    (front:∀a x y,rel x y → ¬y≤a → y∈bd.members (if shrink a x=0 then a else shrink a x))
     (a b : ℕ) (together : near a b) (v : Ink E L) :
-    ∃T : Finset (Ink E L),T.card≤max (M+3) 6 ∧ ∀x y,collapse a b x=v → flat piece x y → collapse a b y∈T := by
+    ∃T : Finset (Ink E L),T.card≤max (M+3) 6 ∧ ∀x y,collapse a b x=v → flatWithin rel x y → collapse a b y∈T := by
   classical
   cases v with
   | core i =>
@@ -296,7 +339,7 @@ theorem fold_contacts (bd : CoreBounds r piece M emax) (mono : Monotone piece)
       | core h =>
         by_cases inP:h≤a
         · simp [T,collapse,shrink,inP]
-        · have mem := bd.neighbors _ _ (member_after piece mono a j h edge inP)
+        · have mem := front a j h edge inP
           simp only [collapse,shrink,if_neg inP]
           exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ mem)))
       | spine h =>
@@ -342,6 +385,14 @@ theorem fold_contacts (bd : CoreBounds r piece M emax) (mono : Monotone piece)
     cases x <;> cases y <;> contradiction
 
 
+
+theorem fold_contacts (bd : CoreBounds r piece M emax) (mono : Monotone piece)
+    (a b : ℕ) (together : near a b) (v : Ink E L) :
+    ∃T : Finset (Ink E L),T.card≤max (M+3) 6 ∧ ∀x y,collapse a b x=v → flat piece x y → collapse a b y∈T := by
+  obtain ⟨S,cap,cover⟩:=foldWithin r _ (withPieces r piece bd)
+    (fun a x y e out=>bd.neighbors _ _ (member_after piece mono a x y e out)) a b together v
+  exact ⟨S,cap,fun x y h e=>cover x y h ((pieceFlat piece _ _).mp e)⟩
+
 theorem coreMove (a b : ℕ) : collapse (E:=E) (L:=L) (a+1) b =
     changeKey (Ink.core (a+1)) (.core 0) ∘ collapse a b := by
   funext x
@@ -366,14 +417,9 @@ theorem spineMove (a b : ℕ) : collapse (E:=E) (L:=L) a (b+1) =
       · subst j;simp [collapse,changeKey,shrink]
       · simp [collapse,changeKey,shrink,old,meet,show ¬j≤b+1 by omega]
 
-/--
----
-conclusion: Lax552819.RoutedPaths.finish
----
-Fold the prefixes of core vertices and of path positions alternately. The prefixes differ by at most 1. A core neighbor beyond the prefix belongs to its last piece, and consecutive positions are the only neighbors along the path. At the end at most 2 classes remain.
--/
-theorem finish (bd : CoreBounds r piece M emax) (mono : Monotone piece) (G : SimpleGraph V) (tag : V→Named E L)
-    (edge : ∀x y,G.Adj x y → tag x≠tag y → con r piece (tag x) (tag y)) :
+theorem finishWithin (rel:ℕ→ℕ→Prop) (bd:Support r rel M emax)
+    (front:∀a x y,rel x y → ¬y≤a → y∈bd.members (if shrink a x=0 then a else shrink a x)) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀x y,G.Adj x y → tag x≠tag y → allowed r rel (tag x) (tag y)) :
     ∃Q,Relation.ReflTransGen (Step G (max (M+emax+3) 6)) (parts tag) Q ∧ Q.card≤1 := by
   classical
   let w:=max (M+emax+3) 6
@@ -381,17 +427,17 @@ theorem finish (bd : CoreBounds r piece M emax) (mono : Monotone piece) (G : Sim
   let f (a b : ℕ) := collapse a b ∘ code
   have larger : max (M+emax) 6≤w := by dsimp [w];omega
   have first : Relation.ReflTransGen (Step G w) (parts tag) (parts code) := by
-    apply Relation.ReflTransGen.mono ?_ _ _ (restore r piece bd G tag edge)
+    apply Relation.ReflTransGen.mono ?_ _ _ (restoreWithin r rel bd G tag edge)
     rintro _ _ ⟨merge,deg⟩
     exact ⟨merge,fun x h=>(deg x h).trans larger⟩
   have bounded (a b : ℕ) (close : near a b) (A) (hA : A∈parts (f a b)) : redDegree G (parts (f a b)) A≤w := by
     apply Lax552819.LabelSteps.degree (f a b) G A hA
     intro v
-    obtain ⟨S,hS,cover⟩:=fold_contacts r piece bd mono a b close v
+    obtain ⟨S,hS,cover⟩:=foldWithin r rel bd front a b close v
     refine ⟨S,hS.trans (by dsimp [w];omega),?_⟩
     intro x y core adj diff
     have ne:tag x≠tag y:=fun eq=> diff ((congrArg (collapse a b ∘ arrived r) eq.symm).trans core)
-    exact cover _ _ core (connection r piece _ _ (edge _ _ adj ne))
+    exact cover _ _ core (connectedWithin r rel _ _ (edge _ _ adj ne))
   have id0:f 0 0=code := by
     funext x;cases eq:code x <;> simp [f,eq,collapse,shrink] <;> omega
   have run (k : ℕ) : Relation.ReflTransGen (Step G w) (parts code) (parts (f k k)) := by
@@ -430,5 +476,19 @@ theorem finish (bd : CoreBounds r piece M emax) (mono : Monotone piece) (G : Sim
     exact (Finset.card_le_card inc).trans (Finset.card_le_two)
   obtain ⟨Q,rest,hQ⟩:= Lax552819Proofs.GridFinish.drain G w (parts (f k k)) (few.trans (by dsimp [w];omega))
   exact ⟨Q,((first.trans (run k)).trans rest),hQ⟩
+
+
+/--
+---
+conclusion: Lax552819.RoutedPaths.finish
+---
+Fold the prefixes of core vertices and of path positions alternately. The prefixes differ by at most 1. A core neighbor beyond the prefix belongs to its last piece, and consecutive positions are the only neighbors along the path. At the end at most 2 classes remain.
+-/
+theorem finish (bd : CoreBounds r piece M emax) (mono : Monotone piece) (G : SimpleGraph V) (tag : V→Named E L)
+    (edge : ∀x y,G.Adj x y → tag x≠tag y → con r piece (tag x) (tag y)) :
+    ∃Q,Relation.ReflTransGen (Step G (max (M+emax+3) 6)) (parts tag) Q ∧ Q.card≤1 := by
+  exact finishWithin r _ (withPieces r piece bd)
+    (fun a x y e out=>bd.neighbors _ _ (member_after piece mono a x y e out)) G tag
+    (fun x y h ne=>(pieceCon r piece _ _).mp (edge x y h ne))
 
 end Lax552819Proofs.RoutedPaths
