@@ -128,5 +128,10 @@ import Lax552819Proofs.VariableHistory.Geometry
 import Lax552819Proofs.VariableHistory.Masked
 import Lax552819Proofs.VariableHistory
 import Lax552819Proofs.VariableHubs
+import Lax552819Proofs.VariableSpine.Contacts
+import Lax552819Proofs.VariableSpine.Endpoints
+import Lax552819Proofs.VariableSpine.Positions
+import Lax552819Proofs.VariableSpine.Width
+import Lax552819Proofs.VariableSpine
 import Lax552819Proofs.Widths
 import Lax552819Proofs.WireBanks

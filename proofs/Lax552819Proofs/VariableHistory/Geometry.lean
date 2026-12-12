@@ -152,7 +152,7 @@ theorem isEnabled (x:V c ix hm d q) (h:H c n d) (on:zone (plan c ix) hm wires x=
       | relay e j i=>by_cases yes:e∈wires <;> simp [zone,yes] at on <;> subst h <;> exact yes
 
 variable (A:NetworkCut (SignalName X l v f n) X (Gate c) (Wire c n) m l d)
-private theorem atEndReady (needs:Needs (plan c ix) hm wires q A) (h:H c n d) (on:enabledCell c wires h)
+theorem atEndReady (needs:Needs (plan c ix) hm wires q A) (h:H c n d) (on:enabledCell c wires h)
     (p:P c n d) (cap:Sum.inr p∈PortWindows.caps (plan c ix) h): (system (net (plan c ix) hm d) q).size p≤A.take p:=by
   classical
   cases h with
@@ -284,7 +284,7 @@ private theorem outInfo (e:Wire c n) (j:Fin (d+1)) :
   | last=>simp [info,RelayCompression.outgoing]
   | cast t=>simp [info,RelayCompression.outgoing]
 
-private theorem wireStep (h:H c n d) (e:Wire c n) (j:ℕ) (tag:info c h=some (e,j))
+theorem wireStep (h:H c n d) (e:Wire c n) (j:ℕ) (tag:info c h=some (e,j))
     (s:PortWindows.Marker (SignalName X l v f n) X (Gate c) (Wire c n) m l d) (yes:s∈PortWindows.caps (plan c ix) h) :
     (∃h' k,s=.inl h' ∧ info c h'=some (e,k) ∧ near j k) ∨
     (j=0 ∧ ∃i,s=.inr (.signal (.full ((plan c ix).start e) i))) ∨
@@ -360,7 +360,7 @@ private def Near (i:C c n d) (u:V c ix hm d q) : Prop:=
     (∃i j,u=.port (.signal (.full (.raw a) i)) j) ∨ ∃j,u=.port (.signal (.guard a.1 a.2)) j)) ∨
     i=.entry a ∧ ∃i j,u=.port (.signal (.full (.entry a) i)) j
 
-private theorem origins (x:V c ix hm d q) (i:C c n d) (own:frozen c ix hm past wires x=some i) :
+theorem origins (x:V c ix hm d q) (i:C c n d) (own:frozen c ix hm past wires x=some i) :
     (∃h,zone (plan c ix) hm wires x=some h ∧ i=route c past h) ∨ Near c ix hm past i x:=by
   cases x with
   | bank f j w=>cases f with

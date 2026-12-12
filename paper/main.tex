@@ -528,6 +528,12 @@ Applying this to the next chosen label at every variable gives a single sequence
 % lax end
 % lax end
 
+% lax begin Lax552819.VariableSpine
+% lax begin Lax552819Proofs.VariableSpine.absorb
+Once the new raw bank, output and private guard have joined their variable's near block and its entry ports form one block, the two compressed paths can be absorbed in full. At each merger, move one internal block to its assigned position. A position has at most $m+3$ final contacts and can also see the next unabsorbed block on the current path. A variable's near block sees its $m$ coordinates, the root position, and at most 2 pending path ends. The physical binary sequence has width at most $m+70$ and ends at the routed partition for the enlarged label set.
+% lax end
+% lax end
+
 Complete all remaining forward connections. Now collapse ready signals first, while their incident banks remain grouped. Their number of possible bank neighbors is at most \(3(2p+2)\), with at most constantly many tree contacts. Collapse the internal banks of a formula node after its output has become one block. They have at most \(m\) input neighbors and one output neighbor. Collapse each remaining link's banks. Each exterior connection is now represented by a long ordinary path of signal and bank blocks. Temporarily delete its interior. The remaining trigraph has at most \(n_0\) vertices, in disjoint pieces. A formula node has at most \(m+2\) blocks. A variable is its auxiliary tree with one terminal at each leaf, one combined block at the root, and \(m\) coordinates. Merge its coordinates, absorb them into the combined block, and prune the tree. Other pieces are single signals. Finish each piece before merging pieces. These operations have width \(m+O(1)\).
 
 % lax begin Lax552819.ForwardCompletion

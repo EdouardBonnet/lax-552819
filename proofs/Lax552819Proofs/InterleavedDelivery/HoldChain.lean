@@ -81,6 +81,38 @@ private theorem move {S T : Blocks V} (part:Partition S) (uni:uniform held T)
       simp_all only [keep,Finset.mem_union,Finset.mem_filter,Finset.mem_insert,Finset.mem_erase,ne_eq] <;> tauto
 
 variable (H G : SimpleGraph V)
+theorem staticBound {S : Blocks V} (b e d : ℕ)
+    (agree:∀x y,held x=none → held y=none → (H.Adj x y ↔ G.Adj x y))
+    (boundary:∀C∈S,free held C → ∃Z:Finset I,Z.card≤e ∧
+      ∀x∈C,∀y i,H.Adj x y → held y=some i → i∈Z)
+    (permanent:∀i,(mixed H (FrozenSweep.cell held i) (keep held S)).ncard≤d)
+    (old:∀A∈S,redDegree G S A≤b) (A:Finset V) (ha:A∈keep held S):redDegree H (keep held S) A≤max (b+e) d:=by
+  classical
+  rcases Finset.mem_union.mp ha with moving|fixedA
+  · obtain ⟨hA,fa⟩:=Finset.mem_filter.mp moving
+    obtain ⟨Z,cap,edges⟩:=boundary A hA fa
+    let M:=Z.image (FrozenSweep.cell held)
+    let oldRed:={B | B∈S ∧ B≠A ∧ ¬Homogeneous G A B}
+    have reach : {B | B∈keep held S ∧ B≠A ∧ ¬Homogeneous H A B} ⊆ oldRed ∪ (M:Set (Finset V)):=by
+      rintro B ⟨inB,ne,bad⟩
+      rcases Finset.mem_union.mp inB with bfree|bfixed
+      · obtain ⟨hB,fb⟩:=Finset.mem_filter.mp bfree
+        refine .inl ⟨hB,ne,?_⟩
+        rintro (yes|no)
+        · exact bad (.inl fun u hu v hv=>(agree u v (fa u hu) (fb v hv)).mpr (yes _ hu _ hv))
+        · exact bad (.inr fun u hu v hv adj=>no _ hu _ hv ((agree u v (fa u hu) (fb v hv)).mp adj))
+      · obtain ⟨i,eq,_⟩:=fixed held bfixed
+        obtain ⟨u,hu,v,hv,adj⟩:=ContractionStages.touches H bad
+        rw [eq] at hv
+        exact .inr (Finset.mem_image.mpr ⟨i,edges u hu v i adj (Finset.mem_filter.mp hv).2,eq.symm⟩)
+    have size:=(Set.ncard_le_ncard reach).trans (Set.ncard_union_le ..)
+    rw [Set.ncard_coe_finset] at size
+    exact (size.trans (Nat.add_le_add (old A hA) (Finset.card_image_le.trans cap))).trans (le_max_left ..)
+  · obtain ⟨i,rfl,_⟩:=fixed held fixedA
+    have sub : {B | B∈keep held S ∧ B≠FrozenSweep.cell held i ∧ ¬Homogeneous H (FrozenSweep.cell held i) B}
+        ⊆mixed H (FrozenSweep.cell held i) (keep held S):=fun _ h=>⟨h.1,h.2.2⟩
+    exact ((Set.ncard_le_ncard sub).trans (permanent i)).trans (le_max_right ..)
+
 theorem lift {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held Q)
     (agree:∀x y,held x=none → held y=none → (H.Adj x y ↔ G.Adj x y))
     (boundary : ∀C∈Q,free held C → ∃Z:Finset I,Z.card≤e ∧
@@ -92,33 +124,13 @@ theorem lift {P Q : Blocks V} (b e d : ℕ) (part:Partition P) (hQ:uniform held 
   classical
   have bounded {S : Blocks V} (pS:Partition S) (lo:Refines P S) (hi:Refines S Q)
       (old:∀A∈S,redDegree G S A≤b) (A : Finset V) (ha:A∈keep held S) : redDegree H (keep held S) A≤max (b+e) d:=by
-    rcases Finset.mem_union.mp ha with moving|fixedA
-    · obtain ⟨hA,fa⟩:=Finset.mem_filter.mp moving
-      obtain ⟨C,hC,sub⟩:=hi A hA
-      obtain ⟨x,hx⟩:=pS.1 hA
-      have fC:free held C:=fun y hy=>(hQ C hC y hy x (sub hx)).trans (fa x hx)
-      obtain ⟨Z,cap,edges⟩:=boundary C hC fC
-      let M:=Z.image (FrozenSweep.cell held)
-      let oldRed:={B | B∈S ∧ B≠A ∧ ¬Homogeneous G A B}
-      have reach : {B | B∈keep held S ∧ B≠A ∧ ¬Homogeneous H A B} ⊆ oldRed ∪ (M:Set (Finset V)):=by
-        rintro B ⟨inB,ne,bad⟩
-        rcases Finset.mem_union.mp inB with bfree|bfixed
-        · obtain ⟨hB,fb⟩:=Finset.mem_filter.mp bfree
-          refine .inl ⟨hB,ne,?_⟩
-          rintro (yes|no)
-          · exact bad (.inl fun u hu v hv=>(agree u v (fa u hu) (fb v hv)).mpr (yes _ hu _ hv))
-          · exact bad (.inr fun u hu v hv adj=>no _ hu _ hv ((agree u v (fa u hu) (fb v hv)).mp adj))
-        · obtain ⟨i,eq,_⟩:=fixed held bfixed
-          obtain ⟨u,hu,v,hv,adj⟩:=ContractionStages.touches H bad
-          rw [eq] at hv
-          exact .inr (Finset.mem_image.mpr ⟨i,edges u (sub hu) v i adj (Finset.mem_filter.mp hv).2,eq.symm⟩)
-      have size:=(Set.ncard_le_ncard reach).trans (Set.ncard_union_le ..)
-      rw [Set.ncard_coe_finset] at size
-      exact (size.trans (Nat.add_le_add (old A hA) (Finset.card_image_le.trans cap))).trans (le_max_left ..)
-    · obtain ⟨i,rfl,_⟩:=fixed held fixedA
-      have sub : {B | B∈keep held S ∧ B≠FrozenSweep.cell held i ∧ ¬Homogeneous H (FrozenSweep.cell held i) B}
-          ⊆mixed H (FrozenSweep.cell held i) (keep held S):=fun _ h=>⟨h.1,h.2.2⟩
-      exact ((Set.ncard_le_ncard sub).trans (permanent S pS lo hi i)).trans (le_max_right ..)
+    apply staticBound held H G b e d agree _ (permanent S pS lo hi) old A ha
+    intro B hB fa
+    obtain ⟨C,hC,sub⟩:=hi B hB
+    obtain ⟨x,hx⟩:=pS.1 hB
+    have fC:free held C:=fun y hy=>(hQ C hC y hy x (sub hx)).trans (fa x hx)
+    obtain ⟨Z,cap,edges⟩:=boundary C hC fC
+    exact ⟨Z,cap,fun u hu=>edges u (sub hu)⟩
   have travel {A B : Blocks V} (path:Relation.ReflTransGen (Step G b) A B) (pA:Partition A) (start:Refines P A) (stop:Refines B Q) :
       Relation.ReflTransGen (Step H (max (b+e) d)) (keep held A) (keep held B) ∧ Partition B:=by
     induction path with
