@@ -87,6 +87,7 @@ noncomputable def Released (pick:X→Fin l) (old:Times (P c n d) (F c n d) m) (T
   classical
   exact ∃t:Times (P c n d) (F c n d) m,∃K,Ordered sys t q K ∧ T≤K ∧ atTime t q T=atTime old q T ∧
     PreparedLabel c pick (atTime t q K) q ∧ Active past pick (atTime t q K) ∧
+    (∀g i,t.port (.signal (.pin g i))<K → old.port (.signal (.pin g i))<T) ∧
     Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+70))
       (parts (key (q:=q) c ix hm past wires (atTime old q T))) (parts (key c ix hm past wires (atTime t q K)))
 

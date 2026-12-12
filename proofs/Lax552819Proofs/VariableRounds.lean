@@ -1,4 +1,5 @@
 import Lax552819Proofs.VariableRounds.Round
+import Lax552819.CompletionWindows
 set_option synthInstance.maxSize 2048
 namespace Lax552819Proofs.VariableRounds
 open Lax552819 PortProgram PortPhysical PortPaths PortEvents PortIncidence BankModel BankNetwork ContractionStages GridStrips Lax228581.TwinWidth
@@ -52,24 +53,18 @@ theorem enumerate (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (first:Fi
   rwa [cover,full] at result
 
 theorem complete (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (pick:X→Fin l)
-    (clock:ForwardCompletion.Continued (plan c ix) hm d q) (r:Round c ix hm d q Finset.univ):
+    (clock:CompletionWindows.Timed (plan c ix) hm d q) (r:Round c ix hm d q Finset.univ):
     AllReady c ix hm d q:=by
   classical
-  obtain ⟨t,K,ord,atT,ports,banks,sweep⟩:=Lax552819.VariableHistory.completeAfter c ix hm r.wires bd clock pick r.t r.K
-    r.ordered r.routed room r.ready r.coords
-  let A:=atTime t q K
-  have ready (W:Finset (Wire c n)):Needs (plan c ix) hm W q A:=fun _ _ s _=>(ports (.signal s)).symm.le
-  have active:VariableHistory.Active Finset.univ pick A:=fun _ _ _ _=>.inl (Finset.mem_univ _)
-  have coords:∀x i,1≤A.take (.coordinate x i):=fun x i=>(ports (.coordinate x i)).symm ▸ hq
-  have last:=Lax552819.VariableDelivery.compress c ix hm Finset.univ r.wires Finset.univ hq bd pick t K ord active r.routed room
-    (ready _) (ready _) coords (fun k _ g=>(banks (.ordinary k g)).symm.le)
-  have cover:r.wires∪(Finset.univ:Finset (Wire c n))=Finset.univ:=by ext;simp
-  rw [cover] at last
-  refine ⟨t,K,ord,ports,banks,?_⟩
-  apply r.chain.trans
-  exact Relation.ReflTransGen.trans (b:=parts (key (q:=q) c ix hm Finset.univ r.wires A))
-    (VariableJoin.liftCap (by omega) (VariableHistory.retype _ _ _ _ sweep))
-    (VariableJoin.liftCap (by omega) (VariableHistory.retype _ _ _ _ last))
+  obtain ⟨z,links,extend⟩:=clock
+  obtain ⟨t,ord,atT,ports,banks,pt,bt⟩:=extend r.t r.K r.ordered
+  have steps:=Lax552819.CompletionWindows.sequence c ix hm z r.t t r.K r.wires bd room hq pick ord r.routed
+    (atT.symm ▸ r.ready) (atT.symm ▸ r.coords) links pt bt
+  obtain ⟨_,tail⟩:=steps
+  dsimp only [Nat.add_zero] at tail
+  rw [atT] at tail
+  refine ⟨t,r.K+z.cutoff,ord,ports,banks,?_⟩
+  exact r.chain.trans (VariableJoin.liftCap (by omega) (VariableHistory.retype _ _ _ _ tail))
 
 end Network
 
@@ -97,7 +92,7 @@ theorem perfect (room:2*(L+1)≤2*d+2) (yes:Perfect g):
   have out:PortForward.Active (d:=d) c ix pick (.full .output):=front _ (Finset.mem_insert_self ..)
   have initial:=start c ix mpos bd room pick z out raw (VariableEnds.changeInstances _ _ _ run)
   have every:=enumerate c ix mpos (Nat.two_pow_pos _) bd room 0 pick initial
-  exact complete c ix mpos (Nat.two_pow_pos _) bd room pick (Lax552819.ForwardCompletion.allForward o mpos (Nat.two_pow_pos _)) every.some
+  exact complete c ix mpos (Nat.two_pow_pos _) bd room pick (Lax552819.CompletionWindows.clock o mpos (Nat.two_pow_pos _)) every.some
 
 end Forest
 section Numbered

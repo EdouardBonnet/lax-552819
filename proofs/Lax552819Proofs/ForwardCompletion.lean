@@ -1,4 +1,4 @@
-import Lax552819.ForwardCompletion
+import Lax552819.CompletionWindows
 import Lax552819Proofs.RawRoutes
 
 set_option synthInstance.maxSize 2048
@@ -146,7 +146,7 @@ variable [DecidableEq X] [Fintype X] (c:Program X m l v f) (ix:Atom X l≃Fin n)
 variable (smaller:∀j ch,c.op j=.node ch → ∀i,lev (ch i)<lev j) (hm:0<m) (hq:0<q)
 
 include smaller hq in
-theorem schedule : Nonempty (FullSchedule (plan c ix) hm d q):=by
+theorem timedSchedule : ∃z:FullSchedule (plan c ix) hm d q, Lax552819.CompletionWindows.LinkTimes (plan c ix) hm z:=by
   classical
   let p:=plan c ix
   let b:=shape (d:=d) c ix lev
@@ -172,14 +172,15 @@ theorem schedule : Nonempty (FullSchedule (plan c ix) hm d q):=by
   let ne:=Fintype.card (Wire c n)
   refine ⟨⟨t,cap,ordered,ports,banks,early,SerialDelivery.enterAt p b sn en,
     SerialDelivery.finishAt p b sn (ne:=ne),fun _ _ _=>rfl,?_,SerialDelivery.afterWire p b sn en,?_,
-    SerialDelivery.no_overlap p b sn en,SerialDelivery.distinct_ends p b sn en⟩⟩
+    SerialDelivery.no_overlap p b sn en,SerialDelivery.distinct_ends p b sn en⟩,?_⟩
   · intro s i;cases s <;> rfl
   · intro e j;simp [SerialDelivery.enterAt,SerialDelivery.stamp,Nat.add_assoc]
+  · exact ⟨fun e i=>precedes c ix lev smaller (.enter e) i,fun _ _=>rfl,fun _ _ _=>rfl,fun _ _=>rfl⟩
 
 include hq smaller in
-theorem continueAll : Continued (plan c ix) hm d q:=by
-  obtain ⟨z⟩:=schedule (d:=d) c ix lev smaller hm hq
-  refine ⟨z,fun old H oldOrd=>?_⟩
+theorem continueTimed : Lax552819.CompletionWindows.Timed (plan c ix) hm d q:=by
+  obtain ⟨z,times⟩:=timedSchedule (d:=d) c ix lev smaller hm hq
+  refine ⟨z,times,fun old H oldOrd=>?_⟩
   let next:=RawRoutes.join old z.t H
   refine ⟨next,RawRoutes.ordered _ old z.t H z.cutoff oldOrd z.ordered (fun f s i h _=>z.earlier f s i h),
     RawRoutes.atStart _ _ _ _,?_,?_,fun _=>rfl,fun _=>rfl⟩
@@ -191,10 +192,28 @@ theorem continueAll : Continued (plan c ix) hm d q:=by
     have finish:=z.allBanks f
     have earlier:next.bank f<H+z.cutoff:=by change RawRoutes.joinTime H (old.bank f) (z.t.bank f)<_;unfold RawRoutes.joinTime;split <;> omega
     simp [atTime,earlier]
+
+include hq smaller in
+theorem schedule : Nonempty (FullSchedule (plan c ix) hm d q):=by
+  obtain ⟨z,_⟩:=timedSchedule (d:=d) c ix lev smaller hm hq;exact ⟨z⟩
+
+include hq smaller in
+theorem continueAll : Continued (plan c ix) hm d q:=by
+  obtain ⟨z,_,time⟩:=continueTimed (d:=d) c ix lev smaller hm hq;exact ⟨z,time⟩
+
 end Program
 
 section Forest
 variable {g:Game} {m L d q:ℕ} (o:Order g m L) (hm:0<m)
+/--
+---
+conclusion: Lax552819.CompletionWindows.clock
+---
+The explicit serial ranking places every source before the first relay. Each enter, successor and exit bank has the time of its target, including groups without a target slot. The append operation preserves these deadlines for the newly scheduled part.
+-/
+theorem clock (hq:0<q):Lax552819.CompletionWindows.Timed (forestPlan o) hm d q:=
+  continueTimed (program o) o.atoms (heightAt o) (forestFalls o) hm hq
+
 /--
 ---
 conclusion: Lax552819.ForwardCompletion.allForward

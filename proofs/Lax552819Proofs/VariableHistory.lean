@@ -194,7 +194,11 @@ theorem release (hq:0<q) (bd:Bounded (plan c ix)) (pick:X→Fin l) (old:Times (P
   have startC:∀x i,1≤(atTime t q T).take (.coordinate x i):=atT.symm ▸ coords
   have run:=transport c ix hm past wires bd pick t T K (by dsimp [K];omega) ok act done room start startC
   rw [atT] at run
-  exact ⟨t,K,ok,by dsimp [K];omega,atT,fun x=>RawRoutes.readyAfter c ix pick old T x,act,run⟩
+  have pins (g:Gate c) (i:Fin m) (early:t.port (.signal (.pin g i))<K):old.port (.signal (.pin g i))<T:=by
+    change RawRoutes.joinTime T (old.port (.signal (.pin g i))) (d+4)<T+(d+4) at early
+    unfold RawRoutes.joinTime at early
+    split at early <;> omega
+  exact ⟨t,K,ok,by dsimp [K];omega,atT,fun x=>RawRoutes.readyAfter c ix pick old T x,act,pins,run⟩
 
 /--
 ---

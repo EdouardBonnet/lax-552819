@@ -26,6 +26,7 @@ structure Round (c:Program X m l v f) (ix:Atom X l≃Fin n) (hm:0<m) (d q:ℕ) (
   coords:∀x i,1≤(atTime t q K).take (.coordinate x i)
   guards:∀x b,q≤(atTime t q K).take (.signal (.guard x b))
   active:∀x b g,0<(atTime t q K).group (.raw x b g) → (x,b)∈past
+  pins:∀g i,t.port (.signal (.pin g i))<K → Routes.child g i∈wires
   chain:Relation.ReflTransGen (Step (BankNetwork.graph (system (net (plan c ix) hm d) q) q) (m+88)) (singletonPartition _)
     (parts (key c ix hm past wires (atTime t q K)))
 
@@ -88,9 +89,13 @@ theorem start (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (pick:X→Fin l)
   have run:Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+79)) (singletonPartition _)
       (parts (key (q:=q) c ix hm ∅ W A)):=by
     rw [←emptyBag c ix hm W A];exact VariableEnds.changeInstances _ _ _ initialRun
-  refine ⟨⟨W,t,T,z.ordered,prepared,openEnds,ready,z.coordinates,guards,?_,?_⟩⟩
+  refine ⟨⟨W,t,T,z.ordered,prepared,openEnds,ready,z.coordinates,guards,?_,?_,?_⟩⟩
   · intro x b g pos
     exact (VariableJoin.pickedIff ∅ pick _).mpr (.inr (z.selected x b g pos))
+  · intro g i early
+    have live:PortForward.Live (d:=d) (plan c ix) pick (.inl (.pin g i)):=
+      (z.liveEnd (.pin g i) (.pin g i) rfl).mp early
+    exact VariableEnds.finishedBefore c ix hm pick z (.child g i) live
   · exact (VariableJoin.liftCap (by omega) run).trans (VariableHistory.retype _ _ _ _ route)
 
 theorem bothReady (W F:Finset (Wire c n)) (left:Needs (plan c ix) hm W q A) (right:Needs (plan c ix) hm F q A):
@@ -108,7 +113,7 @@ theorem append (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (r:Round c i
   classical
   let F:=RawRoutes.freshW (n:=n) c pick
   let W:=r.wires∪F
-  obtain ⟨t,K,larger,ord,equal,full,active,walk⟩:=Lax552819.VariableDelivery.deliver c ix hm past r.wires hq bd pick r.t r.K
+  obtain ⟨t,K,larger,ord,equal,full,active,pins,walk⟩:=Lax552819.VariableDelivery.deliver c ix hm past r.wires hq bd pick r.t r.K
     r.ordered r.active r.routed room r.ready r.coords
   let A:=atTime t q K
   have mono (s:P c n d):(atTime r.t q r.K).take s≤A.take s:=by
@@ -127,9 +132,10 @@ theorem append (hq:0<q) (bd:Bounded (plan c ix)) (room:2*l≤2*d+2) (r:Round c i
     (fun k h s z=>(r.ready k h s z).trans (mono _)) (VariableDelivery.readyPaths c ix hm A pick full).1
   have route:=Lax552819.VariableJoin.route c ix hm past W bd pick t K ord fresh active room prepared ready coords
     (fun x g=>((full x).2.1 g).symm.le) (fun x=>guards x (pick x))
-  refine ⟨⟨W,t,K,ord,prepared,openEnds,ready,coords,guards,?_,?_⟩⟩
+  refine ⟨⟨W,t,K,ord,prepared,openEnds,ready,coords,guards,?_,?_,?_⟩⟩
   · intro x b g positive
     exact (VariableJoin.pickedIff past pick _).mpr (active x b g positive)
+  · intro g i early;exact Finset.mem_union_left _ (r.pins g i (pins g i early))
   · apply r.chain.trans
     exact Relation.ReflTransGen.trans (b:=parts (key (q:=q) c ix hm past W A))
       (VariableJoin.liftCap (by omega) (VariableHistory.retype _ _ _ _ walk)) (VariableHistory.retype _ _ _ _ route)

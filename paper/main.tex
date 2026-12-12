@@ -557,6 +557,17 @@ Lean verifies a timetable for the remaining forward connections. Give each formu
 % lax end
 % lax end
 
+% lax begin Lax552819.CompletionWindows
+% lax begin Lax552819Proofs.ForwardCompletion.clock
+% lax begin Lax552819Proofs.CompletionWindows.sequence
+On the last forward pass, compress each wire as soon as its destination is ready. At tick $k$ keep the previously compressed wires and all wires whose destination finished before $k$. Advance one tick, then compress the newly finished wires. Each binary merger has red degree at most $m+79$.
+% lax end
+% lax end
+% lax begin Lax552819Proofs.CompletionWindows.activeSame
+If 2 unfinished wires have both started, the timetable assigns them the same destination. Otherwise the earlier destination would already have finished when the later wire started.
+% lax end
+% lax end
+
 % lax begin Lax552819Proofs.VariableHistory.completeAfter
 If all labels have reached the routed partition, Lean verifies that this timetable completes every remaining bank and port sweep of the physical graph while keeping the earlier paths in place. The red degree bound during these sweeps is $m+70$.
 % lax end
@@ -692,6 +703,41 @@ For the complete coarse certificate, a vertex number determines its bank, signal
 \item During restoration of exterior paths, each core piece and its merger subtree attach by one root edge to the upper binary tree. A ball meets \(O_r(1)\) pieces in the absence of unabsorbed paths. A formula piece and its subtree together contain \(O(m)\) vertices. In a variable piece with its merger subtree the combined block is the only possible vertex of unbounded support degree, of degree \(O(m)\). This remains true when coalescing the coordinates and pruning the tree. Each core part has at most two tree contacts. A ball that encounters the exceptional vertex lies within radius \(2r\) of it, which contains \(O_r(m)\) vertices. Mergers between pieces start only after all individual pieces are contracted. Previously absorbed paths use only tree edges and private contacts. A still-long path contributes \(O(r)\) visible interior vertices per reachable end and at most three such paths end at a vertex. No traversal can reach its opposite end. The single path being shortened or absorbed adds at most \(O(r)\) of its own vertices to a ball and can lead into the old graph at at most two attachment points. Adding the two old radius-\(r\) balls preserves the bound. Finally, restriction only deletes red edges.
 
 \end{enumerate}
+% lax begin Lax552819.WindowGroups
+% lax begin Lax552819Proofs.WindowGroups.window
+At either end of a threshold sweep, a port block incident with a red edge must be its accumulated prefix. A bank block incident with a red edge must be one of its 2 accumulated classes. A missing source whose bit is fixed on a class is homogeneous to that class. At the intermediate binary steps, the lists from the two ends of the sweep and the block currently being assembled give at most 5 possible blocks per index.
+% lax end
+% lax end
+% lax begin Lax552819.SweepMass
+% lax begin Lax552819Proofs.GateWindow.gate
+% lax begin Lax552819Proofs.GateWindow.compressed
+The bound can also be checked on the physical graph when earlier variable paths are held in place. The $m$ private pins, $m$ output ports and at most $m$ internal bank families of a formula have at most 6 candidate blocks each, including the ready port block that can touch a held path. Hence at most $18m$ formula blocks are incident with a red edge at any intermediate partition of a threshold window. Each previously compressed relay row or link still occupies at most 1 block.
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.FormulaFan
+% lax begin Lax552819Proofs.FormulaFan.counts
+% lax begin Lax552819Proofs.FormulaFan.covers
+At an internal formula gate, each private input pin receives just its child wire. The gate's output has at most 2 outgoing wires and receives none. Hence a serial timetable allows at most $m$ completed inputs and 4 exceptional contacts at the gate, counting the gate itself, the outgoing wires and 1 incoming wire still in delivery.
+% lax end
+% lax end
+% lax end
+% lax begin Lax552819.PinWindows
+% lax begin Lax552819Proofs.PinWindows.targeted
+% lax begin Lax552819Proofs.PinWindows.first
+% lax begin Lax552819Proofs.PinWindows.lastPass
+A last bank incident with a formula pin targets that pin. Once its port has opened, the child wire is already compressed or its destination deadline is exactly the current tick. This holds on both forward passes. Between the passes, each new variable label operates only its own raw path, so every previously opened pin still has a compressed child.
+% lax end
+% lax end
+% lax end
+% lax end
+
+% lax begin Lax552819.InputArms
+% lax begin Lax552819Proofs.InputArms.linear
+If the wire interiors have more than $2r+1$ positions, distinct formula groups are farther than $2r$ apart whenever they are isolated in the core with the interiors deleted. Remove the formula groups. From the last position of a completed input, an ordinary walk of length at most $r$ stays within the final $r+1$ positions of that input. A constant bound on the number of blocks at each such position therefore suffices in the group count below.
+% lax end
+% lax end
 % lax begin Lax552819.RestorationBalls
 % lax begin Lax552819Proofs.RestorationBalls.allBalls
 Lean verifies the path count in item 3 for every center. Suppose the core balls contain at most $N$ vertices, each core vertex has at most $e$ incident ends, and the added paths have more than $r$ interior vertices. A ball in the resulting support contains at most $2N(1+er)+2r+1$ vertices. The term $2r+1$ allows for a center inside a path.
@@ -705,6 +751,11 @@ The one path currently being shortened can have any length. If the balls in the 
 % lax begin Lax552819Proofs.RadiusFinish.numbered
 The numbered construction also admits a direct count throughout path restoration. If the bandwidth is $D$, every red walk of length $r$ stays in an interval of at most $2rD+1$ position numbers. At each number it can meet a core block and a spine block. On an exterior path it can reach only an interval of length at most $2r+1$ around a reachable end, around its starting vertex, or around the single cut of the path being absorbed. Each position has at most 4 path ends. During the final mergers subtract the lengths of the two folded prefixes from their respective position numbers. The resulting two rows still have bandwidth $D$. Since $D\le4m$, the same binary mergers satisfy the bound $\big((8r+1)(2+4(2r+1))+2(2r+1)\big)m$ all the way to the last block.
 % lax end
+% lax end
+% lax end
+% lax begin Lax552819.EarlyRadius
+% lax begin Lax552819Proofs.RadiusNumber.conclude
+The prefix and the path restoration meet at exactly the partition into core blocks and wire interiors. Take the larger of their radius coefficients and concatenate the binary steps. The numbering maps every red walk to a walk of the same length and preserves the number of blocks in each ball. It therefore suffices to prove the prefix bound on the physical vertices.
 % lax end
 % lax end
 % lax begin Lax552819.GroupBalls

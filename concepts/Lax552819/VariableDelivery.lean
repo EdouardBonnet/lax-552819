@@ -22,6 +22,7 @@ noncomputable def Delivered (pick:X→Fin l) (old:Times (P c n d) (F c n d) m) (
   classical
   exact ∃t:Times (P c n d) (F c n d) m,∃K,T≤K ∧ Ordered sys t q K ∧ atTime t q T=atTime old q T ∧
     PreparedLabel c pick (atTime t q K) q ∧ Active past pick (atTime t q K) ∧
+    (∀g i,t.port (.signal (.pin g i))<K → old.port (.signal (.pin g i))<T) ∧
     Relation.ReflTransGen (Step (BankNetwork.graph sys q) (m+79)) (parts (key (q:=q) c ix hm past kept (atTime old q T)))
       (parts (key c ix hm past (kept∪RawRoutes.freshW c pick) (atTime t q K)))
 

@@ -1,3 +1,4 @@
+import Lax552819.ContractionStages
 import Lax552819.Padding
 import Lax552819Proofs.Conversion
 import Mathlib.Tactic
@@ -31,28 +32,38 @@ private theorem singleton_bound (G : SimpleGraph V) (d : ℕ) : Bounded G d (sin
     Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨hb,_,h⟩ => h (all _ hb)
   simp only [redDegree,e,Set.ncard_empty,Nat.zero_le]
 
+open Lax552819.ContractionStages in
+theorem of_checked_chain (G:SimpleGraph U) (d:ℕ) (test:Blocks U→Prop) (initial:test (singletonPartition U)) {Q:Blocks U}
+    (path:Relation.ReflTransGen (fun S T=>Step G d S T ∧ test T) (singletonPartition U) Q) (one:Q.card≤1):
+    ∃s:PartitionSequence G d,∀i≤s.stepCount,test (s.partition i):=by
+  have pref {P:Blocks U} (h:Relation.ReflTransGen (fun S T=>Step G d S T ∧ test T) (singletonPartition U) P):
+      ∃n:ℕ,∃f:ℕ→Blocks U,f 0=singletonPartition U ∧ f n=P ∧
+      (∀i<n,Merges (f i) (f (i+1))) ∧
+      ∀i≤n,Bounded G d (f i) ∧ test (f i):=by
+    induction h with
+    | refl=>
+      exact ⟨0,fun _=>_,rfl,rfl,by simp,fun _ _=>⟨singleton_bound _ _,initial⟩⟩
+    | @tail A B prev step ih=>
+      obtain ⟨n,f,h₀,hn,hs,hb⟩:=ih
+      let g:=fun j=>if j=n+1 then B else f j
+      refine ⟨n+1,g,by simpa [g] using h₀,by simp [g],?_,?_⟩
+      · intro i hi
+        by_cases e:i=n
+        · subst i;simpa [g,hn,Merges] using step.1.1
+        · simpa [g,e,show i≠n+1 by omega] using hs i (by omega)
+      · intro i hi
+        by_cases e:i=n+1
+        · simpa [g,e,Bounded] using And.intro step.1.2 step.2
+        · simpa [g,e] using hb i (by omega)
+  obtain ⟨n,f,h₀,hn,hs,hb⟩:=pref path
+  exact ⟨⟨n,f,h₀,hn ▸ one,hs,fun i hi=>(hb i hi).1⟩,fun i hi=>(hb i hi).2⟩
+
 theorem of_chain {G : SimpleGraph V} {d : ℕ} {P : Finset (Finset V)}
     (path : Chain G d (singletonPartition V) P) (endP : P.card ≤ 1) :
     Nonempty (PartitionSequence G d) := by
-  have pref {Q : Finset (Finset V)} (h : Chain G d (singletonPartition V) Q) :
-      ∃ (n : ℕ) (f : ℕ → Finset (Finset V)), f 0 = singletonPartition V ∧ f n = Q ∧
-        (∀ i < n, Merges (f i) (f (i+1))) ∧ ∀ i ≤ n, Bounded G d (f i) := by
-    induction h with
-    | refl => exact ⟨0,fun _ => _,rfl,rfl,by simp,fun _ _ => singleton_bound _ _⟩
-    | @tail A B prev step ih =>
-      obtain ⟨n,f,h₀,hn,hs,hb⟩ := ih
-      let g := fun j => if j = n+1 then B else f j
-      refine ⟨n+1,g,by simpa [g] using h₀,by simp [g],?_,?_⟩
-      · intro i hi
-        by_cases e : i = n
-        · subst i; simpa [g,hn] using step.1
-        · simpa [g,e,show i ≠ n+1 by omega] using hs i (by omega)
-      · intro i hi
-        by_cases eq : i = n+1
-        · simpa [g,eq] using step.2
-        · simpa [g,eq] using hb i (by omega)
-  obtain ⟨n,f,h₀,hn,hs,hb⟩ := pref path
-  exact ⟨⟨n,f,h₀,hn ▸ endP,hs,fun i hi A => hb i hi A⟩⟩
+  obtain ⟨s,_⟩:=of_checked_chain G d (fun _=>True) trivial
+    (Relation.ReflTransGen.mono (fun _ _ step=>⟨step,trivial⟩) _ _ path) endP
+  exact ⟨s⟩
 
 private theorem same_blocks {c f : V → ℕ} (eq : ∀ x y, c x = c y ↔ f x = f y) : blocks c = blocks f := by
   apply Finset.image_congr

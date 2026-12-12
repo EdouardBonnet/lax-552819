@@ -73,7 +73,7 @@ theorem deliver (hq:0<q) (bd:Bounded (plan c ix)) (pick:X→Fin l) (old:Times (P
     (done:Prepared c past kept) (room:2*l≤2*d+2) (ready:Needs (plan c ix) hm kept q (atTime old q T))
     (coords:∀x i,1≤(atTime old q T).take (.coordinate x i)) : Delivered (q:=q) c ix hm past kept pick old T:=by
   classical
-  obtain ⟨t,K,order,le,atT,full,act,run⟩:=VariableHistory.release c ix hm past kept hq bd pick old T ord prior done room ready coords
+  obtain ⟨t,K,order,le,atT,full,act,pins,run⟩:=VariableHistory.release c ix hm past kept hq bd pick old T ord prior done room ready coords
   have mon (s:P c n d):(atTime old q T).take s≤(atTime t q K).take s:=by
     rw [←atT]
     dsimp only [atTime];split_ifs <;> omega
@@ -83,7 +83,7 @@ theorem deliver (hq:0<q) (bd:Bounded (plan c ix)) (pick:X→Fin l) (old:Times (P
   have next:=compress c ix hm past kept (freshW c pick) hq bd pick t K order act done room oldReady newReady dims banks
   have sweep:=Relation.ReflTransGen.mono (fun U V (s:Step (BankNetwork.graph sys q) (m+70) U V)=>
     show Step (BankNetwork.graph sys q) (m+79) U V from ⟨s.1,fun a ha=>(s.2 a ha).trans (by omega)⟩) _ _ run
-  refine ⟨t,K,le,order,atT,full,act,?_⟩
+  refine ⟨t,K,le,order,atT,full,act,pins,?_⟩
   exact Relation.ReflTransGen.trans (b:=parts (key (q:=q) c ix hm past kept (atTime t q K)))
     (VariableHistory.retype _ (m+79) _ _ sweep) (VariableHistory.retype _ (m+79) _ _ next)
 
