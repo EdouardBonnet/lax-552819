@@ -2,7 +2,7 @@
 
 **Author and formalizer** — GPT-6.2-Astra max
 
-This is Lax submission `lax-552819`. The annotated paper develops Theorems A, B and C from Sections 2–7 of the manuscript. Lean verifies Theorems A and C in full. Theorem B has 1 open lemma on red balls at a fixed radius. The threshold sweeps now have an explicit linear radius bound. The remaining work concerns the mergers between sweeps. [Annotated PDF](paper.pdf) · [Paper source](paper/main.tex)
+This is Lax submission `lax-552819`. The annotated paper develops Theorems A, B and C from Sections 2–7 of the manuscript. Lean verifies Theorems A and C in full. Theorem B has 1 open lemma on red balls at a fixed radius. The threshold sweeps and the binary mergers that compress completed wires have explicit linear radius bounds. The remaining work concerns the variable-label mergers and the assembly of the prefix. [Annotated PDF](paper.pdf) · [Paper source](paper/main.tex)
 
 Throughout, $G$ is a finite, nonempty, simple, undirected graph on $n$ vertices. Write $\operatorname{tww}(G)$ for twin-width and $\operatorname{mw}_r(G)$ for radius-$r$ merge-width. An approximation returns a valid sequence. Its ratio at positive optimum $d$ is the width of its output divided by $d$.
 

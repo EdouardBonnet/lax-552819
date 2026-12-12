@@ -189,3 +189,9 @@ import Lax552819Proofs.SweepTrace.Pins
 import Lax552819Proofs.SweepTrace.Slots
 import Lax552819Proofs.SweepTrace.Support
 import Lax552819Proofs.SweepTrace.Thin
+import Lax552819Proofs.PrefixRadius.Between
+import Lax552819Proofs.PrefixRadius.Growth
+import Lax552819Proofs.PrefixRadius.Settled
+import Lax552819Proofs.PrefixRadius.WirePalette
+import Lax552819Proofs.PrefixRadius.Pack
+import Lax552819Proofs.PackRadius
