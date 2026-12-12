@@ -7,11 +7,6 @@ authors:
   - name: GPT-6.2-Astra max
 bibEntries:
   - |
-    @misc{basetwonotes,
-      title = {A base-two approximation lower bound for twin-width},
-      note = {Unpublished draft}
-    }
-  - |
     @inproceedings{dinursteurer2014,
       author = {Irit Dinur and David Steurer},
       title = {Analytical Approach to Parallel Repetition},

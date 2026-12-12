@@ -17,6 +17,12 @@
   \fi\ignorespaces}
 \newtheorem{theorem}{Theorem}
 \renewcommand{\thetheorem}{\Alph{theorem}}
+\theoremstyle{definition}
+\newtheorem{numberedlemma}{Lemma}[section]
+\newenvironment{lemma}[2]{%
+  \begin{numberedlemma}[#2]\label{lem:#1}%
+  \pdfbookmark[2]{Lemma \thenumberedlemma. #2}{milestone-#1}%
+}{\end{numberedlemma}}
 \title{Inapproximability of Twin-Width and Merge-Width}
 \author{GPT-6.2-Astra max\\[2pt]\small Author and formalizer}
 \date{}
@@ -83,7 +89,11 @@ The optimum can grow with the number of vertices.
 \end{theorem}
 % lax end
 
-\paragraph{Scope of the formal proofs.} Lean proves fixed-soundness projection-game hardness using the registered PCP proof. For A and B, Lean assembles the port graph, bounds its order, proves that a perfect labeling activates the formula roots, proves soundness, and constructs a binary contraction up to every formula root, the collector output and all private guards. During the initial selection of raw labels it also bounds every red component by $5m+5$ blocks. On arbitrary inputs Lean writes the entire graph and a full contraction of width at most $32m2^m$ in polynomial time. For satisfying inputs Lean also verifies a full contraction from singletons to 1 block of red degree at most $m+88$. This proves the reduction at radius 1. The remaining assertion for B bounds the balls at larger fixed radii throughout a satisfying sequence. A verified conversion writes both merge-width certificates from the supplied contraction. For A, Lean constructs the binary sequence in Section 2 and proves exact-width padding, including its certificate writer. For C, Lean constructs the dyadic graph in polynomial time and verifies its order, positive twin-width and behavior on every negative input. For every satisfying input it constructs a complete binary contraction sequence within (5). Together these results prove the hardness assertion of C and its exponent calculation. Sections 2--7 give the mathematical arguments and references for these inputs. The port-graph argument follows \cite{basetwonotes}.
+\paragraph{How the proofs fit together.} A radius-1 construction sequence of sufficiently small width would give short lists of labels for the projection game. Those lists yield a labeling that satisfies more constraints than a negative instance allows (Lemma~\ref{lem:decoding} and Lemma~\ref{lem:lists}). In the other direction, a perfect labeling gives a contraction whose red balls at each fixed radius have size linear in the construction parameter \(m\) (Lemma~\ref{lem:balls}). Theorem A pads the positive instances to the exact width \(k\). Theorem B uses the red-ball bound at the chosen radius.
+
+Theorem C uses a different graph, with a grid for each variable. Just before the output is first touched, the touched literal roots cover every clause. If both signs of a variable were touched, its rows and columns would force too many cells into too few blocks (Lemma~\ref{lem:marking} and Lemma~\ref{lem:consistency}). A satisfying assignment instead supplies the direction in which to contract each grid (Lemma~\ref{lem:satisfying}).
+
+The Lean formalization constructs the reductions and writes the certificates in polynomial time. For the numbered port graph it verifies red degree at most \(m+88\) on a perfect game and supplies a contraction of width at most \(32m2^m\) on every input. For the numbered grid it verifies the complete contraction for a satisfying assignment and the width lower bound for an unsatisfiable formula.
 
 \section{Finite definitions and complexity conventions}
 
@@ -102,7 +112,11 @@ The optimum can grow with the number of vertices.
 \textbf{Restriction and conversion.} Intersect the blocks of a sequence with an induced vertex set, discard empty intersections, and omit vacuous steps. Red adjacency can only disappear, and paths of resolved pairs on the restricted set are also paths in the original. Both optima are consequently monotone under taking induced subgraphs.
 % lax begin Lax552819Proofs.Conversion.conversion
 % lax begin Lax552819Proofs.Conversion.binary_radius
-For a contraction sequence let \(b_r\) be the maximum cardinality of a radius-\(r\) ball in any of its red graphs. There is an effective conversion to a construction sequence of radius-\(r\) width at most \(b_r+1\) \cite[Lemma~7.2, equation~(4)]{dt}. To see the extra one, before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph. A step within a block disappears and each other step follows a red edge. Lean proves this for every finite radius. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs.
+\begin{lemma}{conversion}{From red balls to merge-width}
+Let \(b_r\) be the maximum size of a radius-\(r\) ball in the red graphs of a contraction sequence. The sequence can be converted to a construction sequence of radius-\(r\) width at most \(b_r+1\).
+\end{lemma}
+\begin{proof}
+Use the conversion of Dreier and Toruńczyk \cite[Lemma~7.2, equation~(4)]{dt}. Before the next merge resolve the necessary old block pairs that will be internal or red at the new partition. Perform separate constant-bit resolves on the old block pairs, whose unresolved pairs are homogeneous. The resolved paths project to walks in the new red graph. A step within a block disappears and each other step follows a red edge. Lean proves this for every finite radius. Measuring in the old partition counts at most one extra block, since only the new merged block has two preimages. At the last partition finish resolving the internal pairs.
 % lax end
 In particular
 \[
@@ -111,6 +125,7 @@ In particular
 
 % lax end
 A contraction sequence of width \(h\) gives radius-\(r\) width at most \(2+\sum_{i=1}^r h^i\).
+\end{proof}
 % lax end
 
 % lax begin Lax552819Proofs.CertificateConversion.Canonical.sequence
@@ -120,12 +135,18 @@ The formal conversion scans all $n^2$ ordered vertex pairs before each merger. F
 A polynomial-time writer reads the supplied partition-equality tables. To decide whether two distinct parts are mixed, it searches for both an adjacent pair and a nonadjacent pair across them. A second bounded search tests whether the scan has already visited their color pair. These predicates determine each color, edge and nonedge matrix of the output sequence, which works at every radius.
 % lax end
 
-\textbf{Distinguishers.} Say \(z\) distinguishes \(x,y\) when the vertices are distinct and exactly one of \(zx,zy\) is an edge. If \(x,y\) share a block in a contraction sequence of width \(h\), their distinguishers occupy at most \(h+1\) blocks.
+\textbf{Distinguishers.} Say \(z\) distinguishes \(x,y\) when the vertices are distinct and exactly one of \(zx,zy\) is an edge.
+
+\begin{lemma}{distinguishers}{Blocks containing distinguishers}
+Suppose \(x,y\) belong to the same block. Their distinguishers occupy at most \(h+1\) blocks in a contraction sequence of width \(h\), and at most \(2h\) blocks in a construction sequence of radius-1 width \(h\). In the latter case each distinguisher reaches the block of \(x,y\) within distance 1 in the graph of resolved pairs.
+\end{lemma}
+\begin{proof}
 % lax begin Lax552819Proofs.GridSnapshot.of_partition
-Every such block apart from their own is a red neighbor. Adding the block itself gives a set of at most $h+1$ block identifiers that contains all its distinguishers.
+In a contraction, every block containing a distinguisher apart from the block of \(x,y\) is a red neighbor of that block. Adding the block itself gives a set of at most $h+1$ block identifiers that contains all its distinguishers.
 % lax end
 % lax begin Lax552819Proofs.Precedence.resolved_witness
-In a construction sequence of radius-one width \(h\), their distinguishers occupy at most \(2h\) blocks. For \(z\) outside the block, at least one of \(zx,zy\) has been resolved, by the homogeneity of unresolved pairs. The block of \(z\) is therefore reached from \(x\) or \(y\), and \(z\) reaches their block. The same-block case uses distance zero. This last assertion about the vertex \(z\) is essential when one vertex has to count many blocks.
+In a construction sequence, take a distinguisher \(z\) outside the common block. Then at least one of \(zx,zy\) has been resolved, by the homogeneity of unresolved pairs. The block of \(z\) is therefore reached from \(x\) or \(y\), and \(z\) reaches their block. The same-block case uses distance zero. The two radius-1 balls centered at \(x\) and \(y\) therefore cover the blocks of all distinguishers. Each ball meets at most \(h\) blocks.
+\end{proof}
 % lax end
 
 % lax begin Lax552819.Algorithms
@@ -238,14 +259,21 @@ Choose the tree and vertex bijections from the local catalogue for each test. Fo
 % lax end
 
 % lax begin Lax552819Proofs.PortFormulas.separate
-For each \(Z\subseteq U\) satisfying
+\begin{lemma}{separation}{Separating a set of atoms}
+Let \(\mathcal A\) be a nonempty family of compatible tuples for a test. Suppose \(Z\subseteq U\) satisfies
 \[
    \forall\,\varnothing\ne T\subseteq\mathcal A,\quad |T|\le\ell
-          \ \Longrightarrow\ \bigcap_{a\in T}E(a)\not\subseteq Z ,
+          \ \Longrightarrow\ \bigcap_{a\in T}E(a)\not\subseteq Z .
    \tag{1}
 \]
-form one rooted formula with leaves in \(U\setminus Z\) and internal nodes of arity \(m\). Here is an explicit recursion on a nonempty subfamily \(A'\subseteq\mathcal A\). If \(|A'|\le\ell\), use any leaf in \((\bigcap_{a\in A'}E(a))\setminus Z\). Otherwise partition \(A'\) into \(m\) nonempty groups using a fixed enumeration. Child \(j\) uses the subfamily obtained by removing group \(j\). Every recursive call has smaller cardinality. For each \(a\in A'\), its atoms activate the resulting root under the rule ``at least \(m-1\) active children suffice''. Induct on the cardinality, observing that \(a\) remains in exactly \(m-1\) children. Under the rule ``at least one active child is necessary'', every activated root requires a leaf in \(U\setminus Z\). This last implication follows down a finite tree. Equivalently, when at least $m$ tuples remain, child $i$ may omit just the $i$th of $m$ distinct representatives. Each tuple then survives in at least $m-1$ children. Lean uses this recursion.
+There is a rooted \(m\)-ary formula with all leaves in \(U\setminus Z\) such that every tuple \(a\in\mathcal A\) activates the root from its atoms \(E(a)\) when \(m-1\) active children suffice.
+\end{lemma}
+\begin{proof}
+Recurse on a nonempty subfamily \(A'\subseteq\mathcal A\). If \(|A'|\le\ell\), use any leaf in \((\bigcap_{a\in A'}E(a))\setminus Z\). Otherwise partition \(A'\) into \(m\) nonempty groups using a fixed enumeration. Child \(j\) uses the subfamily obtained by removing group \(j\). Every recursive call has smaller cardinality. For each \(a\in A'\), its atoms activate the resulting root under the rule ``at least \(m-1\) active children suffice''. Induct on the cardinality, observing that \(a\) remains in exactly \(m-1\) children. Under the rule ``at least one active child is necessary'', every activated root requires a leaf in \(U\setminus Z\). This last implication follows down a finite tree. Equivalently, when at least $m$ tuples remain, child $i$ may omit just the $i$th of $m$ distinct representatives. Each tuple then survives in at least $m-1$ children. Lean uses this recursion.
+\end{proof}
 % lax end
+
+Include one such formula for every \(Z\) satisfying (1).
 
 % lax begin Lax552819Proofs.PortCatalog.bounded
 A finite alternative is to enumerate all trees on the local atoms of height at most $|\mathcal A|$. The preceding recursion consumes 1 unit of height per deleted representative. If there are $u$ atoms, the numbers of candidate trees satisfy $N_0=u$ and $N_{j+1}=u+N_j^m$. Both $u$ and $|\mathcal A|$ depend only on $m$ and the alphabet bounds.
@@ -255,11 +283,14 @@ Keep those candidates whose roots are strong for every compatible tuple. If the 
 % lax end
 
 % lax begin Lax552819.LocalTests
-\textbf{List lemma.} Suppose \(W\) contains at most \(L\) atoms for each \((x,f)\) and meets the leaves of every formula. Then the game has value at least \(1/(\ell B^2)\).
+\begin{lemma}{lists}{Decoding lists of labels}
+Suppose \(W\) contains at most \(L\) atoms for each \((x,f)\) and meets the leaves of every formula. Then the game has value at least \(1/(\ell B^2)\).
+\end{lemma}
 % lax end
 
+\begin{proof}
 % lax begin Lax552819Proofs.PortFormulas.decode
-For each test there is a nonempty family \(T\) of at most \(\ell\) compatible tuples with \(\bigcap_{a\in T}E(a)\subseteq W\). Otherwise \(Z=W\cap U\) satisfies (1) and its formula has no selected leaf. The formal proof constructs tuples on the endpoints of this test and extends them by a fixed default label outside the test.
+For each test there is a nonempty family \(T\) of at most \(\ell\) compatible tuples with \(\bigcap_{a\in T}E(a)\subseteq W\). Otherwise \(Z=W\cap U\) satisfies (1), and the formula supplied by Lemma~\ref{lem:separation} has no leaf in \(W\). The formal proof constructs tuples on the endpoints of this test and extends them by a fixed default label outside the test.
 % lax end
 Call a nonempty \(S\subseteq\Sigma_x\) of size at most \(\ell\) eligible if, whenever \(f\) is constant on \(S\) with value \(b\), the atom \((x,f,b)\) belongs to \(W\). There cannot be \(L+1\) pairwise disjoint eligible sets. One function \(f\) could take a different constant on each of them, forcing \(L+1\) atoms for the same \((x,f)\).
 
@@ -268,7 +299,8 @@ Take a maximal pairwise disjoint family of eligible sets for \(x\). Its union \(
 % lax end
 
 % lax begin Lax552819Proofs.ListRounding.round
-Among the labelings in the finite product of all \(C_x,C_y\), the fraction satisfying a fixed edge \(xy\) is at least \(1/(|C_x||C_y|)\ge 1/(\ell B^2)\). Sum the number of satisfied edges over all labelings, exchange the two finite sums, and take a labeling attaining at least the average. This proves the lemma without a probabilistic formalism.
+Among the labelings in the finite product of all \(C_x,C_y\), the fraction satisfying a fixed edge \(xy\) is at least \(1/(|C_x||C_y|)\ge 1/(\ell B^2)\). Sum the number of satisfied edges over all labelings, exchange the two finite sums, and take a labeling attaining at least the average. This labeling has the required value.
+\end{proof}
 % lax end
 
 \section{The graph and the lower bound on radius-one width}
@@ -287,7 +319,12 @@ An ordinary connection takes all its input ports from one source signal. Two ord
 
 % lax begin Lax552819Proofs.Precedence.earlier_touch
 % lax begin Lax552819Proofs.PortEvents.input_before
-\textbf{Precedence lemma.} At width \(\operatorname{mw}_1\le D\), touching one target port requires a strictly earlier touch of some input port of \emph{each} incoming connection. Indeed, suppose the merger first puts target states \(u<v\) together in a port of group \(T\). All \(q\) states of \(W_{T,v}\) distinguish them. If the bank was untouched before the merger, its states occupy at least \(q-1>2D\) blocks afterwards, contrary to Section 2. So the bank was touched strictly earlier. At its first touch the two words differ at some \(i\). All \(q\) states of \(A_i\) distinguish them. The same argument gives a strictly earlier touch of \(A_i\). This proof applies to unrestricted mergers, including mergers of blocks that already meet several gadgets.
+\begin{lemma}{precedence}{The first touch of a target port}
+In any construction sequence of radius-1 width at most \(D\), the first touch of a target port is preceded by a touch of some input port of each incoming connection.
+\end{lemma}
+\begin{proof}
+Suppose the merger first puts target states \(u<v\) together in a port of group \(T\). All \(q\) states of \(W_{T,v}\) distinguish them. If the bank was untouched before the merger, its states occupy at least \(q-1>2D\) blocks afterwards, contrary to Lemma~\ref{lem:distinguishers}. So the bank was touched strictly earlier. At its first touch the two words differ at some \(i\). All \(q\) states of \(A_i\) distinguish them. The same argument gives a strictly earlier touch of \(A_i\). This proof applies to unrestricted mergers, including mergers of blocks that already meet several gadgets.
+\end{proof}
 % lax end
 % lax end
 
@@ -301,16 +338,22 @@ All internal signals, \(U_b\), and \(J_b\) have \(m\) ports. Each local path has
 % lax begin Lax552819Proofs.PortPhysical.raw
 The raw bank vertices have their own indices. A bank word sees its private guard and exactly the common coordinate vertices at which its bit is 1. Each raw output port sees the thresholds for its own group. These are the two adjacency laws used to count the labels at the snapshot.
 % lax end
-Distribute each \(U_b\) to its formula occurrences along a binary tree directed away from \(U_b\). Use the arity-\(m\) construction at each internal formula node. Combine all formula roots by a binary AND tree followed by a fresh \(m\)-port signal \(F\) with one incoming connection. Distribute \(F\) to all signals \(J_b\) by a separate binary tree. Use copies so each ordinary signal has at most three incident connections. If there are no formulas, the list lemma with \(W=\varnothing\) excludes the negative case. Use a single vertex before the padding of Section 6.
+Distribute each \(U_b\) to its formula occurrences along a binary tree directed away from \(U_b\). Use the arity-\(m\) construction at each internal formula node. Combine all formula roots by a binary AND tree followed by a fresh \(m\)-port signal \(F\) with one incoming connection. Distribute \(F\) to all signals \(J_b\) by a separate binary tree. Use copies so each ordinary signal has at most three incident connections. If there are no formulas, Lemma~\ref{lem:lists} with \(W=\varnothing\) excludes the negative case. Use a single vertex before the padding of Section 6.
 
 Call an ordinary connection external if it lies outside the two local paths of each label. Do not count the connection from a formula node's dedicated ports to its output as external. Count the vertices constructed so far, then add \(4(L+1)-1\) for each encoded variable. Denote the result by \(n_0\). Replace every external connection by a path of ordinary connections through \(2n_0+8r+10\) new internal \(m\)-port signals. Use \(r=1\) for Theorem A. This finishes the definition of the graph. For fixed \(m,r\) the number of tests is at most \(|E|^m\), each test has size bounded in terms of \(m\), and writing the stretched graph takes polynomial time.
 
-\textbf{Soundness.} Fix a construction sequence of radius-one width at most \(D\). Take its state immediately before the first touch of any port of \(F\). Put an atom in \(W\) if any of its raw banks has already been touched. Every private guard is untouched, by the precedence lemma along the path from \(F\). Tracing prerequisites backwards from the first touch of \(F\) requires both inputs at every binary AND and at least one input at every formula node. A touch of \(S_b\) requires an earlier touch of a raw bank, by its \(q\) threshold witnesses. Therefore every formula has a leaf in \(W\).
+\begin{lemma}{decoding}{Decoding before the first output touch}
+If the output graph has radius-1 merge-width at most \(D\), the projection game has value at least \(1/(\ell B^2)\).
+\end{lemma}
+\begin{proof}
+An impossible test produces the fixed graph of Section 6, whose radius-1 width exceeds \(D\). If there are no formulas, use Lemma~\ref{lem:lists} with \(W=\varnothing\). Otherwise fix a construction sequence of radius-1 width at most \(D\). Take its state immediately before the first touch of any port of \(F\). Put an atom in \(W\) if any of its raw banks has already been touched. Every private guard is untouched, by Lemma~\ref{lem:precedence} along the path from \(F\). Tracing prerequisites backwards from the first touch of \(F\) requires both inputs at every binary AND and at least one input at every formula node. A touch of \(S_b\) requires an earlier touch of a raw bank, by its \(q\) threshold witnesses. Therefore every formula has a leaf in \(W\).
 
 % lax begin Lax552819Proofs.GateReduction.base
 % lax begin Lax552819Proofs.PortEvents.selected_bound
-No block meets the raw banks of distinct labels \(b,b'\) of the same encoded variable. Its two representatives would be distinguished by the \(q\) states of the untouched \(H_b\), in \(q\) distinct blocks. For each selected label choose a block containing two distinct words of one touched raw bank. Such blocks are distinct for different labels. Some \(z_i\) distinguishes the two words, so \(z_i\) reaches this block at radius one, even if \(z_i\) already belongs to it. The \(m\) coordinates reach at most \(mD\le L\) distinct chosen blocks.
+No block meets the raw banks of distinct labels \(b,b'\) of the same encoded variable. Its two representatives would be distinguished by the \(q\) states of the untouched \(H_b\), in \(q\) distinct blocks. For each selected label choose a block containing two distinct words of one touched raw bank. Such blocks are distinct for different labels. Some \(z_i\) distinguishes the two words, so \(z_i\) reaches this block at radius one, even if \(z_i\) already belongs to it. The \(m\) coordinates reach at most \(mD\le L\) distinct chosen blocks. Lemma~\ref{lem:lists} now gives game value at least \(1/(\ell B^2)\).
+\end{proof}
 % lax end
+\paragraph{Wiring the numbered graph.}
 % lax begin Lax552819Proofs.PortTrees.card_sites
 A tree of height $h$ has at most $(m+1)^h$ node addresses. Give a leaf 1 address. At an internal node keep 1 root address and the disjoint address lists of its $m$ children.
 % lax end
@@ -353,12 +396,18 @@ For the assembled graph with $q=2^m$ and $D=2^{m-2}$, both the bank-word and por
 % lax begin Lax552819Proofs.PortSchedules.sound
 If a test is impossible, the fixed negative graph has radius-$1$ width greater than $D$. This extends soundness to every output of the reduction.
 % lax end
-Apply the list lemma to deduce game value at least \(1/(\ell B^2)\). Contrapositively, a negative game gives \(\operatorname{mw}_1(G)>D\).
 % lax end
 
 \section{Constructing the sequences}
 
-\textbf{Operating one target.} Suppose the source of an ordinary connection is ready, or all but at most one dedicated input of a formula node are ready. For each target group \(T\) process \(j=1,\ldots,q\) in order. In an ordinary connection merge each bank to one block, adding singletons to it successively, and merge it into the accumulated bank block for \(T\). With a missing dedicated input \(i\), do this separately for words of bit \(w_i=0\) and of bit \(w_i=1\), keeping two accumulated blocks. For several incoming connections process \emph{all} their banks at \(j\) before inserting state \(j\) into the prefix of each target port in \(T\). After the sweep all these ports are ready.
+\begin{lemma}{sweep}{Operating a target with one missing input}
+A target can be made ready once the sources of its ordinary incoming connections are ready. At a formula node, \(m-1\) ready input ports suffice. For each incoming connection and each group of at most 32 target ports, the sweep keeps at most 2 accumulated bank blocks.
+\end{lemma}
+\begin{proof}
+For each target group \(T\) process \(j=1,\ldots,q\) in order. In an ordinary connection merge each bank to one block, adding singletons to it successively, and merge it into the accumulated bank block for \(T\). With a missing dedicated input \(i\), do this separately for words of bit \(w_i=0\) and of bit \(w_i=1\), keeping two accumulated blocks. For several incoming connections process \emph{all} their banks at \(j\) before inserting state \(j\) into the prefix of each target port in \(T\). After the sweep all these ports are ready.
+
+A bank block has at most \(m\) red neighbors among the delivered inputs, none in the missing input, and at most 32 among the output prefixes. A singleton target state still to be inserted is homogeneous to each accumulated block. Previous prefixes are anticomplete to future banks. Ready input ports are homogeneous to individual bank states. At any instant at most \(2p+2\) grouped bank blocks from a single connection can contribute red neighbors to an incident port. These statements also apply when the last input to a previously operated formula gate is delivered. In particular six contributions of \(2p+2\) are at most \(m\) for all sufficiently large \(m\). The grouping in sets of 32 is what allows coefficient one in the YES bound.
+\end{proof}
 % lax begin Lax552819Proofs.BankSweep.operate
 On the induced graph of one physical target group, Lean constructs a binary sweep of width at most $m+69$ with at most 1 missing input, or $mq+69$ with all inputs unprepared.
 % lax end
@@ -388,7 +437,6 @@ Each bank group has at most $m$ bit sources and at most 32 threshold targets. Th
 % lax end
 % lax end
 
-A bank block has at most \(m\) red neighbors among the delivered inputs, none in the missing input, and at most 32 among the output prefixes. A singleton target state still to be inserted is homogeneous to each accumulated block. Previous prefixes are anticomplete to future banks. Ready input ports are homogeneous to individual bank states. At any instant at most \(2p+2\) grouped bank blocks from a single connection can contribute red neighbors to an incident port. These statements also apply when the last input to a previously operated formula gate is delivered. In particular six contributions of \(2p+2\) are at most \(m\) for all sufficiently large \(m\). The grouping in sets of 32 is what allows coefficient one in the YES bound.
 % lax begin Lax552819Proofs.PortParents.forest_edges
 % lax begin Lax552819Proofs.PortParents.starts_bound
 % lax begin Lax552819Proofs.PortParents.stops_bound
@@ -397,7 +445,12 @@ In the numbered formula forest each child occurrence determines its parent and p
 % lax end
 % lax end
 
-\textbf{Reaching \(F\).} Fix a perfect labeling and select its one label in every encoded variable. Operate the raw banks and output \(S_b\) of this label by the one-block sweep. A raw block can see red to \(m\) coordinates and 32 output prefixes. Its private guard sees it uniformly. A coordinate sees at most \(p+1\) grouped raw blocks. All other raw words are singletons. Travel forward along the selected paths and occurrence trees, operate every formula node as soon as \(m-1\) inputs are delivered, and every binary AND after both inputs arrive. The activation induction of Section 3 reaches every root and hence \(F\). Distribute \(F\) to all \(J_b\) and \(H_b\).
+\begin{lemma}{guards}{Reaching the output and the guards}
+On a perfect labeling there is a contraction prefix of red degree \(m+O(1)\) that makes every formula root, the output \(F\), and every private guard \(H_b\) ready. It uses only the selected raw label of each encoded variable.
+\end{lemma}
+\begin{proof}
+Fix a perfect labeling and select its one label in every encoded variable. Operate the raw banks and output \(S_b\) of this label by the one-block sweep. A raw block can see red to \(m\) coordinates and 32 output prefixes. Its private guard sees it uniformly. A coordinate sees at most \(p+1\) grouped raw blocks. All other raw words are singletons. Travel forward along the selected paths and occurrence trees, operate every formula node as soon as \(m-1\) inputs are delivered, and every binary AND after both inputs arrive. Lemma~\ref{lem:separation} supplies \(m-1\) active children at each formula gate needed for a root. Lemma~\ref{lem:sweep} makes the corresponding ports ready, so every root and then \(F\) is reached. Distribute \(F\) to all \(J_b\) and \(H_b\). At a port the incident connections contribute at most 6 terms of size \(2\lceil m/32\rceil+2\). With the raw-bank bounds above, the red degree stays within \(m+O(1)\).
+\end{proof}
 
 % lax begin Lax552819Proofs.RawStart.program_separate
 % lax begin Lax552819Proofs.RawStart.start
@@ -447,7 +500,7 @@ Following the occurrence and relay wires delivers every selected leaf and each r
 % lax end
 % lax end
 
-When a path is ready, its internal signal ports may be merged with each other once all incident banks have been operated. The grouped bank blocks are then its only possible red neighbors. Merge a link's banks into one block when one endpoint signal has become a single block and the other consists of at most \(m\) ready ports. The bank block then has at most \(m+1\) possible neighbors. This compresses each internal signal and each bank family on that path into a single block, preserving the length in links. Deliver an external path to a dedicated input in one operation including this compression, keeping the source ports available. Also compress the ready local paths from the \(J_b\) to the guards. Do not yet shorten exterior paths between gadgets.
+\textbf{Compressing delivered paths.} When a path is ready, its internal signal ports may be merged with each other once all incident banks have been operated. The grouped bank blocks are then its only possible red neighbors. Merge a link's banks into one block when one endpoint signal has become a single block and the other consists of at most \(m\) ready ports. The bank block then has at most \(m+1\) possible neighbors. This compresses each internal signal and each bank family on that path into a single block, preserving the length in links. Deliver an external path to a dedicated input in one operation including this compression, keeping the source ports available. Also compress the ready local paths from the \(J_b\) to the guards. Do not yet shorten exterior paths between gadgets.
 
 % lax begin Lax552819.SerialDelivery
 % lax begin Lax552819Proofs.SerialDelivery.perfect
@@ -481,7 +534,14 @@ At each serial deadline, first run the next clock tick with the interior blocks 
 % lax end
 % lax end
 
-\textbf{Releasing an encoded variable.} Temporarily add a disjoint red full binary tree with \(2(L+1)\) leaves, one for each of its local paths. At the end restrict the mergers to the real vertices. At this variable process the selected label first and then each remaining label individually. Operate the current raw banks, \(S_b\), and the path to \(U_b\) if necessary. Collapse the internal signals and banks of both paths as above, collapsing \(S_b,H_b,J_b\) and retaining the \(m\) separate ready ports of \(U_b\). Combine the raw banks into one block. Its possible neighbors are the \(m\) coordinates, \(S_b\), and \(H_b\). A coordinate can see only the current grouped raw banks and the block of previously finished labels.
+\begin{lemma}{routing}{Routing the remaining labels}
+Once the guards are ready, each encoded variable can route its labels in succession, starting with its selected label. Each round makes the occurrence input \(U_b\) of the current label ready and preserves the earlier routes. The red degree throughout is \(m+O(1)\).
+\end{lemma}
+\begin{proof}
+Temporarily add a disjoint red full binary tree with \(2(L+1)\) leaves, one for each of its local paths. At the end restrict the mergers to the real vertices. At this variable process the selected label first and then each remaining label individually. Operate the current raw banks, \(S_b\), and the path to \(U_b\) if necessary. Collapse the internal signals and banks of both paths as above, collapsing \(S_b,H_b,J_b\) and retaining the \(m\) separate ready ports of \(U_b\). Combine the raw banks into one block. Its possible neighbors are the \(m\) coordinates, \(S_b\), and \(H_b\). A coordinate can see only the current grouped raw banks and the block of previously finished labels.
+
+For each of the two local paths, shorten its internal chain by consecutive internal mergers until there is one internal block for each tree vertex on the route from the root to its assigned leaf. There are enough internal blocks by the specified path length. Identify these blocks with the corresponding tree vertices by successive mergers from the root. The near end \(S_b\) or \(H_b\) now contacts the root. The far end \(U_b\) or \(J_b\) contacts its own leaf. Combine the two near ends, the raw block, and the block of previously finished labels into one block. Inductively, absorbed interiors have support only along tree edges, with one combined block at the root and one terminal signal at each used leaf. A current route contains no previously used leaf and adds at most two transient contacts at a tree vertex. Hence a tree or path block has at most one contact consisting of \(m\) separate ports and constantly many other neighbors. A near end or combined block has at most \(m\) coordinate neighbors and constantly many others. At the end every \(U_b\) is ready.
+\end{proof}
 
 % lax begin Lax552819.LabelRelease
 % lax begin Lax552819Proofs.LabelRelease.perfect
@@ -506,8 +566,6 @@ For the chosen label at each variable, the raw output meets its grouped bank and
 The raw bank, its output $S_b$, and its private guard $H_b$ can now be combined at each variable for this choice of label. Outside the combined block its only possible neighbors are the $m$ coordinates and the first or last block on each of its 2 paths. Each exterior block meets at most 1 newly combined block. On the numbered graph the verified binary sequence through these mergers has width at most $m+88$.
 % lax end
 % lax end
-
-For each of the two local paths, shorten its internal chain by consecutive internal mergers until there is one internal block for each tree vertex on the route from the root to its assigned leaf. There are enough internal blocks by the specified path length. Identify these blocks with the corresponding tree vertices by successive mergers from the root. The near end \(S_b\) or \(H_b\) now contacts the root. The far end \(U_b\) or \(J_b\) contacts its own leaf. Combine the two near ends, the raw block, and the block of previously finished labels into one block. Inductively, absorbed interiors have support only along tree edges, with one combined block at the root and one terminal signal at each used leaf. A current route contains no previously used leaf and adds at most two transient contacts at a tree vertex. Hence a tree or path block has at most one contact consisting of \(m\) separate ports and constantly many other neighbors. A near end or combined block has at most \(m\) coordinate neighbors and constantly many others. At the end every \(U_b\) is ready.
 
 % lax begin Lax552819.VariableHistory
 % lax begin Lax552819Proofs.VariableHistory.transport
@@ -586,7 +644,14 @@ At radius 1 a red ball consists of its center and its red neighbors. The same sh
 % lax end
 % lax end
 
-\textbf{Restoring the paths.} Suppose a trigraph on \(N\) vertices has a specified width-\(h\) sequence. Add internally disjoint paths of length at least \(2N+4\) between distinct core vertices, with no other interior neighbors and at most \(e\) path ends at each vertex. The augmented trigraph has a constructible sequence of width at most \(h+e+8\). Add the rooted binary merger tree of the core sequence with red tree edges and a private red edge from each core vertex to its own leaf. For a path \(xy\), shorten its interior until its length equals the length of the route from \(x\) via its leaf and the leaf of \(y\) to \(y\). Absorb its internal blocks into the corresponding tree vertices in route order. Previously absorbed paths use only the tree and the private edges. At a core vertex at most \(e+1\) neighbors are added. Tree vertices have their bounded tree degree, their possible private contact and at most two transient contacts. After all paths are absorbed, perform each prescribed core merger, followed by merging its two associated subtree blocks into their tree parent. The new core block temporarily has at most two tree contacts, then just one. Contract the last edge and restrict the sequence to the original augmented trigraph. This proves the claimed additive bound and gives the algorithm. Apply it here with \(N\le n_0\) and \(e\le3\). All additive constants in this section are absolute, giving an integer \(c_0\) with \(\operatorname{tww}(G)\le m+c_0\).
+\begin{lemma}{paths}{Restoring exterior paths}
+Suppose a trigraph on \(N\) vertices has a specified width-\(h\) sequence. Add internally disjoint paths of length at least \(2N+4\) between distinct core vertices, with no other interior neighbors and at most \(e\) path ends at each vertex. The augmented trigraph has a constructible sequence of width at most \(h+e+8\).
+\end{lemma}
+\begin{proof}
+Add the rooted binary merger tree of the core sequence with red tree edges and a private red edge from each core vertex to its own leaf. For a path \(xy\), shorten its interior until its length equals the length of the route from \(x\) via its leaf and the leaf of \(y\) to \(y\). Absorb its internal blocks into the corresponding tree vertices in route order. Previously absorbed paths use only the tree and the private edges. At a core vertex at most \(e+1\) neighbors are added. Tree vertices have their bounded tree degree, their possible private contact and at most two transient contacts. After all paths are absorbed, perform each prescribed core merger, followed by merging its two associated subtree blocks into their tree parent. The new core block temporarily has at most two tree contacts, then just one. Contract the last edge and restrict the sequence to the original augmented trigraph.
+\end{proof}
+
+Apply Lemma~\ref{lem:paths} here with \(N\le n_0\) and \(e\le3\). All additive constants in this section are absolute, giving an integer \(c_0\) with \(\operatorname{tww}(G)\le m+c_0\).
 
 % lax begin Lax552819Proofs.LabelSteps.move
 % lax begin Lax552819Proofs.LabelSteps.degree
@@ -606,7 +671,12 @@ If each piece occupies at most $M$ consecutive positions and each core vertex me
 % lax end
 
 % lax begin Lax552819.PortConstruction
-\textbf{A certificate without a satisfying assignment.} Force the last ordinary connection into \(F\) by running its sweep even with its source unprepared. A bank then has at most \(mq\) source vertices as additional possible neighbors. Each source vertex has the same bound \(2p+2\) on incident grouped bank blocks. Distribute from \(F\), release all labels one by one, and then complete every forward connection except the one already operated. When its source is eventually grouped the same bounds continue to hold. All subsequent operations are as above. This constructs a sequence of width \(O(mq)\) on \emph{every} output in polynomial time for fixed \(m,r\).
+\begin{lemma}{certificate}{A certificate for every input}
+For fixed \(m,r\), a contraction sequence of width \(O(m2^m)\) can be written in polynomial time for every output of the reduction.
+\end{lemma}
+\begin{proof}
+Force the last ordinary connection into \(F\) by running its sweep even with its source unprepared. A bank then has at most \(mq\) source vertices as additional possible neighbors. Each source vertex has the same bound \(2p+2\) on incident grouped bank blocks. Distribute from \(F\), release all labels one by one, and then complete every forward connection except the one already operated. When its source is eventually grouped the same bounds continue to hold. All subsequent operations are as above. The sweeps and path mergers take polynomial time for fixed \(m,r\), and \(q=2^m\). The fixed graph for an impossible test has only \(O(q)\) vertices, and the branch with no formulas returns 1 vertex.
+\end{proof}
 % lax end
 
 % lax begin Lax552819Proofs.BankCoarse.coalesce
@@ -694,7 +764,11 @@ For the complete coarse certificate, a vertex number determines its bank, signal
 % lax end
 
 % lax begin Lax552819.PortPositive
-\textbf{Balls at finite radius.} For every fixed \(r\ge1\), every radius-\(r\) red ball of the satisfying sequence has \(O_r(m)\) blocks. Here are the details needed in addition to the preceding degree checks.
+\begin{lemma}{balls}{Red balls on a perfect input}
+For fixed \(r\ge1\), the port graph of a perfect game admits a contraction sequence of red degree at most \(m+c_0\), with \(c_0\) absolute. In this same sequence every radius-\(r\) red ball has \(O_r(m)\) blocks. Consequently the graph has radius-\(r\) merge-width at most \(a_rm\) for a constant \(a_r\) depending only on \(r\).
+\end{lemma}
+\begin{proof}
+Follow Lemma~\ref{lem:guards} to reach the guards, Lemma~\ref{lem:routing} to route the labels and Lemma~\ref{lem:paths} to restore the exterior paths. Before path restoration, count separately the balls that avoid formula nodes and those that meet one. During restoration, count the core blocks first and then the visible portions of the paths.
 
 \begin{enumerate}
 \item Before the final operation restoring the exterior paths, omit red-isolated parts. Treat each ordinary signal and each ordinary connection's banks as separate groups. There are at most \(m\) remaining port parts per signal and \(2p+2\) grouped parts per bank family. The singleton homogeneity checks in the sweep justify omitting the others. Treat a formula node's dedicated ports, internal banks, and output as one group of \(O(m)\) parts. Treat the coordinates of a variable and its current raw banks as two groups. The coordinates have red contacts only with the active raw family and the combined finished block. Shortened local paths are chains. A vertex of a variable's auxiliary tree has boundedly many contacts with other groups. Away from formula nodes the graph on groups joined by red edges has bounded maximum degree independent of \(m\). Thus a ball avoiding those nodes meets \(O_r(1)\) groups.
@@ -702,6 +776,11 @@ For the complete coarse certificate, a vertex number determines its bank, signal
 \item During restoration of exterior paths, each core piece and its merger subtree attach by one root edge to the upper binary tree. A ball meets \(O_r(1)\) pieces in the absence of unabsorbed paths. A formula piece and its subtree together contain \(O(m)\) vertices. In a variable piece with its merger subtree the combined block is the only possible vertex of unbounded support degree, of degree \(O(m)\). This remains true when coalescing the coordinates and pruning the tree. Each core part has at most two tree contacts. A ball that encounters the exceptional vertex lies within radius \(2r\) of it, which contains \(O_r(m)\) vertices. Mergers between pieces start only after all individual pieces are contracted. Previously absorbed paths use only tree edges and private contacts. A still-long path contributes \(O(r)\) visible interior vertices per reachable end and at most three such paths end at a vertex. No traversal can reach its opposite end. The single path being shortened or absorbed adds at most \(O(r)\) of its own vertices to a ball and can lead into the old graph at at most two attachment points. Adding the two old radius-\(r\) balls preserves the bound. Finally, restriction only deletes red edges.
 
 \end{enumerate}
+
+These cases bound every red ball in the sequence. By Lemma~\ref{lem:conversion}, converting it to a construction sequence adds at most 1 to the ball bound. Increasing \(a_r\) absorbs this extra block.
+\end{proof}
+
+\paragraph{Radius counts on the numbered graph.}
 % lax begin Lax552819.WindowGroups
 % lax begin Lax552819Proofs.WindowGroups.window
 \textbf{Threshold sweeps.} At either end of a threshold sweep, a port block incident with a red edge must be its accumulated prefix. A bank block incident with a red edge must be one of its 2 accumulated classes. A missing source whose bit is fixed on a class is homogeneous to that class. At the intermediate binary steps, the lists from the two ends of the sweep and the block currently being assembled give at most 5 possible blocks per index.
@@ -820,7 +899,8 @@ The common binary conversion supplies both merge-width certificate writers. If t
 % lax end
 
 % lax begin Lax552819Proofs.GateReduction.finite_radius
-Consequently there is an integer \(a_r\), depending only on \(r\), with \(\operatorname{mw}_r(G)\le a_r m\) on positive inputs, by the conversion in Section 2. On arbitrary inputs the \(O(mq)\) sequence gives radius-\(r\) width \(2^{O_r(m)}\).
+Consequently there is an integer \(a_r\), depending only on \(r\), with \(\operatorname{mw}_r(G)\le a_r m\) on positive inputs, by Lemma~\ref{lem:conversion}. On an arbitrary input the sequence of Lemma~\ref{lem:certificate} gives radius-\(r\) width \(2^{O_r(m)}\).
+
 % lax end
 
 \section{Padding and the XP conclusion}
@@ -833,7 +913,11 @@ On the vectors of \(\mathbb F_2^u\) join distinct \(v,w\) when \(v\cdot w=1\). A
 
 % lax begin Lax552819.Padding
 \proofnote{Exact-width padding}{Lean proves that every positive width occurs, that disjoint union takes the maximum, and that a polynomial-time writer outputs the combined graph and its certificate.}
-\textbf{Exact-width padding.} Toggling one edge changes twin-width by at most one. In the same partition only the block pair containing the changed pair can change its red status. The same Lipschitz bound holds for radius-one merge-width. First resolve the changed singleton pair with its new bit, then run the old sequence, omitting vacuous resolves. All other resolved pairs have their old values. Until the old sequence resolves that pair, the only vertices that can reach an extra block at distance one are its endpoints, each gaining at most one. Apply the comparison in both directions. Starting with an edgeless graph of order \(O(k)\) and inserting the edges of a dot-product graph on this vertex set eventually exceeds \(k\) for both parameters by the first-merger argument. The starting values are zero and one, respectively. For either parameter one of the intermediate graphs has optimum exactly \(k\). Enumerate all finite sequences of the bounded lengths in Section 2 to find that graph \(H_k\) and its certificate. Its cost is a computable function of \(k\).
+\begin{lemma}{padding}{Padding to an exact width}
+For each \(k\ge1\) and each \(p\in\{\operatorname{tww},\operatorname{mw}_1\}\), there is a graph \(H_k\) of \(p\)-width \(k\) such that \(p(G\sqcup H_k)=\max\{p(G),k\}\). A width-\(k\) sequence for \(H_k\) can be computed from \(k\) and the choice of \(p\).
+\end{lemma}
+\begin{proof}
+Toggling one edge changes twin-width by at most one. In the same partition only the block pair containing the changed pair can change its red status. The same Lipschitz bound holds for radius-one merge-width. First resolve the changed singleton pair with its new bit, then run the old sequence, omitting vacuous resolves. All other resolved pairs have their old values. Until the old sequence resolves that pair, the only vertices that can reach an extra block at distance one are its endpoints, each gaining at most one. Apply the comparison in both directions. Starting with an edgeless graph of order \(O(k)\) and inserting the edges of a dot-product graph on this vertex set eventually exceeds \(k\) for both parameters by the first-merger argument. The starting values are zero and one, respectively. For either parameter one of the intermediate graphs has optimum exactly \(k\). Enumerate all finite sequences of the bounded lengths in Section 2 to find that graph \(H_k\) and its certificate. Its cost is a computable function of \(k\).
 
 % lax begin Lax552819Proofs.ExactWidthGraphs.exact_width
 For exact-width padding, Lean uses a rook graph on a $t$-by-$t$ board. If two squares are in different rows, all but at most $2$ squares in the first row distinguish them. For two squares in the same row, use the column of the first. Thus every pair has at least $t-2$ distinguishers before the first merge. This gives arbitrarily large radius-$1$ merge-width and, by the conversion inequality, arbitrarily large twin-width. When one edge is inserted, at most one new red neighbor per block can occur in a contraction sequence. In a construction sequence first resolve the inserted edge, then replay every old step. At either endpoint at most one new color is visible at distance $1$. Inserting the rook graph's edges from the empty graph therefore passes through every requested width above the initial bound. The single-vertex graph gives radius-$1$ width $1$.
@@ -841,15 +925,28 @@ For exact-width padding, Lean uses a rook graph on a $t$-by-$t$ board. If two sq
 
 % lax begin Lax552819Proofs.Padding.pad
 Both parameters take the maximum under disjoint union. Restriction gives one inequality. For the reverse, complete the component sequences separately. For merge-width, after each component is one fully resolved block, merge the blocks and resolve all cross-component nonedges at the end. The two polynomial-time writers extend each input table with the cross-component entries and the rows of the fixed component.
+\end{proof}
 % lax end
 % lax end
 
 % lax begin Lax552819Proofs.ExactGap.exact_gap
-For twin-width take \(m=k-c_0\) and adjoin its \(H_k\). On positive inputs the maximum is exactly \(k\). On negative inputs \(\operatorname{tww}(G)\ge\operatorname{mw}_1(G)-2>D-2\). For radius-one merge-width take \(m=k-c_0-2\) and use its own \(H_k\). Now the negative optimum is greater than \(D\). Recall \(D=2^{m-2}\). Decrease \(a>0\) and increase the integer \(b\) by absolute factors to obtain the two assertions of Theorem A, including the certificate bound. On the slice of true optimum \(k\), an XP algorithm that always returned width at most \(a2^k\) would distinguish the cases in polynomial time, by Section 2. This proves the strict ratio lower bound on every sufficiently large slice under \(\mathrm P\ne\mathrm{NP}\).
+\begin{proof}[Proof of Theorem~A]
+\pdfbookmark[2]{Proof of Theorem A}{proof-A}
+By Lemma~\ref{lem:balls}, a perfect input has twin-width at most \(m+c_0\) for an absolute integer \(c_0\). Take \(m=k-c_0\) and adjoin the twin-width padding graph of Lemma~\ref{lem:padding}. On positive inputs the maximum is exactly \(k\). On negative inputs Lemma~\ref{lem:decoding} gives \(\operatorname{mw}_1(G)>D\), and Lemma~\ref{lem:conversion} gives \(\operatorname{tww}(G)>D-2\).
+
+For radius-1 merge-width take \(m=k-c_0-2\) and use its own \(H_k\). Now the negative optimum is greater than \(D\). In both cases Lemma~\ref{lem:certificate} supplies the sequence to be combined with the fixed padding certificate, using Lemma~\ref{lem:conversion} at radius 1. Recall \(D=2^{m-2}\). Decrease \(a>0\) and increase the integer \(b\) by absolute factors to obtain the two assertions of Theorem A, including the certificate bound.
+
+On the slice of true optimum \(k\), an XP algorithm that always returned width at most \(a2^k\) would distinguish the cases in polynomial time, by Section 2. Thus on each sufficiently large optimum slice \(k\) some input has ratio greater than \(a2^k/k\), unless \(\mathrm P=\mathrm{NP}\). For each fixed \(0<\varepsilon<1\), we have \(k(1-\varepsilon/2)^k\to0\), so \(a2^k/k\) eventually exceeds \((2-\varepsilon)^k\).
+\end{proof}
 % lax end
 
 % lax begin Lax552819Proofs.FiniteRadius.radius_gap
-For Theorem B, fix \(r\) and take \(m=\lfloor k/a_r\rfloor\) without padding. Then \(D=2^{m-2}\ge 2^{c_r k}\) for all large \(k\) and any fixed \(0<c_r<1/a_r\). The negative side has \(\operatorname{mw}_r\ge\operatorname{mw}_1>D\). If a true-optimum algorithm has ratio \(2^{o(d)}\), then \(\max_{d\le k} d\,2^{o(d)}=2^{o(k)}\), by separating off finitely many small \(d\). This contradicts the promise gap as before. This argument does not require monotonicity of the proposed approximation ratio.
+\begin{proof}[Proof of Theorem~B]
+\pdfbookmark[2]{Proof of Theorem B}{proof-B}
+Fix \(r\) and take the constant \(a_r\) from Lemma~\ref{lem:balls}. Take \(m=\lfloor k/a_r\rfloor\), so a perfect input has radius-\(r\) width at most \(k\). Then \(D=2^{m-2}\ge 2^{c_r k}\) for all large \(k\) and any fixed \(0<c_r<1/a_r\). Lemma~\ref{lem:decoding} gives \(\operatorname{mw}_r\ge\operatorname{mw}_1>D\) on negative inputs.
+
+On both sides the supplied sequence bounds the optimum by \(2^{O_r(m)}\). Thus for fixed \(r,k\) an XP algorithm runs in polynomial time throughout the promise. If a true-optimum algorithm has ratio \(2^{o(d)}\), then \(\max_{d\le k} d\,2^{o(d)}=2^{o(k)}\), by separating off finitely many small \(d\). This contradicts the promise gap as before. This argument does not require monotonicity of the proposed approximation ratio.
+\end{proof}
 % lax end
 
 \section{A polynomial gap as a function of the number of vertices}
@@ -908,45 +1005,59 @@ With $n_v$ variables, $m_c$ clauses and $s=H^3$, this graph uses $24n_v s+7n_v s
 On a binary input of length $L$, set $M=\max(2,L+1)$. The formula dimensions give $40(n_v+m_c+1)\le 600M$. At every positive scale this graph also contains the induced path on 4 vertices described below.
 % lax end
 
-\textbf{Soundness estimate.} Suppose that a width-\(D\) sequence exists and \(\lfloor q/K\rfloor-1>D+1\).
+\begin{lemma}{snapshot}{Literal roots before the output is touched}
+Consider a contraction sequence of width at most \(D\) and suppose \(\lfloor q/K\rfloor-1>D+1\). Just before the first touch of \(F\), call a literal selected if its root has been touched. The selected literals meet every clause. A selected positive literal has every row test of its variable touched, and a selected negative literal has every column test touched. Each block contains at most \(D+1\) cells of any one variable.
+\end{lemma}
+\begin{proof}
 % lax begin Lax552819Proofs.GridTime.before
 % lax begin Lax552819Proofs.GridTime.gate
-At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts the contraction distinguisher bound in Section 2. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ.
+At the first touch of a standard gate, a differing bit of its two states gives at least \(\lfloor q/K\rfloor\) distinguishers in each input gate. An untouched input would still meet at least \(\lfloor q/K\rfloor-1\) blocks after the merger. This contradicts Lemma~\ref{lem:distinguishers}. At a clause gate apply the same argument to any coordinate on which its two distinct triples differ.
 % lax end
 % lax end
 % lax begin Lax552819Proofs.GridCircuit.negative
-At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Call these and all other touched literal roots selected. Selected positive and negative roots require all their row and column tests, respectively, to have been touched. If both signs never occurred, setting precisely the selected positive variables to true would satisfy all clauses.
+At the partition just before the first touch of \(F\), every clause therefore has a literal whose root was already touched. Following the arcs back to the line tests shows that selected positive and negative roots require all their row and column tests, respectively, to have been touched. If both signs never occurred, setting precisely the selected positive variables to true would satisfy all clauses.
 % lax end
 
 % lax begin Lax552819Proofs.GridSnapshot.cell_capacity
 No marker-tree leaf has been touched yet. Two different markers cannot share a block because every state of one's leaf distinguishes them. In a block of at least two cells, all their own markers distinguish an incident cell from another of those cells. All but at most one of the markers are in distinct red-neighbor blocks. Consequently every block has at most \(D+1\) cells.
+\end{proof}
 % lax end
 
 % lax begin Lax552819Proofs.LineGadgets.mark_line
+\begin{lemma}{marking}{Marking a row or column}
+At the partition of Lemma~\ref{lem:snapshot}, suppose
+\[
+             (1-(3/4)^8)(g-K^8)-8(D+1)\ge 3g/4 .                    \tag{3}
+\]
+If a positive literal is selected, at least \(3s/4\) cells in each row of its grid can be marked using at most \(8(D+1)^2\) blocks per row. For a selected negative literal the same bounds hold in each column.
+\end{lemma}
+\begin{proof}
 In any row of a selected positive variable choose two coalesced states in each test \(e\). Let \(J_e\) be the differing coordinates of their codewords, so \(|J_e|\ge K/4\). The segment vertices with \(\lambda(b)_e\in J_e\) occupy at most \(D+1\) blocks. Taking their union over \(e\) gives at most \(8(D+1)\) blocks.
 % lax begin Lax552819Proofs.TupleCycles.coverage
 A fraction at least \(1-(3/4)^8\) of complete tuples has a coordinate in its respective \(J_e\). Lose fewer than \(K^8\) interval indices to the incomplete last tuple list.
 % lax end
-Discard at most one segment vertex per contributing block if it is the sole selected segment there for this row. Assume
-\[
-             (1-(3/4)^8)(g-K^8)-8(D+1)\ge 3g/4 .                    \tag{3}
-\]
-There remain at least \(3g/4\) segments. Mark their cells. Every contributing block now contains two or more same-row segment vertices with disjoint cell neighborhoods. Thus a marked cell incident to this block has both a neighbor and a nonneighbor in it. Its marked cells occupy at most \(D+1\) blocks. Altogether at least \(3s/4\) marked cells of the row occupy at most \(8(D+1)^2\) blocks. Transpose for columns.
+Discard at most one segment vertex per contributing block if it is the sole selected segment there for this row. By (3), there remain at least \(3g/4\) segments. Mark their cells. Every contributing block now contains two or more same-row segment vertices with disjoint cell neighborhoods. Thus a marked cell incident to this block has both a neighbor and a nonneighbor in it. Its marked cells occupy at most \(D+1\) blocks. Altogether at least \(3s/4\) marked cells of the row occupy at most \(8(D+1)^2\) blocks. Transposing the grid proves the column assertion.
+\end{proof}
 % lax end
 
 % lax begin Lax552819.GridCounting
 % lax begin Lax552819Proofs.GridCounting.cell_bound
 % lax begin Lax552819Proofs.GridLines.marking
 % lax begin Lax552819Proofs.GridReadout.read
-If both roots of a variable were selected, at least \(s^2/2\) cells would be marked in both directions. The row intervals, the column intervals and the private markers all index the same square of cells.
+\begin{lemma}{consistency}{Consistency of the selected literals}
+Under the hypotheses of Lemma~\ref{lem:snapshot} and Lemma~\ref{lem:marking}, assume also
+\[
+                              s>16(D+1)^{5/2}.                       \tag{4}
+\]
+Then the selected literals extend to a satisfying assignment. Consequently an unsatisfiable formula gives a graph of twin-width greater than \(D\).
+\end{lemma}
+\begin{proof}
+If both roots of a variable were selected, Lemma~\ref{lem:marking} would give markings of at least \(3s^2/4\) cells by rows and at least \(3s^2/4\) by columns. The two sets would therefore overlap in at least \(s^2/2\) cells. The row intervals, the column intervals and the private markers all index the same square of cells.
 % lax end
 In a block \(P\) let \(z_P\) count such cells, and \(r_P,c_P\) their numbers of rows and columns. We have \(\sum_P r_P,\sum_P c_P\le 8s(D+1)^2\).
 % lax end
-Also \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1)^{5/2}\). Under
-\[
-                              s>16(D+1)^{5/2}                        \tag{4}
-\]
-this is impossible. The selected literals are consistent and cover every clause, so the formula is satisfiable.
+Lemma~\ref{lem:snapshot} bounds \(z_P\) by \(D+1\), and the row and column counts bound it by \(r_Pc_P\). Thus \(z_P\le\min(D+1,r_Pc_P)\le\sqrt{D+1}(r_P+c_P)/2\). Hence \(s^2/2\le 8s(D+1)^{5/2}\). This contradicts (4). The selected literals are consistent and cover every clause, so the formula is satisfiable.
+\end{proof}
 % lax begin Lax552819Proofs.GridInstance.sound
 For the numbered $H$-ary graph, the same argument gives the marking on any unsatisfiable three-literal formula with distinct variables per clause. The proved code incidences supply the paths from its tests to its literals, from its clauses to $F$, and from $F$ to its leaves.
 % lax end
@@ -959,11 +1070,15 @@ Applying the formula normalization yields the same negative implication for ever
 % lax begin Lax552819Proofs.GridReduction.construct
 For the explicit dyadic graph, the graph writer and the satisfying and unsatisfying implications give the formal reduction. Taking the maximum of the size and width constants yields the common constant used below.
 % lax end
-\textbf{Completeness estimate.} A satisfying assignment gives a contraction sequence of width at most
+\begin{lemma}{satisfying}{A contraction from a satisfying assignment}
+If the formula is satisfiable, its grid graph with subdivided exterior connections has a contraction sequence of width at most
 \[
                               C(h+wK^8+p^2K)                          \tag{5}
 \]
-for an absolute constant \(C\). The following stages specify the sequence and its possible red neighbors.
+for an absolute constant \(C\).
+\end{lemma}
+\begin{proof}
+Use the assignment to choose the horizontal or vertical direction in each grid. One available literal per clause suffices to reach \(F\) and the marker leaves. The cells can then be merged tile by tile. The width cost of each stage is as follows.
 
 \begin{enumerate}
 \item At a true variable collapse the cells of each individual horizontal segment. Its growing block sees at most \(h\) markers, \(h\) vertical segment vertices, and its own horizontal vertex. In each row \(i\) and group \(B\), merge the \(H_{i,b}\) by their complete tuple \(\lambda(b)\). One such block touches at most \(w\) cell blocks and is homogeneous to every individual test state. There are at most \(wK^8\) segment blocks per row. Transpose at a false variable.
@@ -995,6 +1110,8 @@ On the full graph the forward pass reaches all selected tests and aggregates, al
 \item The support graph is now the specified subdivision of the degree-four graph on \(b_0\) vertices. Each surviving link is nonempty since all source types occur and the target codewords vary. Apply the long-subdivision theorem \cite[Theorem~7]{bbd}. Its length condition is at least \(2\lceil\log_2 b_0\rceil-1\) subdivision vertices per edge, its maximum red degree condition is four, and a vertex with four red neighbors must have no black neighbor. Our total degree bound implies both color conditions. This gives a width-four finish, proving (5).
 
 \end{enumerate}
+\end{proof}
+
 \paragraph{Satisfying schedule for the explicit dyadic wiring.}
 Here $h=w=H=32^t$, $p=4^t$, $K=96t$ and $M\le 2^t$. Thus $Mp^2\le H$. The direct literal and output connections in this wiring can have $O(M)$ incident gates. Their contribution during step 2 is at most $O(Mp^2K)$, since each processed clause has at most $p^2K$ parts. Each ordinary aggregate or marker-tree gate has at most $H+8$ incident ordinary gates, each with at most $K$ processed parts. Singletons at an unprocessed successor are homogeneous to a new part with one outgoing type. An unprocessed literal is homogeneous to each new clause part because the part keeps its coordinate. Hence these two kinds of fan-out contribute $O(HK)$ throughout a sweep. At a selected test, grouping the $H$ segments with the same group index by their tuple leaves at most $HK^8$ parts along the line. A marker is complete to its own leaf gate at every stage of grouping. All states at unused gate positions are isolated and may be combined at the start.
 
@@ -1049,13 +1166,17 @@ In the normalized instance $n_v\le 6\cdot 2^t$ and $m_c\le 8\cdot 2^t$. Hence $(
 % lax end
 
 % lax begin Lax552819.OrderConstruction
-\textbf{Choice of parameters.} Choose any fixed \(0<\alpha<1/36\) and an integer \(A\ge1\) with \((36+1/A)\alpha<1\). For an integer \(x=\max(x_0,M^A)\), take
+\begin{proof}[Proof of Theorem~C]
+\pdfbookmark[2]{Proof of Theorem C}{proof-C}
+By Lemma~\ref{lem:consistency}, every contraction on an unsatisfiable input has width greater than \(D\) once (3), (4) and the gate threshold hold. To make the width in Lemma~\ref{lem:satisfying} smaller than \(D/n^\alpha\), fix \(0<\alpha<1/36\) and an integer \(A\ge1\) with \((36+1/A)\alpha<1\). For an integer \(x=\max(x_0,M^A)\), take
 \[
        p=x^2,\qquad q=x^6,\qquad w=h=x^5,\qquad
        g=x^{10},\qquad s=x^{15},\qquad D=\left\lfloor\frac{x^6}{8K}\right\rfloor .
 \]
 % lax begin Lax552819Proofs.GraphOrder.order_gap
-Here \(K=\Theta(\log x)\). Then \(\lfloor q/K\rfloor-1>D+1\) for large \(x\). In (3), \(K^8+D=o(g)\) and \(1-(3/4)^8>3/4\). In (4), \((D+1)^{5/2}=O(x^{15}/(\log x)^{5/2})=o(s)\). The upper bound (5) is \(O(x^5(\log x)^8)\) and (2) gives \(n=O(x^{36+1/A})\). Thus \(n^\alpha\) times the YES upper bound is \(o(x^6/\log x)=o(D)\). Increase the absolute cutoff \(x_0\) for this fixed \(\alpha,A\) to make all inequalities strict. Every constructed object, including the greedy code, has size and construction time polynomial in \(M\) for these fixed choices. The integer threshold \(D\) separates the outputs of any polynomial-time \(n^\alpha\)-approximation. This proves Theorem C.
+Here \(K=\Theta(\log x)\). Then \(\lfloor q/K\rfloor-1>D+1\) for large \(x\). In (3), \(K^8+D=o(g)\) and \(1-(3/4)^8>3/4\). In (4), \((D+1)^{5/2}=O(x^{15}/(\log x)^{5/2})=o(s)\).
+
+The upper bound (5) is \(O(x^5(\log x)^8)\) and (2) gives \(n=O(x^{36+1/A})\). Thus \(n^\alpha\) times the YES upper bound is \(o(x^6/\log x)=o(D)\). Increase the absolute cutoff \(x_0\) for this fixed \(\alpha,A\) to make all inequalities strict. Every constructed object, including the greedy code, has size and construction time polynomial in \(M\) for these fixed choices. The integer threshold \(D\) separates the outputs of any polynomial-time \(n^\alpha\)-approximation. As \(A\) increases, \(1/(36+1/A)\) tends to \(1/36\) from below. This gives the stated supremum.
 % lax end
 % lax end
 
@@ -1078,9 +1199,10 @@ approximation guarantee on inputs of positive optimum.
 % lax end
 % lax end
 
+\end{proof}
+
 \begin{thebibliography}{9}
 \raggedright
-\bibitem[BT]{basetwonotes} \emph{A base-two approximation lower bound for twin-width}. Unpublished draft.
 \bibitem[BBD]{bbd} P.~Bergé, É.~Bonnet and H.~Déprés.
 \emph{Deciding Twin-Width at Most 4 Is NP-Complete}.
 ICALP 2022, article 18.
