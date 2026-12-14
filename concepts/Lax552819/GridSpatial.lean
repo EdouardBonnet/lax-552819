@@ -58,7 +58,10 @@ def split (H q n m : ℕ) : V H q n m ≃ (Logic H n m × Fin q) ⊕ Local H q n
   invFun
     | .inl (g,s) => .state (gate g) s
     | .inr o => field o
-  left_inv v := by cases v with | state g s => cases g <;> rfl | _ => rfl
+  left_inv v := by
+    cases v with
+    | state g s => cases g <;> rfl
+    | cell | marker | segment => rfl
   right_inv := by rintro (⟨g,s⟩|v); cases g <;> rfl; cases v <;> rfl
 
 inductive Role

@@ -75,7 +75,9 @@ def net (hm : 0<m) (d : ℕ) : Net (Name S X J E m l d) X (Link E J d) m l where
   targetInj e := by
     cases e with
     | leave e => exact terminal_inj d _
-    | _ => intro i j eq;simpa using eq
+    | enter | next | formula =>
+      intro i j eq
+      simpa using eq
   disjoint e := by
     cases e with
     | enter | formula => intro _ _ h;cases h
