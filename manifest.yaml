@@ -30,6 +30,22 @@ bibEntries:
       year = {2022},
       doi = {10.4230/LIPIcs.ICALP.2022.18}
     }
+  - |
+    @inproceedings{charikarnaamadwirth2016,
+      author = {Moses Charikar and Yonatan Naamad and Anthony Wirth},
+      title = {On Approximating Target Set Selection},
+      booktitle = {APPROX/RANDOM 2016},
+      year = {2016},
+      doi = {10.4230/LIPIcs.APPROX-RANDOM.2016.4}
+    }
+  - |
+    @inproceedings{guruswamilinrenzheng2026,
+      author = {Venkatesan Guruswami and Bingkai Lin and Xuandi Ren and Xin Zheng},
+      title = {On the Approximability of Parameterized Minimum Monotone Satisfying Assignment},
+      booktitle = {APPROX/RANDOM 2026},
+      year = {2026},
+      doi = {10.4230/LIPIcs.APPROX-RANDOM.2026.20}
+    }
 paper:
   folder: paper
   main: main.tex

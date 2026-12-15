@@ -1,5 +1,5 @@
 import Lax552819.BankSweep
-import Lax552819Proofs.GridGateWorld
+import Lax552819Proofs.ContractionInterfaces
 import Lax552819Proofs.PortPhysical
 import Mathlib.Tactic
 
@@ -155,7 +155,7 @@ theorem step (M : Mode m) (b t b' t' : ℕ) (hb : b≤b') (ht : t≤t')
   apply Lax552819.ContractionStages.interpolate_union
   · exact Lax552819Proofs.GridStrips.partition_parts _
   · exact Lax552819Proofs.GridStrips.partition_parts _
-  · apply Lax552819Proofs.GridGateWorld.byColor
+  · apply Lax552819Proofs.GridStrips.byColor
     intro x y eq
     exact (recolor M hb ht x).symm.trans ((congrArg (recode M b' t') eq).trans (recolor M hb ht y))
   · intro C hC

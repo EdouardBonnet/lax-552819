@@ -101,13 +101,13 @@ theorem near_mono {G : SimpleGraph V} {c f : V → ℕ}
     · exact h (.inl fun a ha b hb => yes a (sub x ha) b (sub y hb))
     · exact h (.inr fun a ha b hb => no a (sub x ha) b (sub y hb))
 
-private def Fits (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
+def Fits (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
   H.edge ≤ G ∧ H.nonEdge ≤ Gᶜ
 
 def Narrow (r d : ℕ) (H : PartialGraph V) : Prop :=
   ∀ v, (H.color '' H.ball r v).ncard ≤ d
 
-private abbrev Path (r d : ℕ) := Relation.ReflTransGen
+abbrev Path (r d : ℕ) := Relation.ReflTransGen
   (fun H K : PartialGraph V => IsStep H K ∧ Narrow r d K)
 
 omit [Fintype V] [DecidableEq V] in
@@ -239,10 +239,10 @@ private theorem paint {G : SimpleGraph V} {c f : V → ℕ} {r d : ℕ}
         exact more ⟨n,e,miss⟩
       · exact done t ht n e
 
-private def Stable (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
+def Stable (G : SimpleGraph V) (H : PartialGraph V) : Prop :=
   Fits G H ∧ ∀ ⦃x y⦄, x ≠ y → (H.resolved.Adj x y ↔ near G H.color x y)
 
-private theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable G H)
+theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable G H)
     (x y : V) (diff : H.color x ≠ H.color y) {r b : ℕ}
     (bound : ∀ K : PartialGraph V, let f := join H.color (H.color x) (H.color y)
       (∀ ⦃u v⦄, K.resolved.Adj u v → near G f u v) → ∀ v, (f '' K.ball r v).ncard ≤ b) :
@@ -272,7 +272,7 @@ private theorem stage {G : SimpleGraph V} {H : PartialGraph V} (stable : Stable 
   exact ⟨J,path.tail ⟨⟨c x,c y,.inl ⟨diff,rfl⟩⟩,narrowJ⟩,stableJ,col⟩
 
 omit [Fintype V] [DecidableEq V] in
-private theorem list_of_path {r d : ℕ} {H K : PartialGraph V} (h : Path r d H K) (hH : Narrow r d H) :
+theorem list_of_path {r d : ℕ} {H K : PartialGraph V} (h : Path r d H K) (hH : Narrow r d H) :
     ∃ l : List (PartialGraph V), ∃ hn : l ≠ [], l.head hn = H ∧ l.getLast hn = K ∧
       l.IsChain IsStep ∧ ∀ J ∈ l, Narrow r d J := by
   induction h with
@@ -288,7 +288,7 @@ private theorem list_of_path {r d : ℕ} {H K : PartialGraph V} (h : Path r d H 
       · exact small J prev
       · exact step.2
 
-private theorem initial_stable {n : ℕ} (G : SimpleGraph (Fin n)) :
+theorem initial_stable {n : ℕ} (G : SimpleGraph (Fin n)) :
     Stable G (unresolved Fin.val) := by
   have fiber_eq (v : Fin n) : fiber Fin.val v.val = {v} := by ext w; simp [Fin.ext_iff]
   refine ⟨⟨bot_le,bot_le⟩,?_⟩
@@ -380,7 +380,7 @@ private theorem converted {G : Graph} {d : ℕ} (s : PartitionSequence G.edges d
     rw [parts] at hv ⊢; exact s.redDegree_le i hi hv
   exact (colored_ball (H := K) (fun ⦃_ _⦄ e => upper e) v).trans (Nat.add_le_add_right red 1)
 
-private theorem project_walk {G : Graph} {H : PartialGraph (Fin G.n)} (f : Fin G.n → ℕ)
+theorem project_walk {G : Graph} {H : PartialGraph (Fin G.n)} (f : Fin G.n → ℕ)
     (upper : ∀ ⦃u v⦄, H.resolved.Adj u v → near G.edges f u v) {x y}
     (w : H.resolved.Walk x y) :
     ∃ p : (redGraph (G := G) (blocks f)).Walk (fiber f (f x)) (fiber f (f y)), p.length ≤ w.length := by

@@ -1,5 +1,5 @@
 import Lax552819.BankNetwork
-import Lax552819Proofs.GridGateWorld
+import Lax552819Proofs.ContractionInterfaces
 import Mathlib.Tactic
 
 namespace Lax552819Proofs.BankNetwork
@@ -132,7 +132,7 @@ theorem source_card (T : Cut P F m) (f : F) :
 
 theorem refine_colors (A B : Cut P F m) (forced : F→Bool) (h : Window W A B forced) :
     Refines (parts (color (q:=q) W A)) (parts (color W B)) := by
-  apply Lax552819Proofs.GridGateWorld.byColor
+  apply Lax552819Proofs.GridStrips.byColor
   intro x y eq
   have hx : x∈bag (color W A) y := Finset.mem_filter.mpr ⟨Finset.mem_univ _,eq⟩
   cases y with

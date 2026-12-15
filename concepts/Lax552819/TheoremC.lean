@@ -2,30 +2,34 @@ import Lax552819.Algorithms
 
 /-!
 ---
-title: Theorem C. A polynomial gap in the order of the graph
+title: Theorem C. A joint polynomial gap in the order of the graph
 type: theorem
 ---
-For each fixed $0<\alpha<1/36$, a polynomial-time $n^\alpha$-approximation
-to twin-width implies $\mathrm P=\mathrm{NP}$. This includes exponent
-$1/300$. Here $n$ is graph order and the optimum may grow with $n$.
+Fix an integer $r\ge 1$ and a real $0<\alpha<1/8$. On the same
+$n$-vertex graphs it is NP-hard to distinguish the case when both
+radius-$r$ merge-width and twin-width are at most $k$ from the case when
+radius-1 merge-width exceeds $n^\alpha k + 2$. In the latter case
+twin-width also exceeds $n^\alpha k$. An $n^\alpha$-approximation in
+polynomial time for either parameter implies $\mathrm P=\mathrm{NP}$.
 -/
 
 namespace Lax552819.TheoremC
-
 open Widths Algorithms Lax434930.PolynomialTime Lax434930.NondeterministicPolynomialTime
 
-def Approximation (α : ℝ) : Prop :=
-  ∃ s : Solver .twin, PolynomialSolver s ∧ ∀ G : Graph, 0 < optimum .twin G →
-    (width .twin (s G) : ℝ) ≤ (G.n : ℝ)^α * optimum .twin G
+def Gap (r : ℕ) (α : ℝ) : Prop :=
+  ∀ L : Language, L ∈ NP → ∃ (f : Word → Graph) (k : Word → ℕ),
+    (Poly id Request.bits fun x => ⟨f x, some (k x)⟩) ∧ ∀ x, 0 < k x ∧
+      (x ∈ L → max (optimum (.merge r) (f x)) (optimum .twin (f x)) ≤ k x) ∧
+      (x ∉ L → ((f x).n : ℝ)^α * k x + 2 < optimum (.merge 1) (f x))
 
-axiom order_gap (α : ℝ) (hα : 0 < α) (h : α < 1/36) : Approximation α → P = NP
+def Approximation (p : Parameter) (α : ℝ) : Prop :=
+  ∃ s : Solver p, PolynomialSolver s ∧ ∀ G : Graph, 0 < optimum p G →
+    (width p (s G) : ℝ) ≤ (G.n : ℝ)^α * optimum p G
 
-axiom exponent_300 : Approximation (1/300) → P = NP
+axiom order_gap (r : ℕ) (hr : 0 < r) (α : ℝ) (hα : 0 < α) (h : α < 1/8) :
+  Gap r α
 
-/-- The exponents allowed by the asymptotic choice of the integer input scale. -/
-def obtainable : Set ℝ :=
-  {α | 0 < α ∧ ∃ A : ℕ, 0 < A ∧ (36+1/(A:ℝ))*α < 1}
-
-axiom exponent_supremum : sSup obtainable = 1/36 ∧ (1/36:ℝ) ∉ obtainable
+axiom approximation (r : ℕ) (hr : 0 < r) (α : ℝ) (hα : 0 < α) (h : α < 1/8)
+    (solver : Approximation .twin α ∨ Approximation (.merge r) α) : P = NP
 
 end Lax552819.TheoremC
